@@ -7,11 +7,11 @@
 
 ?> En la versión v1.90, `LifeUp` ha abierto diversas interfaces funcionales, y se da la bienvenida a cualquier integración con aplicaciones externas. <br/>También ofrece el efecto «URL» para los objetos de la Tienda, y los usuarios pueden usar directamente los objetos para llamar a aplicaciones externas o a la interfaz de `LifeUp`. <br/>Estas funciones pueden dar a tu `LifeUp` posibilidades ilimitadas, pero también requieren un poco de comprensión y capacidad práctica.
 
-**Última actualización: 2026/09/11**
+**Última actualización: 2026/10/30**
 
-Los parámetros y definiciones de la API en este documento se basan en la versión **v1.106.0**.
+Los parámetros y definiciones de la API en este documento se basan en la versión **v1.107.3**.
 
-Asegúrate de que tu aplicación esté actualizada a **v1.106.0** antes de usar la API más reciente.
+Asegúrate de que tu aplicación esté actualizada a **v1.107.3** antes de usar la API más reciente.
 
 La actualización se despliega gradualmente a través de Google Play; si aún no la has recibido, ten paciencia, llegará pronto.
 
@@ -939,6 +939,7 @@ Para obtener el id, activa «Developer Mode» en la página «Labs» y consúlta
 - Eliminar Tarea del historial: [lifeup://api/history_operation?id=1&operation=delete](lifeup://api/history_operation?id=1&operation=delete)
 - Marcar Tarea como abandonada: [lifeup://api/history_operation?id=1&operation=set_to_give_up](lifeup://api/history_operation?id=1&operation=set_to_give_up)
 - Reiniciar Tarea: [lifeup://api/history_operation?id=1&operation=restart](lifeup://api/history_operation?id=1&operation=restart)
+- Deshacer finalización: [lifeup://api/history_operation?id=1&operation=undo_complete](lifeup://api/history_operation?id=1&operation=undo_complete)
 
 !> Esta API solo aplica a Tareas no pendientes (completadas, abandonadas o vencidas)
 
@@ -953,6 +954,35 @@ Para obtener el id, activa «Developer Mode» en la página «Labs» y consúlta
 | Campo    | Tipo    | Descripción    | Ejemplo | Notas                    |
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | task_id  | Number  | ID de Tarea        | 1000    | ID de la Tarea operada  |
+
+#### Notas sobre `undo_complete`
+
+> [!NOTE]
+> Deshacer entre días en tareas repetitivas requiere **v1.107.3+**.
+
+Cuando `operation` es `undo_complete`:
+
+- Si no se permite deshacer, la llamada falla con `error_code=undo_not_allowed` y la tarea no cambia.
+- Si tiene éxito, la respuesta sigue incluyendo `task_id`; la tarea del historial indicada vuelve a incompleta.
+
+**Tareas no repetitivas:** Reglas sin cambios respecto a versiones anteriores.
+
+**Tareas repetitivas locales ordinarias** (ciclo fijo: cada N días (incluido diario o semanal), mensual o anual, con una fecha límite definida en cada periodo; no Ebbinghaus, no equipo, no repetición ilimitada, no sin plazo):
+
+**Condiciones comunes** (mismo día de completado y entre días):
+
+- El objetivo debe ser el **último periodo completado** de su grupo de repetición.
+- **Como máximo un** sucesor activo, y debe ser el sucesor **directo** del periodo que deshaces.
+
+- **Mismo día calendario del completado:** se permite deshacer cuando se cumplen las condiciones comunes (el resto del comportamiento ese día no cambia respecto a versiones anteriores).
+- **Entre días** (desde v1.107.3): también se permite cuando se cumplen las condiciones comunes y **no ha pasado la fecha límite de ese periodo completado**. «Fecha límite» es la hora de vencimiento programada del periodo, **no** la hora real en que completaste la tarea.
+- Además, para deshacer entre días se requiere:
+  - No existan otros periodos posteriores **finalizados** en el grupo (abandonados, vencidos u ocultos cuentan).
+  - Que ese sucesor **directo** siga intacto: sin editar, congelar ni completar.
+  - Que el sucesor no tenga progreso de conteo, liquidación proporcional, subtareas completadas ni registros de enfoque (Pomodoro) asociados.
+- **Sin nuevo soporte entre días** para: tareas sin plazo, repetición ilimitada, modo Ebbinghaus o tareas de equipo. El resto de reglas existentes se mantiene.
+
+Si el deshacer tiene éxito en una tarea repetitiva, el periodo completado vuelve a incompleto y la configuración original de inicio/plazo de ese periodo no cambia. **Solo al deshacer entre días**, también se elimina cualquier sucesor directo no modificado generado para el periodo siguiente.
 
 <br/>
 

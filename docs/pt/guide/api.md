@@ -7,11 +7,11 @@
 
 ?> Na versão v1.90, o `LifeUp` abriu diversas interfaces funcionais, e qualquer integração com aplicativos externos é bem-vinda. <br/>Também oferece o efeito «URL» para itens da Loja, e os usuários podem usar os itens diretamente para chamar aplicativos externos ou a interface do `LifeUp`. <br/>Esses recursos podem dar ao seu `LifeUp` possibilidades ilimitadas, mas também exigem um pouco de compreensão e prática.
 
-**Última atualização: 2026/09/11**
+**Última atualização: 2026/10/30**
 
-Os parâmetros e definições da API neste documento são baseados na versão **v1.106.0**.
+Os parâmetros e definições da API neste documento são baseados na versão **v1.107.3**.
 
-Certifique-se de que seu aplicativo foi atualizado para **v1.106.0** antes de usar a API mais recente.
+Certifique-se de que seu aplicativo foi atualizado para **v1.107.3** antes de usar a API mais recente.
 
 A atualização está sendo liberada gradualmente pelo Google Play; se você ainda não recebeu, aguarde — ela chegará em breve.
 
@@ -939,6 +939,7 @@ Para obter o id, ative o «Developer Mode» na página «Labs» e consulte-o na 
 - Excluir Tarefa do histórico: [lifeup://api/history_operation?id=1&operation=delete](lifeup://api/history_operation?id=1&operation=delete)
 - Marcar Tarefa como abandonada: [lifeup://api/history_operation?id=1&operation=set_to_give_up](lifeup://api/history_operation?id=1&operation=set_to_give_up)
 - Reiniciar Tarefa: [lifeup://api/history_operation?id=1&operation=restart](lifeup://api/history_operation?id=1&operation=restart)
+- Desfazer conclusão: [lifeup://api/history_operation?id=1&operation=undo_complete](lifeup://api/history_operation?id=1&operation=undo_complete)
 
 !> Esta API se aplica apenas a Tarefas não pendentes (concluídas, abandonadas ou vencidas)
 
@@ -953,6 +954,35 @@ Para obter o id, ative o «Developer Mode» na página «Labs» e consulte-o na 
 | Campo    | Tipo    | Descrição    | Exemplo | Notas                    |
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | task_id  | Number  | ID da Tarefa        | 1000    | ID da Tarefa operada  |
+
+#### Notas sobre `undo_complete`
+
+> [!NOTE]
+> Desfazer entre dias em tarefas repetitivas requer **v1.107.3+**.
+
+Quando `operation` é `undo_complete`:
+
+- Se não for permitido desfazer, a chamada falha com `error_code=undo_not_allowed` e a tarefa permanece inalterada.
+- Em caso de sucesso, a resposta ainda contém `task_id`; a tarefa do histórico indicada volta a incompleta.
+
+**Tarefas não repetitivas:** regras inalteradas em relação a versões anteriores.
+
+**Tarefas repetitivas locais ordinárias** (cadência fixa — a cada N dias (incluindo diário ou semanal), mensal ou anual, com prazo definido em cada período; não Ebbinghaus, não equipe, não repetição ilimitada, não sem prazo):
+
+**Condições comuns** (dia da conclusão e entre dias):
+
+- O alvo deve ser o **último período concluído** do grupo de repetição.
+- **No máximo um** sucessor ativo, e deve ser o sucessor **direto** do período desfeito.
+
+- **No mesmo dia civil da conclusão:** desfazer permitido quando as condições comuns forem atendidas (o restante do comportamento nesse dia permanece como nas versões anteriores).
+- **Entre dias** (a partir de v1.107.3): também permitido quando as condições comuns forem atendidas e o **prazo desse período concluído** ainda não tiver passado. «Prazo» significa o horário de vencimento programado do período, **não** o horário real em que você concluiu a tarefa.
+- Para desfazer entre dias, também é necessário:
+  - Não existirem outros períodos subsequentes **encerrados** no grupo (abandonados, vencidos ou ocultos contam).
+  - Que esse sucessor **direto** permaneça intacto: não editado, congelado ou concluído.
+  - Que o sucessor não tenha progresso de contagem, liquidação proporcional, subtarefas concluídas nem registros de foco (Pomodoro) associados.
+- **Sem novo suporte entre dias** para: tarefas sem prazo, repetição ilimitada, modo Ebbinghaus ou tarefas de equipe. Demais regras existentes permanecem.
+
+Se o desfazer tiver sucesso em tarefa repetitiva, o período concluído volta a incompleto e as configurações originais de início/prazo desse período não mudam. **Somente ao desfazer entre dias**, qualquer sucessor direto não modificado gerado para o período seguinte também é removido.
 
 <br/>
 

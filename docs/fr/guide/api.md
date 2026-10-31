@@ -7,11 +7,11 @@
 
 ?> Dans la version v1.90, `LifeUp` a ouvert diverses interfaces fonctionnelles, et toute intégration avec des applications externes est la bienvenue. <br/>Elle propose aussi l'effet « URL » pour les Objets de la Boutique, et les utilisateurs peuvent utiliser directement les Objets pour appeler des applications externes ou l'interface de `LifeUp`. <br/>Ces fonctionnalités peuvent donner à votre `LifeUp` des possibilités illimitées, mais elles demandent aussi un peu de compréhension et de pratique.
 
-**Dernière mise à jour : 2026/09/11**
+**Dernière mise à jour : 2026/10/30**
 
-Les paramètres et définitions de l'API dans ce document sont basés sur la version **v1.106.0**.
+Les paramètres et définitions de l'API dans ce document sont basés sur la version **v1.107.3**.
 
-Assurez-vous que votre App a été mise à jour vers **v1.106.0** avant d'utiliser la dernière API.
+Assurez-vous que votre App a été mise à jour vers **v1.107.3** avant d'utiliser la dernière API.
 
 La mise à jour se déploie progressivement via Google Play ; si vous ne l'avez pas encore reçue, soyez patient, elle arrivera bientôt.
 
@@ -939,6 +939,7 @@ Pour obtenir l'id, activez « Developer Mode » sur la page « Labs », puis con
 - Supprimer une Tâche de l'historique : [lifeup://api/history_operation?id=1&operation=delete](lifeup://api/history_operation?id=1&operation=delete)
 - Marquer une Tâche comme abandonnée : [lifeup://api/history_operation?id=1&operation=set_to_give_up](lifeup://api/history_operation?id=1&operation=set_to_give_up)
 - Redémarrer une Tâche : [lifeup://api/history_operation?id=1&operation=restart](lifeup://api/history_operation?id=1&operation=restart)
+- Annuler la finalisation : [lifeup://api/history_operation?id=1&operation=undo_complete](lifeup://api/history_operation?id=1&operation=undo_complete)
 
 !> Cette API ne s'applique qu'aux Tâches non en cours (finalisées, abandonnées ou expirées)
 
@@ -953,6 +954,35 @@ Pour obtenir l'id, activez « Developer Mode » sur la page « Labs », puis con
 | Champ    | Type    | Description    | Exemple | Notes                    |
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | task_id  | Number  | ID de Tâche        | 1000    | ID de la Tâche concernée  |
+
+#### Notes sur `undo_complete`
+
+> [!NOTE]
+> L’annulation entre jours pour les tâches récurrentes nécessite **v1.107.3+**.
+
+Lorsque `operation` vaut `undo_complete` :
+
+- Si l’annulation n’est pas autorisée, l’appel échoue avec `error_code=undo_not_allowed` et la tâche reste inchangée.
+- En cas de succès, la réponse contient toujours `task_id` ; la tâche d’historique indiquée redevient non terminée.
+
+**Tâches non récurrentes :** règles inchangées par rapport aux versions antérieures.
+
+**Tâches récurrentes locales ordinaires** (rythme fixe — tous les N jours (y compris quotidien ou hebdomadaire), mensuel ou annuel, avec une échéance définie pour chaque période ; pas Ebbinghaus, pas équipe, pas répétition illimitée, pas sans échéance) :
+
+**Conditions communes** (jour de fin et entre jours) :
+
+- La cible doit être la **dernière période terminée** de son groupe de répétition.
+- **Au plus un** successeur actif, et il doit être le successeur **direct** de la période annulée.
+
+- **Même jour calendaire que la fin :** annulation autorisée lorsque les conditions communes sont remplies (le reste du comportement ce jour-là est inchangé par rapport aux versions antérieures).
+- **Entre jours** (à partir de v1.107.3) : également autorisée lorsque les conditions communes sont remplies et que l’**échéance de cette période terminée** n’est pas passée. « Échéance » désigne l’heure limite prévue de la période, **pas** l’heure réelle d’achèvement.
+- Pour une annulation entre jours, il faut en outre :
+  - Aucune autre période suivante **terminée** dans le groupe (abandonnée, en retard ou masquée compte).
+  - Que ce successeur **direct** soit intact : non modifié, non gelé, non terminé.
+  - Que le successeur n’ait pas de progression de comptage, de règlement proportionnel, de sous-tâches terminées ni d’enregistrements de focus (Pomodoro) associés.
+- **Pas de nouveau support entre jours** pour : tâches sans échéance, répétition illimitée, mode Ebbinghaus ou tâches d’équipe. Les autres règles existantes s’appliquent toujours.
+
+En cas de succès sur une tâche récurrente, la période terminée redevient non terminée et les réglages de début/échéance d’origine de cette période restent inchangés. **Uniquement pour une annulation entre jours**, tout successeur direct non modifié généré pour la période suivante est aussi supprimé.
 
 <br/>
 

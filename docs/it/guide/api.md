@@ -7,11 +7,11 @@
 
 ?> Nella versione v1.90, `LifeUp` ha aperto diverse interfacce funzionali; è benvenuta qualsiasi integrazione con applicazioni esterne. <br/>Offre anche l'effetto «URL» per gli Oggetti del Negozio, così gli utenti possono usarli direttamente per chiamare applicazioni esterne o l'interfaccia di `LifeUp`. <br/>Queste funzioni possono dare al tuo `LifeUp` possibilità illimitate, ma richiedono anche un po' di comprensione e pratica.
 
-**Ultimo aggiornamento: 2026/09/11**
+**Ultimo aggiornamento: 2026/10/30**
 
-I parametri e le definizioni delle API in questo documento si basano sulla versione **v1.106.0**.
+I parametri e le definizioni delle API in questo documento si basano sulla versione **v1.107.3**.
 
-Assicurati che la tua App sia aggiornata alla **v1.106.0** prima di usare le API più recenti.
+Assicurati che la tua App sia aggiornata alla **v1.107.3** prima di usare le API più recenti.
 
 L'aggiornamento viene distribuito gradualmente tramite Google Play; se non l'hai ancora ricevuto, abbi pazienza, arriverà presto.
 
@@ -938,6 +938,7 @@ Per ottenere l'id, attiva «Developer Mode» nella pagina «Labs» e consultalo 
 - Elimina Compito dalla cronologia: [lifeup://api/history_operation?id=1&operation=delete](lifeup://api/history_operation?id=1&operation=delete)
 - Segna Compito come abbandonato: [lifeup://api/history_operation?id=1&operation=set_to_give_up](lifeup://api/history_operation?id=1&operation=set_to_give_up)
 - Riavvia Compito: [lifeup://api/history_operation?id=1&operation=restart](lifeup://api/history_operation?id=1&operation=restart)
+- Annulla completamento: [lifeup://api/history_operation?id=1&operation=undo_complete](lifeup://api/history_operation?id=1&operation=undo_complete)
 
 !> Questa API si applica solo a Compiti non in sospeso (completati, abbandonati o scaduti)
 
@@ -952,6 +953,35 @@ Per ottenere l'id, attiva «Developer Mode» nella pagina «Labs» e consultalo 
 | Campo    | Tipo    | Descrizione    | Esempio | Note                    |
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | task_id  | Number  | ID Compito        | 1000    | ID del Compito operato  |
+
+#### Note su `undo_complete`
+
+> [!NOTE]
+> Annullare oltre il giorno del completamento per attività ricorrenti richiede **v1.107.3+**.
+
+Quando `operation` è `undo_complete`:
+
+- Se l’annullamento non è consentito, la chiamata fallisce con `error_code=undo_not_allowed` e il compito resta invariato.
+- In caso di successo, la risposta contiene ancora `task_id`; il compito storico indicato torna non completato.
+
+**Compiti non ricorrenti:** regole invariate rispetto alle versioni precedenti.
+
+**Compiti ricorrenti locali ordinari** (cadenza fissa — ogni N giorni (incluso giornaliero o settimanale), mensile o annuale, con scadenza definita per ogni periodo; non Ebbinghaus, non team, non ripetizione illimitata, non senza scadenza):
+
+**Condizioni comuni** (giorno del completamento e oltre il giorno):
+
+- L’obiettivo deve essere l’**ultimo periodo completato** del gruppo di ripetizione.
+- **Al massimo un** successore attivo, che deve essere il successore **diretto** del periodo annullato.
+
+- **Stesso giorno di calendario del completamento:** annullamento consentito quando le condizioni comuni sono soddisfatte (il resto del comportamento quel giorno è invariato rispetto alle versioni precedenti).
+- **Oltre il giorno** (da v1.107.3): consentito anche quando le condizioni comuni sono soddisfatte e la **scadenza di quel periodo completato** non è passata. «Scadenza» indica l’orario di fine previsto del periodo, **non** l’orario effettivo di completamento.
+- Per annullare oltre il giorno servono inoltre:
+  - Nessun altro periodo successivo **concluso** nel gruppo (abbandonato, scaduto o nascosto conta).
+  - Che quel successore **diretto** sia intatto: non modificato, congelato o completato.
+  - Che il successore non abbia progressi di conteggio, liquidazione proporzionale, sottocompiti completati o registrazioni focus (Pomodoro) collegate.
+- **Nessun nuovo supporto oltre il giorno** per: compiti senza scadenza, ripetizione illimitata, modalità Ebbinghaus o compiti di team. Le altre regole esistenti restano valide.
+
+Se l’annullamento riesce su un compito ricorrente, il periodo completato torna non completato e le impostazioni originali di inizio/scadenza del periodo restano invariate. **Solo annullando oltre il giorno**, eventuale successore diretto non modificato per il periodo successivo viene anche rimosso.
 
 <br/>
 

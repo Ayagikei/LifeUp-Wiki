@@ -7,11 +7,11 @@
 
 ?> v1.90 sürümünde `LifeUp`, çeşitli işlev arayüzlerini açtı; harici uygulama entegrasyonlarına açıktır. <br/>Mağaza eşyaları için "URL" efektini de sunar; kullanıcılar eşyaları doğrudan harici uygulamaları veya `LifeUp` arayüzünü çağırmak için kullanabilir. <br/>Bu özellikler `LifeUp`'ınıza sınırsız olasılıklar kazandırır; ancak biraz öğrenme, anlama ve uygulama pratiği gerektirir.
 
-**Son güncelleme: 2026/09/11**
+**Son güncelleme: 2026/10/30**
 
-Bu belgedeki API parametreleri ve tanımları **v1.106.0** sürümüne dayanır.
+Bu belgedeki API parametreleri ve tanımları **v1.107.3** sürümüne dayanır.
 
-En yeni API'yi kullanmadan önce uygulamanızın **v1.106.0** sürümüne güncellendiğinden emin olun.
+En yeni API'yi kullanmadan önce uygulamanızın **v1.107.3** sürümüne güncellendiğinden emin olun.
 
 Güncelleme Google Play üzerinden kademeli olarak yayınlanmaktadır; henüz almadıysanız lütfen bekleyin — yakında gelecektir.
 
@@ -939,6 +939,7 @@ Kimliği almak için "Labs" sayfasında "Developer Mode"u açın ve ardından "T
 - Geçmiş Görevi sil: [lifeup://api/history_operation?id=1&operation=delete](lifeup://api/history_operation?id=1&operation=delete)
 - Görevi vazgeçilmiş olarak işaretle: [lifeup://api/history_operation?id=1&operation=set_to_give_up](lifeup://api/history_operation?id=1&operation=set_to_give_up)
 - Görevi yeniden başlat: [lifeup://api/history_operation?id=1&operation=restart](lifeup://api/history_operation?id=1&operation=restart)
+- Tamamlamayı geri al: [lifeup://api/history_operation?id=1&operation=undo_complete](lifeup://api/history_operation?id=1&operation=undo_complete)
 
 !> Bu API yalnızca tamamlanmamış olmayan Görevler için geçerlidir (tamamlanmış, vazgeçilmiş veya süresi dolmuş)
 
@@ -953,6 +954,35 @@ Kimliği almak için "Labs" sayfasında "Developer Mode"u açın ve ardından "T
 | Alan | Tür | Açıklama | Örnek | Notlar |
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | task_id | Number | Görev kimliği | 1000 | İşlem yapılan Görevin kimliği |
+
+#### `undo_complete` notları
+
+> [!NOTE]
+> Yinelenen görevlerde günler arası geri alma **v1.107.3+** gerektirir.
+
+`operation` değeri `undo_complete` olduğunda:
+
+- Geri almaya izin verilmezse çağrı başarısız olur, `error_code=undo_not_allowed` döner ve görev değişmez.
+- Başarılı olursa yanıt yine `task_id` içerir; belirtilen geçmiş görev yeniden tamamlanmamış olur.
+
+**Yinelenmeyen görevler:** önceki sürümlerle aynı kurallar.
+
+**Sıradan yerel yinelenen görevler** (sabit aralık — her N günde bir (günlük veya haftalık dahil), aylık veya yıllık, her dönemde belirli bir son tarih olan; Ebbinghaus değil, ekip değil, sınırsız tekrar değil, son tarihsiz değil):
+
+**Ortak koşullar** (tamamlama günü ve günler arası):
+
+- Hedef, yineleme grubundaki **en son tamamlanan dönem** olmalıdır.
+- **En fazla bir** etkin ardıl ve geri alınan dönemin **doğrudan** ardılı olmalı.
+
+- **Tamamlama ile aynı takvim günü:** ortak koşullar sağlandığında geri alma izinlidir (o günün geri kalan davranışı önceki sürümlerle aynı).
+- **Günler arası** (v1.107.3’ten itibaren): ortak koşullar sağlandığında ve o tamamlanan dönemin **dönem son tarihi** geçmediyse de izinlidir. «Son tarih», dönemin planlanan bitiş zamanıdır; görevi bitirdiğiniz **gerçek tamamlanma zamanı değildir**.
+- Günler arası geri alma ayrıca şunları gerektirir:
+  - Grupta başka **bitmiş** sonraki dönem yok (vazgeçilmiş, gecikmiş veya gizli kayıtlar dahil).
+  - Bu **doğrudan** ardıl değiştirilmemiş, dondurulmamış veya tamamlanmamış olmalı.
+  - Ardılda sayım ilerlemesi, orantılı hesap, tamamlanmış alt görev veya bağlı odak (Pomodoro) kaydı olmamalı.
+- **Günler arası yeni destek yok:** son tarihsiz görevler, sınırsız tekrar, Ebbinghaus modu veya ekip görevleri. Diğer mevcut kurallar geçerlidir.
+
+Yinelenen görevde geri alma başarılı olursa tamamlanan dönem tamamlanmamışa döner ve dönemin özgün başlangıç/son tarih ayarları değişmez. **Yalnızca günler arası** geri almada, sonraki dönem için oluşturulmuş değiştirilmemiş doğrudan ardıl da silinir.
 
 <br/>
 

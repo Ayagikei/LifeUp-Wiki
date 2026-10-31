@@ -7,11 +7,11 @@
 
 ?> Pada versi v1.90, `LifeUp` telah membuka berbagai antarmuka fungsional, dan integrasi aplikasi eksternal apa pun disambut baik. <br/>App ini juga menyediakan efek "URL" untuk Item Toko, sehingga pengguna dapat langsung menggunakan komoditas untuk memanggil aplikasi eksternal atau antarmuka `LifeUp`. <br/>Fitur-fitur ini memberi `LifeUp` Anda kemungkinan tanpa batas, tetapi juga memerlukan sedikit pemahaman belajar dan kemampuan praktik.
 
-**Terakhir diperbarui: 2026/09/11**
+**Terakhir diperbarui: 2026/10/30**
 
-Parameter dan definisi API dalam dokumen ini berdasarkan versi **v1.106.0**.
+Parameter dan definisi API dalam dokumen ini berdasarkan versi **v1.107.3**.
 
-Pastikan aplikasi Anda telah diperbarui ke **v1.106.0** sebelum menggunakan API terbaru.
+Pastikan aplikasi Anda telah diperbarui ke **v1.107.3** sebelum menggunakan API terbaru.
 
 Pembaruan dirilis secara bertahap melalui Google Play; jika Anda belum menerimanya, harap bersabar — pembaruan akan segera tiba.
 
@@ -939,6 +939,7 @@ Cara memperoleh id adalah membuka "Developer Mode" di halaman "Labs", lalu melih
 - Hapus Tugas riwayat: [lifeup://api/history_operation?id=1&operation=delete](lifeup://api/history_operation?id=1&operation=delete)
 - Tandai Tugas sebagai menyerah: [lifeup://api/history_operation?id=1&operation=set_to_give_up](lifeup://api/history_operation?id=1&operation=set_to_give_up)
 - Mulai ulang Tugas: [lifeup://api/history_operation?id=1&operation=restart](lifeup://api/history_operation?id=1&operation=restart)
+- Batalkan penyelesaian: [lifeup://api/history_operation?id=1&operation=undo_complete](lifeup://api/history_operation?id=1&operation=undo_complete)
 
 !> API ini hanya berlaku untuk Tugas yang bukan belum selesai (selesai, menyerah, atau kedaluwarsa)
 
@@ -953,6 +954,35 @@ Cara memperoleh id adalah membuka "Developer Mode" di halaman "Labs", lalu melih
 | Field    | Tipe    | Deskripsi    | Contoh | Catatan                    |
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | task_id  | Number  | Task ID        | 1000    | ID Tugas yang dioperasikan  |
+
+#### Catatan `undo_complete`
+
+> [!NOTE]
+> Membatalkan penyelesaian lintas hari untuk tugas berulang memerlukan **v1.107.3+**.
+
+Saat `operation` adalah `undo_complete`:
+
+- Jika pembatalan tidak diizinkan, panggilan gagal dengan `error_code=undo_not_allowed` dan tugas tidak berubah.
+- Jika berhasil, respons tetap berisi `task_id`; tugas riwayat yang ditentukan kembali belum selesai.
+
+**Tugas non-berulang:** aturan sama seperti versi sebelumnya.
+
+**Tugas berulang lokal biasa** (jadwal tetap — setiap N hari (termasuk harian atau mingguan), bulanan, atau tahunan, dengan batas waktu jelas per periode; bukan Ebbinghaus, bukan tim, bukan ulangan tak terbatas, bukan tanpa batas waktu):
+
+**Kondisi bersama** (hari penyelesaian dan lintas hari):
+
+- Target harus **periode selesai terbaru** dalam grup berulang.
+- **Paling banyak satu** penerus aktif, dan harus penerus **langsung** dari periode yang dibatalkan.
+
+- **Hari kalender yang sama dengan penyelesaian:** pembatalan diizinkan jika kondisi bersama terpenuhi (sisa perilaku hari itu sama seperti versi sebelumnya).
+- **Lintas hari** (sejak v1.107.3): juga diizinkan jika kondisi bersama terpenuhi dan **batas waktu periode selesai itu** belum lewat. «Batas waktu» berarti waktu jatuh tempo yang dijadwalkan untuk periode, **bukan** waktu penyelesaian aktual saat Anda menyelesaikan tugas.
+- Pembatalan lintas hari juga memerlukan:
+  - Tidak ada periode lanjutan **berakhir** lain dalam grup (menyerah, terlambat, atau tersembunyi ikut dihitung).
+  - Penerus **langsung** itu masih utuh: tidak diedit, dibekukan, atau diselesaikan.
+  - Penerus tidak memiliki progres hitungan, penyelesaian proporsional, subtugas selesai, atau catatan fokus (Pomodoro) terkait.
+- **Tanpa dukungan lintas hari baru** untuk: tugas tanpa batas waktu, ulangan tak terbatas, mode Ebbinghaus, atau tugas tim. Aturan lain yang ada tetap berlaku.
+
+Jika pembatalan berhasil pada tugas berulang, periode selesai kembali belum selesai dan pengaturan awal/batas waktu periode itu tidak berubah. **Hanya untuk pembatalan lintas hari**, penerus langsung yang tidak diubah untuk periode berikutnya juga dihapus.
 
 <br/>
 

@@ -7,11 +7,11 @@
 
 ?> Ab Version v1.90 hat `LifeUp` verschiedene Funktionsschnittstellen geöffnet; Integrationen mit externen Anwendungen sind willkommen. <br/>Außerdem gibt es den „URL“-Effekt für Shop-Gegenstände: Nutzer können Gegenstände direkt verwenden, um externe Apps oder Schnittstellen von `LifeUp` aufzurufen. <br/>Diese Funktionen eröffnen deinem `LifeUp` unbegrenzte Möglichkeiten — erfordern aber etwas Lernaufwand und praktisches Ausprobieren.
 
-**Zuletzt aktualisiert: 2026/09/11**
+**Zuletzt aktualisiert: 2026/10/30**
 
-Die API-Parameter und Definitionen in diesem Dokument basieren auf Version **v1.106.0**.
+Die API-Parameter und Definitionen in diesem Dokument basieren auf Version **v1.107.3**.
 
-Stelle sicher, dass deine App auf **v1.106.0** aktualisiert ist, bevor du die neueste API nutzt.
+Stelle sicher, dass deine App auf **v1.107.3** aktualisiert ist, bevor du die neueste API nutzt.
 
 Das Update wird schrittweise über Google Play ausgerollt. Wenn du es noch nicht erhalten hast, warte bitte — es kommt bald.
 
@@ -938,6 +938,7 @@ Die id findest du unter „Developer Mode“ auf der Seite „Labs“ und dann a
 - Verlaufs-Aufgabe löschen: [lifeup://api/history_operation?id=1&operation=delete](lifeup://api/history_operation?id=1&operation=delete)
 - Als aufgegeben markieren: [lifeup://api/history_operation?id=1&operation=set_to_give_up](lifeup://api/history_operation?id=1&operation=set_to_give_up)
 - Aufgabe neu starten: [lifeup://api/history_operation?id=1&operation=restart](lifeup://api/history_operation?id=1&operation=restart)
+- Abschluss rückgängig machen: [lifeup://api/history_operation?id=1&operation=undo_complete](lifeup://api/history_operation?id=1&operation=undo_complete)
 
 !> Diese API gilt nur für nicht-offene Aufgaben (abgeschlossen, aufgegeben oder abgelaufen)
 
@@ -952,6 +953,35 @@ Die id findest du unter „Developer Mode“ auf der Seite „Labs“ und dann a
 | Feld | Typ | Beschreibung | Beispiel | Hinweise |
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | task_id  | Number  | Aufgaben-ID | 1000 | ID der bearbeiteten Aufgabe |
+
+#### Hinweise zu `undo_complete`
+
+> [!NOTE]
+> Rückgängig machen über Tagesgrenzen bei Wiederholungsaufgaben erfordert **v1.107.3+**.
+
+Wenn `operation` `undo_complete` ist:
+
+- Ist Rückgängig machen nicht erlaubt, schlägt der Aufruf fehl mit `error_code=undo_not_allowed`; die Aufgabe bleibt unverändert.
+- Bei Erfolg enthält die Antwort weiterhin `task_id`; die angegebene Historienaufgabe wird wieder unvollständig.
+
+**Nicht wiederholende Aufgaben:** Regeln unverändert gegenüber früheren Versionen.
+
+**Gewöhnliche lokale Wiederholungsaufgaben** (fester Wiederholungsrhythmus — alle N Tage (einschließlich täglich oder wöchentlich), monatlich oder jährlich, mit einer festen Frist pro Periode; kein Ebbinghaus, kein Team, keine unbegrenzte Wiederholung, keine Aufgabe ohne Frist):
+
+**Gemeinsame Bedingungen** (Abschlusstag und über Tagesgrenzen):
+
+- Ziel muss der **zuletzt abgeschlossene Zeitraum** in der Wiederholungsgruppe sein.
+- **Höchstens ein** aktiver Nachfolger, und er muss der **direkte** Nachfolger des rückgängig gemachten Zeitraums sein.
+
+- **Am Kalendertag des Abschlusses:** Rückgängig erlaubt, wenn die gemeinsamen Bedingungen erfüllt sind (sonstiges Verhalten am Abschlusstag unverändert gegenüber früheren Versionen).
+- **Über Tagesgrenzen** (ab v1.107.3): auch erlaubt, wenn die gemeinsamen Bedingungen erfüllt sind und die **Frist dieses abgeschlossenen Zeitraums** noch nicht erreicht ist. „Frist“ meint die geplante Fälligkeit des Zeitraums, **nicht** den tatsächlichen Abschlusszeitpunkt.
+- Für Rückgängig über Tagesgrenzen zusätzlich erforderlich:
+  - Keine anderen **beendeten** Folgezeiträume in der Gruppe (aufgegeben, überfällig oder ausgeblendet zählen mit).
+  - Dieser direkte Nachfolger ist unverändert: nicht bearbeitet, eingefroren oder abgeschlossen.
+  - Der Nachfolger hat keinen Zählfortschritt, proportionale Abrechnung, abgeschlossene Teilaufgaben oder verknüpfte Fokus-(Pomodoro-)Einträge.
+- **Keine neue Unterstützung über Tagesgrenzen** für: Aufgaben ohne Frist, unbegrenzte Wiederholung, Ebbinghaus-Modus oder Teamaufgaben. Andere bestehende Regeln gelten weiter.
+
+Bei Erfolg wird der abgeschlossene Zeitraum wieder unvollständig; Start-/Fristeinstellungen des Zeitraums bleiben unverändert. **Nur bei Rückgängig über Tagesgrenzen** wird ein unveränderter direkter Nachfolger für die nächste Periode zusätzlich entfernt.
 
 <br/>
 
