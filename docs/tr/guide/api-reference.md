@@ -69,12 +69,12 @@ Başarıyla dönen boş liste örneği:
 
 Cloud belirteci yapılandırıldığında tam ham değerini `Authorization` içinde gönderin; başına `Bearer` eklemeyin. Sunucu, WebSocket başlığı ayarlayamayan istemciler için de `token` sorgu parametresini kabul eder. Eksik veya yanlış belirteç HTTP `401` ve gövdede `code=401` üretir. Denetim; açılış sayfası, kaynaklar, köprü, dosyalar, yedek aktarımı ve olayları kapsar.
 
-Başarılı JSON kaynak okumaları güçlü bir SHA-256 `ETag` ve `Cache-Control: private, no-cache` ekler. Bu; görev/geçmiş, eşya/kategori, özellik/grup, başarı/koşul, duygu, sentez/kategori, işlem günlüğü, seviye, istatistik, bilgi ve para kaynaklarına uygulanır. Çağrı köprüsüne, dosya aktarımına, yedek aktarımına veya olay akışları/yoklamasına uygulanmaz.
+Başarılı JSON kaynak okuma yanıtları ve boyutu 4 MiB’ı aşmayan `GET /files/{url}` yanıtları, SHA-256 ile hesaplanan güçlü bir `ETag` ve `Cache-Control: private, no-cache` içerir. Bu kural görev/geçmiş, eşya/kategori, özellik/grup, başarı/koşul, duygu, sentez/kategori, işlem günlüğü, seviye, istatistik, bilgi ve para kaynakları ile doğrudan döndürülen dosyalar (`<= 4 MiB`) için geçerlidir. Çağrı köprüsü, akışla indirilen daha büyük dosyalar (`> 4 MiB`), dosya yükleme, yedekleri içe veya dışa aktarma, olay akışları ve olay yoklaması kapsam dışıdır.
 
 | İstek başlığı | Geçerli yanıt davranışı |
 | --- | --- |
 | `If-Match` | Eşleşmeyen sürüm HTTP `412` ile başarısız olur; `If-None-Match` öncesinde değerlendirilir. |
-| `If-None-Match` | Eşleşen sürüm, ayrıştırılacak JSON gövdesi olmadan HTTP `304` döndürür. Önbellekteki başarılı gösterimi yeniden kullanın. |
+| `If-None-Match` | Sürüm eşleşirse HTTP `304` döner ve yanıt gövdesi gönderilmez. Önbellekteki başarılı yanıtın içeriğini yeniden kullanın. |
 
 Hata zarflarında kaynak sürümü başlığı yoktur. Koşullu okumalar kaynak isteği başınadır; sayfalar veya yollar arasında anlık görüntü ya da işlem oluşturmaz.
 
@@ -948,7 +948,7 @@ LifeUp'ın geçerli yöntem işleyicisi tamamlanan çağrılara `api_result` (Bo
 
 ### GET /files/{url} :id=files-get
 
-Okunabilir URI'nin tamamını tek yol parçası olarak URL kodlayın. Genellikle simgeler, duygu ekleri, dışa aktarılan yedekler veya yüklenen dosyalar için Android içerik çözümleyicisi üzerinden bayt okur. Sonuç JSON başarı zarfı değil, bayt akışıdır. Yol dosya adı veya MIME türü belirtmez. Boş/okunamayan çözümleyici akışları yapılandırılmış bulunamadı sonucuna dönüştürülmez; fırlatılan hatalar genel HTTP 500 işleyicisini kullanır. Eşleşen boş parametre hata zarfı üretir (`url is required`).
+Okunabilir URI’nin tamamını tek bir yol parçası olarak URL kodlamasıyla kodlayın. Bu uç nokta simgeler, duygu ekleri, dışa aktarılan yedekler veya yüklenen dosyalar gibi içeriklerin baytlarını Android içerik çözümleyicisi üzerinden okur. HTTP 200 başlıklarını göndermeden önce akışı açıp okunabildiğini kontrol eder. Başarılı yanıtta JSON zarfı yerine ham dosya baytları döner. Dosya adı belirtilmez; çözümleyici içerik türünü sağlıyorsa bu tür kullanılır. Boyutu 4 MiB’ı aşmayan dosyalar arabelleğe alınır ve sabit `Content-Length`, güçlü bir SHA-256 `ETag` ve `Cache-Control: private, no-cache` ile döndürülür (`If-None-Match` → `304` ve `If-Match` → `412` desteklenir). Daha büyük dosyalar `ETag` olmadan parçalar hâlinde aktarılır. Akış bulunamazsa (`FileNotFoundException`) veya çözümleyici null döndürürse HTTP `404` ile birlikte bir JSON hata zarfı (`code=404`, `File not found`) döner. İzin reddedilirse (`SecurityException`) HTTP `403` (`code=403`) döner. Başlıklar gönderilmeden önce akışı açarken veya kontrol ederken oluşan diğer hataları genel HTTP `500` JSON işleyicisi ele alır. Eşleşen yol parametresi boşsa veya yalnızca boşluk içeriyorsa bir JSON hata zarfı (`url is required`) döner.
 
 ```bash
 curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin

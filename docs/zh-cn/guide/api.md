@@ -2818,6 +2818,7 @@ broadcast 的数值相当于 Tasker 中的「收到的意图」的操作一栏�
 | item_id | 商品id   | 1          |
 | name    | 商品名称 | 休息10分支 |
 | amount  | 使用数量 | 1          |
+| inventory_record_id | 可选的持久化库存流水 ID（Long，大于 0 时附带；可与 `GET /inventory_records` 中 `resCode = 1` 的记录对齐补拉或去重；旧版本或无记录时省略） | 42 |
 
 ### 配方合成完成
 

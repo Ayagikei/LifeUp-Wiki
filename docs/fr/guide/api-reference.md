@@ -69,12 +69,12 @@ Vérifiez **à la fois** le statut HTTP et le `code` du corps. Certains échecs 
 
 Si un jeton Cloud est configuré, envoyez sa valeur brute exacte dans `Authorization`, sans préfixe `Bearer`. Le serveur accepte aussi le paramètre de requête `token`, notamment pour les clients ne pouvant définir d’en-tête WebSocket. Un jeton absent ou incorrect produit HTTP `401` et `code=401` dans le corps. Ce contrôle couvre la page d’accueil, les ressources, la passerelle, les fichiers, les sauvegardes et les événements.
 
-Les lectures réussies de ressources JSON incluent un `ETag` fort SHA-256 et `Cache-Control: private, no-cache`. Cela concerne tâches/historique, objets/catégories, attributs/groupes, succès/conditions, ressentis, synthèses/catégories, journaux, niveaux, statistiques, informations et pièces. Cela ne concerne pas la passerelle d’appel, les transferts de fichiers/sauvegardes ni les flux/interrogations d’événements.
+Les lectures réussies de ressources JSON et les réponses de `GET /files/{url}` ne dépassant pas 4 MiB incluent un `ETag` fort calculé avec SHA-256 et `Cache-Control: private, no-cache`. Cela concerne les tâches et leur historique, les objets et leurs catégories, les attributs et leurs groupes, les succès et leurs conditions, les ressentis, les synthèses et leurs catégories, les journaux, les niveaux, les statistiques, les informations, les pièces et les téléchargements de fichiers en ligne (`<= 4 MiB`). Sont exclus la passerelle d’appel, les téléchargements en flux (`> 4 MiB`), les téléversements, l’export et l’import de sauvegardes ainsi que les flux et l’interrogation périodique des événements.
 
 | En-tête de requête | Comportement actuel |
 | --- | --- |
 | `If-Match` | Une version différente échoue avec HTTP `412` ; évalué avant `If-None-Match`. |
-| `If-None-Match` | Une version correspondante renvoie HTTP `304`, sans corps JSON. Réutilisez la représentation réussie en cache. |
+| `If-None-Match` | Si la version correspond, le serveur renvoie HTTP `304` sans corps de réponse. Réutilisez le contenu de la réponse réussie conservée en cache. |
 
 Les enveloppes d’erreur n’ont pas d’en-tête de version de ressource. Les lectures conditionnelles concernent chaque requête, sans instantané ni transaction entre pages ou routes.
 
@@ -945,7 +945,7 @@ Le gestionnaire actuel de LifeUp ajoute `api_result` (boolean) aux appels termin
 
 ### GET /files/{url} :id=files-get
 
-Encodez l’URI lisible complète en un seul segment de chemin. Les octets sont lus via le résolveur de contenu Android, généralement pour les icônes, pièces jointes de ressentis, exports de sauvegarde ou fichiers téléversés. Le résultat est un flux d’octets, pas une enveloppe JSON de succès. Aucun nom de fichier ni type MIME n’est précisé. Les flux vides/illisibles ne deviennent pas un résultat structuré introuvable ; les exceptions passent par le gestionnaire global HTTP 500. Un paramètre correspondant vide produit une enveloppe d’erreur (`url is required`).
+Appliquez l’encodage URL à l’URI lisible complète pour en faire un seul segment de chemin. Cette route lit les octets via le résolveur de contenu d’Android, généralement pour des icônes, des pièces jointes de ressentis, des sauvegardes exportées ou des fichiers téléversés. Elle ouvre le flux et vérifie sa lisibilité avant d’envoyer les en-têtes HTTP 200. En cas de succès, elle renvoie les octets bruts du fichier sans enveloppe JSON ni nom de fichier, avec le type de contenu fourni par le résolveur s’il est disponible. Les fichiers de 4 MiB ou moins sont mis en mémoire tampon et renvoyés avec un `Content-Length` fixe, un `ETag` fort calculé avec SHA-256 et `Cache-Control: private, no-cache` (`If-None-Match` → `304` et `If-Match` → `412` sont pris en charge). Les fichiers plus volumineux sont transmis par blocs sans `ETag`. Si le flux est introuvable (`FileNotFoundException`) ou si le résolveur renvoie null, la réponse est HTTP `404` avec une erreur JSON (`code=404`, `File not found`). Un refus d’accès (`SecurityException`) donne HTTP `403` (`code=403`). Les autres erreurs d’ouverture ou de vérification du flux avant l’envoi des en-têtes relèvent du gestionnaire JSON global pour HTTP `500`. Un paramètre de chemin vide ou composé uniquement d’espaces donne une erreur JSON (`url is required`).
 
 ```bash
 curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin

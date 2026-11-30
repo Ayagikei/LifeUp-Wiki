@@ -69,12 +69,12 @@ HTTP JSON 共用 `HttpResponse<T>` 包裝：
 
 設定 Cloud token 後，請在 `Authorization` 傳送完全相符的原始值，不要加 `Bearer`。伺服器也接受 `token` 查詢參數，可供無法設定 WebSocket 標頭的用戶端使用。缺漏或錯誤 token 會回傳 HTTP `401` 與本文 `code=401`。此檢查涵蓋首頁、資源、橋接、檔案、備份傳輸及事件。
 
-成功的 JSON 資源讀取會附上強式 SHA-256 `ETag` 及 `Cache-Control: private, no-cache`，適用任務／歷史、商品／分類、屬性／群組、成就／條件、感想、合成／分類、流水、等級、統計、資訊及金幣資源；不適用呼叫橋接、檔案傳輸、備份傳輸或事件串流／輪詢。
+成功的 JSON 資源讀取以及不超過 4 MiB 的 `GET /files/{url}` 回應會附上強式 SHA-256 `ETag` 及 `Cache-Control: private, no-cache`，適用任務／歷史、商品／分類、屬性／群組、成就／條件、感想、合成／分類、流水、等級、統計、資訊、金幣資源以及內嵌檔案下載（`<= 4 MiB`）；不適用呼叫橋接、超過 4 MiB 的串流檔案下載、檔案上傳、備份匯出／匯入或事件串流／輪詢。
 
 | 請求標頭 | 目前回應行為 |
 | --- | --- |
 | `If-Match` | 版本不符合時回傳 HTTP `412`；先於 `If-None-Match` 評估。 |
-| `If-None-Match` | 版本符合時回傳 HTTP `304`，沒有可解析的 JSON 本文；請重用已快取的成功表示。 |
+| `If-None-Match` | 版本符合時回傳 HTTP `304`，沒有回應本文；請重用已快取的成功表示。 |
 
 錯誤包裝沒有資源版本標頭。條件式讀取只適用單次資源請求，不代表跨分頁或路徑的快照／交易。
 
@@ -945,7 +945,7 @@ Bundle 轉換保留 Int／Long／Double／String／Boolean 與巢狀 Bundle。�
 
 ### GET /files/{url} :id=files-get
 
-將完整可讀取 URI 以 URL 編碼成單一路徑區段。此介面透過 Android 內容解析器讀取圖示、感想附件、匯出備份或上傳檔案等位元組，回傳位元組串流而非 JSON 成功包裝。路徑未指定檔名或 MIME 型別。空／無法讀取的串流不會轉成結構化的找不到結果；拋錯由全域 HTTP 500 處理器處理。空白匹配參數回傳錯誤包裝（`url is required`）。
+將完整可讀取 URI 以 URL 編碼成單一路徑區段。此介面透過 Android 內容解析器讀取圖示、感想附件、匯出備份或上傳檔案等位元組。路由會先開啟並探測串流，再送出 HTTP 200 回應標頭。成功結果回傳原始檔案位元組而非 JSON 成功包裝，未指定檔名（內容型別在解析器提供時沿用）。不超過 4 MiB 的檔案會以內嵌位元組回傳，附帶固定 `Content-Length`、強式 SHA-256 `ETag` 與 `Cache-Control: private, no-cache`（支援 `If-None-Match` → `304` 與 `If-Match` → `412`）；超過 4 MiB 的檔案改為分塊串流傳輸且不附帶 `ETag`。解析器回傳空串流或找不到檔案（`FileNotFoundException`）時回傳 HTTP `404` 與 JSON 錯誤包裝（`code=404`、`File not found`）；權限被拒（`SecurityException`）回傳 HTTP `403`（`code=403`）；送出標頭前的其他開啟／探測異常由全域 HTTP `500` JSON 處理器處理。空白匹配參數回傳 JSON 錯誤包裝（`url is required`）。
 
 ```bash
 curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin

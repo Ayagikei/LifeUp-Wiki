@@ -2617,6 +2617,7 @@ Usar `Sin acción` + `Valor de retorno por broadcast` puede lograr este efecto d
 | item_id    | id de Objeto      | 1                 |
 | name       | nombre de Objeto    | Break 10 branches |
 | amount     | cantidad usada | 1                 |
+| inventory_record_id | ID opcional del registro de inventario guardado (Long; se incluye si es > 0). Permite identificar el mismo registro con `resCode = 1` en `GET /inventory_records` para recuperar registros faltantes o eliminar duplicados. Se omite en versiones anteriores o si no está disponible. | 42 |
 
 ### Síntesis completada
 

@@ -69,12 +69,12 @@ Check **both** HTTP status and body `code`. Some route failures still use HTTP `
 
 When a Cloud token is configured, send its exact raw value in `Authorization`; do not prepend `Bearer`. The server also accepts the `token` query parameter, including for clients that cannot set a WebSocket header. A missing or incorrect token produces HTTP `401` and body `code=401`. This check covers the landing page, resources, bridge, files, backup transfer and events.
 
-Successful JSON resource reads attach a strong SHA-256 `ETag` and `Cache-Control: private, no-cache`. This applies to task/history, item/category, skill/group, achievement/condition, feelings, synthesis/category, journal, levels, statistics, info and coin resources. It does not apply to the invocation bridge, file transfer, backup transfer or event streams/polling.
+Successful JSON resource reads—and `GET /files/{url}` responses up to 4 MiB—attach a strong SHA-256 `ETag` and `Cache-Control: private, no-cache`. This applies to task/history, item/category, skill/group, achievement/condition, feelings, synthesis/category, journal, levels, statistics, info, coin resources, and inline file downloads (`<= 4 MiB`). It does not apply to the invocation bridge, larger streamed file downloads (`> 4 MiB`), file uploads, backup export/import, or event streams/polling.
 
 | Request header | Current response behavior |
 | --- | --- |
 | `If-Match` | A nonmatching version fails with HTTP `412`; evaluated before `If-None-Match`. |
-| `If-None-Match` | A matching version returns HTTP `304`, with no JSON body to parse. Reuse the cached successful representation. |
+| `If-None-Match` | A matching version returns HTTP `304`, with no response body. Reuse the cached successful representation. |
 
 Error envelopes have no resource-version header. Conditional reads are per resource request, not a snapshot or transaction spanning pages or routes.
 
@@ -947,7 +947,7 @@ The current LifeUp method handler adds `api_result` (boolean) to completed calls
 
 ### GET /files/{url} :id=files-get
 
-URL-encode the complete readable URI as one path segment. This reads bytes through Android's content resolver, typically for icons, feeling attachments, backup exports, or uploaded files. The result is a byte stream, not a JSON success envelope. The route does not specify a filename or MIME type. Empty/unreadable resolver streams are not converted into a structured not-found result; thrown failures use the global HTTP 500 handler. A blank matched parameter produces an error envelope (`url is required`).
+URL-encode the complete readable URI as one path segment. This reads bytes through Android's content resolver, typically for icons, feeling attachments, backup exports, or uploaded files. The route opens and probes the stream before sending HTTP 200 headers. Successful responses return raw file bytes rather than a JSON envelope, without specifying a filename (content type follows the resolver when available). Files up to 4 MiB are buffered inline with a fixed `Content-Length`, strong SHA-256 `ETag`, and `Cache-Control: private, no-cache` (supporting `If-None-Match` → `304` and `If-Match` → `412`); larger files stream chunked without `ETag`. A missing or null resolver stream (`FileNotFoundException` or null) returns HTTP `404` with a JSON error envelope (`code=404`, `File not found`); permission denial (`SecurityException`) returns HTTP `403` (`code=403`); other open/probe errors before headers use the global HTTP `500` JSON handler. A blank matched parameter returns a JSON error envelope (`url is required`).
 
 ```bash
 curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin

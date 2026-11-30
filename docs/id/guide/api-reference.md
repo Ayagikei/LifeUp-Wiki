@@ -69,12 +69,12 @@ Periksa **keduanya**, status HTTP dan `code` dalam badan. Beberapa kegagalan rut
 
 Jika token Cloud dikonfigurasi, kirim nilai mentah persisnya dalam `Authorization`; jangan tambahkan `Bearer`. Server juga menerima parameter kueri `token`, termasuk untuk klien yang tidak dapat mengatur header WebSocket. Token hilang atau salah menghasilkan HTTP `401` dan `code=401` pada badan. Pemeriksaan ini mencakup halaman awal, sumber daya, jembatan, file, transfer cadangan, dan peristiwa.
 
-Pembacaan sumber daya JSON yang berhasil menyertakan `ETag` SHA-256 kuat dan `Cache-Control: private, no-cache`. Ini berlaku pada tugas/riwayat, item/kategori, atribut/grup, pencapaian/kondisi, perasaan, sintesis/kategori, jurnal, level, statistik, info, dan koin. Ini tidak berlaku pada jembatan pemanggilan, transfer file, transfer cadangan, atau aliran/polling peristiwa.
+Respons pembacaan sumber daya JSON yang berhasil dan respons `GET /files/{url}` berukuran hingga 4 MiB menyertakan `ETag` kuat berbasis SHA-256 dan `Cache-Control: private, no-cache`. Ketentuan ini berlaku untuk tugas/riwayat, item/kategori, atribut/grup, pencapaian/kondisi, perasaan, sintesis/kategori, jurnal, level, statistik, info, koin, dan unduhan file langsung (`<= 4 MiB`). Ketentuan ini tidak berlaku untuk jembatan pemanggilan, unduhan file besar secara streaming (`> 4 MiB`), unggahan file, ekspor atau impor cadangan, maupun streaming atau polling peristiwa.
 
 | Header permintaan | Perilaku respons saat ini |
 | --- | --- |
 | `If-Match` | Versi tidak cocok gagal dengan HTTP `412`; dievaluasi sebelum `If-None-Match`. |
-| `If-None-Match` | Versi cocok mengembalikan HTTP `304`, tanpa badan JSON untuk diparsing. Gunakan kembali representasi berhasil yang di-cache. |
+| `If-None-Match` | Jika versinya cocok, server mengembalikan HTTP `304` tanpa isi respons. Gunakan kembali isi respons yang berhasil dari cache. |
 
 Pembungkus kesalahan tidak memiliki header versi sumber daya. Pembacaan bersyarat berlaku per permintaan sumber daya, bukan snapshot atau transaksi lintas halaman atau rute.
 
@@ -948,7 +948,7 @@ Penangan metode LifeUp saat ini menambahkan `api_result` (boolean) pada panggila
 
 ### GET /files/{url} :id=files-get
 
-Kodekan URI lengkap yang dapat dibaca sebagai satu segmen jalur. Ini membaca byte melalui content resolver Android, biasanya untuk ikon, lampiran perasaan, ekspor cadangan, atau file unggahan. Hasilnya aliran byte, bukan pembungkus JSON sukses. Rute tidak menentukan nama file atau tipe MIME. Aliran resolver kosong/tidak terbaca tidak dikonversi menjadi hasil tidak ditemukan terstruktur; kegagalan yang dilempar menggunakan penangan HTTP 500 global. Parameter cocok yang kosong menghasilkan pembungkus kesalahan (`url is required`).
+Gunakan pengodean URL pada seluruh URI yang dapat dibaca agar menjadi satu segmen jalur. Rute ini membaca byte melalui content resolver Android, biasanya untuk ikon, lampiran perasaan, cadangan yang diekspor, atau file yang diunggah. Sebelum mengirim header HTTP 200, rute membuka aliran dan memeriksa apakah aliran dapat dibaca. Jika berhasil, respons berisi byte mentah file tanpa pembungkus JSON atau nama file. Tipe konten mengikuti nilai dari resolver jika tersedia. File hingga 4 MiB ditampung dalam buffer dan dikirim dengan `Content-Length` tetap, `ETag` kuat berbasis SHA-256, dan `Cache-Control: private, no-cache` (mendukung `If-None-Match` → `304` dan `If-Match` → `412`). File yang lebih besar dikirim secara bertahap dalam potongan tanpa `ETag`. Jika aliran tidak ditemukan (`FileNotFoundException`) atau resolver mengembalikan null, responsnya adalah HTTP `404` dengan kesalahan JSON (`code=404`, `File not found`). Jika izin ditolak (`SecurityException`), responsnya adalah HTTP `403` (`code=403`). Kesalahan lain saat membuka atau memeriksa aliran sebelum header dikirim ditangani oleh penangan JSON global untuk HTTP `500`. Jika parameter jalur yang cocok kosong atau hanya berisi spasi, respons berisi kesalahan JSON (`url is required`).
 
 ```bash
 curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin

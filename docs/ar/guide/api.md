@@ -2617,6 +2617,7 @@ lifeup://api/goto?page=lab + lifeup://api/toast?text=callback
 | item_id    | item id      | 1                 |
 | name       | item name    | Break 10 branches |
 | amount     | use quantity | 1                 |
+| inventory_record_id | معرّف اختياري لسجل المخزون المحفوظ (من النوع Long، ويُرسل إذا كانت قيمته `> 0`). يمكن مطابقته مع السجل الذي يحمل `resCode = 1` في استجابة `GET /inventory_records` لاسترجاع السجلات الفائتة أو إزالة التكرار. يُحذف الحقل في الإصدارات الأقدم أو عند تعذّر الحصول على المعرّف. | 42 |
 
 ### اكتمال التركيب
 

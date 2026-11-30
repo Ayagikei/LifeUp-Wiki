@@ -2616,6 +2616,7 @@ Menggunakan `No Action`+`Broadcast return value` dapat mencapai efek ini dengan 
 | item_id    | item id      | 1                 |
 | name       | nama Item    | Break 10 branches |
 | amount     | jumlah penggunaan | 1                 |
+| inventory_record_id | ID opsional untuk catatan inventaris yang telah disimpan (Long, disertakan jika nilainya > 0). Cocokkan ID ini dengan catatan berstatus `resCode = 1` dari `GET /inventory_records` untuk mengambil catatan yang terlewat atau menghapus duplikat. Kolom ini tidak disertakan pada versi lama atau jika ID tidak tersedia. | 42 |
 
 ### Sintesis selesai
 

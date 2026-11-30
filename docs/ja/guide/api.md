@@ -2598,6 +2598,7 @@ broadcast の値は、Tasker の「Intent Received」の操作列の値と同等
 | item_id    | アイテム id      | 1                 |
 | name       | アイテム名    | Break 10 branches |
 | amount     | 使用数量 | 1                 |
+| inventory_record_id | 保存済みの在庫履歴の ID（Long、値が > 0 の場合のみ）。`GET /inventory_records` の `resCode = 1` の記録と照合して、取得漏れの補完や重複の排除に使えます。旧バージョンや ID を取得できない場合は省略されます。 | 42 |
 
 ### 合成完了
 

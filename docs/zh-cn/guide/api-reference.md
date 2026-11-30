@@ -69,12 +69,12 @@ HTTP JSON 共用 `HttpResponse<T>` 包装：
 
 配置了云人升令牌时，将其原始值放入 `Authorization`，不添加 `Bearer`。服务也接受查询参数 `token`，适用于无法设置 WebSocket 请求头的客户端等情况。缺少或错误令牌会返回 HTTP `401` 和正文 `code=401`。入口页、资源、调用桥接、文件、备份和事件均受此检查约束。
 
-成功的 JSON 资源读取会返回强 SHA-256 `ETag` 和 `Cache-Control: private, no-cache`。适用于任务/历史、商品/分类、属性/分组、成就/条件、感想、合成/分类、流水、等级、统计、应用信息和金币资源；不适用于调用桥接、文件传输、备份传输、事件流或事件轮询。
+成功的 JSON 资源读取以及不超过 4 MiB 的 `GET /files/{url}` 响应会返回强 SHA-256 `ETag` 和 `Cache-Control: private, no-cache`。适用于任务/历史、商品/分类、属性/分组、成就/条件、感想、合成/分类、流水、等级、统计、应用信息、金币资源以及内联文件下载（`<= 4 MiB`）；不适用于调用桥接、超过 4 MiB 的流式文件下载、文件上传、备份导出/导入、事件流或事件轮询。
 
 | 请求头 | 当前响应行为 |
 | --- | --- |
 | `If-Match` | 版本不匹配时返回 HTTP `412`；先于 `If-None-Match` 判断。 |
-| `If-None-Match` | 版本匹配时返回 HTTP `304`，没有可解析的 JSON 正文，应复用已缓存的成功结果。 |
+| `If-None-Match` | 版本匹配时返回 HTTP `304`，没有响应正文，应复用已缓存的成功结果。 |
 
 错误封装不包含资源版本头。条件读取以单次资源请求为单位，不构成跨页或跨接口的快照/事务。
 
@@ -947,7 +947,7 @@ Bundle 转换保留 Int/Long/Double/String/Boolean 值和嵌套 Bundle。数组�
 
 ### GET /files/{url} :id=files-get
 
-将完整的可读取 URI 编码为单个路径片段。接口通过 Android 内容解析器读取字节，通常用于图标、感想附件、导出备份或上传文件。成功结果是字节流，不是 JSON 封装；接口没有指定文件名或 MIME 类型。解析器返回空/不可读的流时，不会转换为结构化的“未找到”结果；抛出的错误由全局 HTTP 500 处理。匹配到空参数时返回错误封装（`url is required`）。
+将完整的可读取 URI 编码为单个路径片段。接口通过 Android 内容解析器读取字节，通常用于图标、感想附件、导出备份或上传文件。路由会先打开并探测流，再发送 HTTP 200 响应头。成功结果返回原始文件字节而非 JSON 封装，不指定文件名（内容类型在解析器提供时沿用）。不超过 4 MiB 的文件会以内联字节返回，附带固定 `Content-Length`、强 SHA-256 `ETag` 与 `Cache-Control: private, no-cache`（支持 `If-None-Match` → `304` 与 `If-Match` → `412`）；超过 4 MiB 的文件改为分块流式传输且不附带 `ETag`。解析器返回空流或找不到文件（`FileNotFoundException`）时返回 HTTP `404` 及 JSON 错误封装（`code=404`、`File not found`）；权限被拒（`SecurityException`）返回 HTTP `403`（`code=403`）；发送响应头前的其他打开/探测异常由全局 HTTP `500` JSON 处理器处理。匹配到空参数时返回 JSON 错误封装（`url is required`）。
 
 ```bash
 curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin
