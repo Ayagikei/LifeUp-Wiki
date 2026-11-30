@@ -69,12 +69,12 @@ Verifique **tanto** o status HTTP quanto o `code` do corpo. Algumas falhas de ro
 
 Quando houver um token do Cloud configurado, envie seu valor exato em `Authorization`, sem prefixo `Bearer`. O servidor também aceita o parâmetro de consulta `token`, inclusive para clientes que não podem definir um cabeçalho WebSocket. Token ausente ou incorreto produz HTTP `401` e `code=401` no corpo. Essa verificação abrange página inicial, recursos, ponte, arquivos, transferência de backups e eventos.
 
-Leituras bem-sucedidas de recursos JSON incluem um `ETag` forte SHA-256 e `Cache-Control: private, no-cache`. Isso se aplica a tarefas/histórico, itens/categorias, atributos/grupos, conquistas/condições, sentimentos, síntese/categorias, registros, níveis, estatísticas, informações e moedas. Não se aplica à ponte de invocação, transferência de arquivos/backups ou fluxos/consulta periódica de eventos.
+Leituras bem-sucedidas de recursos JSON e respostas de `GET /files/{url}` de até 4 MiB incluem um `ETag` forte baseado em SHA-256 e `Cache-Control: private, no-cache`. Isso se aplica a tarefas/histórico, itens/categorias, atributos/grupos, conquistas/condições, sentimentos, síntese/categorias, registros, níveis, estatísticas, informações, moedas e downloads de arquivos inline (`<= 4 MiB`). Não se aplica à ponte de invocação, a downloads por streaming (`> 4 MiB`), ao envio de arquivos, à exportação ou importação de backups nem a fluxos ou consultas periódicas de eventos.
 
 | Cabeçalho da requisição | Comportamento atual da resposta |
 | --- | --- |
 | `If-Match` | Uma versão que não corresponde falha com HTTP `412`; avaliado antes de `If-None-Match`. |
-| `If-None-Match` | Uma versão correspondente retorna HTTP `304`, sem corpo JSON para analisar. Reutilize a representação bem-sucedida em cache. |
+| `If-None-Match` | Se a versão corresponder, o servidor retorna HTTP `304` sem corpo na resposta. Reutilize o conteúdo da resposta bem-sucedida armazenada em cache. |
 
 Envelopes de erro não têm cabeçalho de versão do recurso. Leituras condicionais valem por requisição de recurso, sem criar snapshot ou transação entre páginas ou rotas.
 
@@ -948,7 +948,7 @@ O manipulador atual de métodos do LifeUp adiciona `api_result` (booleano) às c
 
 ### GET /files/{url} :id=files-get
 
-Codifique o URI legível completo como um único segmento de caminho. Isso lê bytes pelo resolvedor de conteúdo do Android, normalmente de ícones, anexos de sentimentos, backups exportados ou arquivos enviados. O resultado é um fluxo de bytes, não um envelope JSON de sucesso. A rota não especifica nome de arquivo nem tipo MIME. Fluxos vazios/ilegíveis não são convertidos em resultado estruturado de não encontrado; falhas lançadas usam o manipulador global HTTP 500. Um parâmetro correspondente vazio produz um envelope de erro (`url is required`).
+Aplique a codificação de URL ao URI legível completo para que ele forme um único segmento do caminho. A rota lê os bytes pelo resolvedor de conteúdo do Android, normalmente para ícones, anexos de sentimentos, backups exportados ou arquivos enviados. Antes de enviar os cabeçalhos HTTP 200, ela abre o fluxo e verifica se é possível lê-lo. Em caso de sucesso, retorna os bytes do arquivo sem envelope JSON nem nome de arquivo e usa o tipo de conteúdo do resolvedor quando disponível. Arquivos de até 4 MiB são armazenados em buffer e retornados com `Content-Length` fixo, um `ETag` forte baseado em SHA-256 e `Cache-Control: private, no-cache` (com suporte a `If-None-Match` → `304` e `If-Match` → `412`). Arquivos maiores são transmitidos em blocos sem `ETag`. Se o fluxo não for encontrado (`FileNotFoundException`) ou se o resolvedor retornar null, a rota retorna HTTP `404` com um erro JSON (`code=404`, `File not found`). Se a permissão for negada (`SecurityException`), retorna HTTP `403` (`code=403`). Outros erros ao abrir ou verificar o fluxo antes do envio dos cabeçalhos passam pelo manipulador JSON global de HTTP `500`. Um parâmetro de caminho vazio ou composto apenas por espaços resulta em um erro JSON (`url is required`).
 
 ```bash
 curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin

@@ -2616,6 +2616,7 @@ Mit `Keine Aktion` + `Broadcast-Rückgabewert` lässt sich dieser Effekt kompakt
 | item_id    | Gegenstands-ID      | 1                 |
 | name       | Gegenstandsname    | Break 10 branches |
 | amount     | Verwendungsmenge | 1                 |
+| inventory_record_id | Optionale ID des gespeicherten Inventareintrags (Long; nur bei einem Wert > 0 enthalten). Über die ID lässt sich der Eintrag mit `resCode = 1` in `GET /inventory_records` zuordnen, um fehlende Einträge nachzuladen oder Duplikate zu erkennen. In älteren Versionen oder bei nicht verfügbarer ID fehlt das Feld. | 42 |
 
 ### Synthese abgeschlossen
 

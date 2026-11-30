@@ -2600,6 +2600,7 @@ broadcast 값은 Tasker의 "Intent Received" 작업 열 값과 같습니다. 두
 | item_id    | item id      | 1                 |
 | name       | item name    | Break 10 branches |
 | amount     | use quantity | 1                 |
+| inventory_record_id | 저장된 재고 기록의 ID(Long, 값이 > 0일 때만 포함). `GET /inventory_records`에서 `resCode = 1`인 기록과 대조해 누락된 기록을 채우거나 중복을 제거할 수 있습니다. 이전 버전이거나 ID를 확인할 수 없으면 생략합니다. | 42 |
 
 ### 합성 완료
 

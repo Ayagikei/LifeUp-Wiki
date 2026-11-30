@@ -2600,6 +2600,7 @@ broadcast değeri, Tasker'daki "Intent Received" (Alınan Intent) eyleminin işl
 | item_id    | Eşya kimliği      | 1                 |
 | name       | Eşya adı    | Break 10 branches |
 | amount     | kullanım miktarı | 1                 |
+| inventory_record_id | Kaydedilmiş envanter hareketinin isteğe bağlı kimliği (Long; değer > 0 ise gönderilir). Eksik kayıtları tamamlamak veya yinelenenleri ayıklamak için `GET /inventory_records` yanıtında `resCode = 1` olan kayıtla eşleştirilebilir. Eski sürümlerde veya kimlik alınamadığında bu alan gönderilmez. | 42 |
 
 ### Sentez tamamlandı
 

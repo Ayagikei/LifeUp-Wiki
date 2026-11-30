@@ -2614,6 +2614,7 @@ Usando `Nessuna azione` + `Valore restituito broadcast` puoi ottenere questo eff
 | item_id    | id Oggetto      | 1                 |
 | name       | nome Oggetto    | Break 10 branches |
 | amount     | quantità uso | 1                 |
+| inventory_record_id | ID facoltativo della registrazione di inventario salvata (Long, incluso se > 0). Permette di individuare la stessa registrazione con `resCode = 1` in `GET /inventory_records` per recuperare le registrazioni mancanti o eliminare i duplicati. È omesso nelle versioni precedenti o se non disponibile. | 42 |
 
 ### Sintesi completata
 

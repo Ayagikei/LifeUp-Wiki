@@ -2617,6 +2617,7 @@ Usar `No Action`+`Broadcast return value` pode obter esse efeito de forma mais c
 | item_id    | id do Item      | 1                 |
 | name       | nome do Item    | Break 10 branches |
 | amount     | quantidade de uso | 1                 |
+| inventory_record_id | ID opcional do registro de estoque salvo (Long, incluído se > 0). Permite identificar o mesmo registro com `resCode = 1` em `GET /inventory_records` para recuperar registros ausentes ou eliminar duplicatas. É omitido em versões anteriores ou quando indisponível. | 42 |
 
 ### Síntese concluída
 

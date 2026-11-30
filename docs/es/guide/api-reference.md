@@ -69,12 +69,12 @@ Comprueba **tanto** el estado HTTP como el `code` del cuerpo. Algunos fallos de 
 
 Si hay un token de Cloud configurado, envía su valor exacto sin modificar en `Authorization`, sin anteponer `Bearer`. El servidor también acepta el parámetro de consulta `token`, incluso para clientes que no pueden establecer una cabecera WebSocket. Un token ausente o incorrecto produce HTTP `401` y `code=401` en el cuerpo. Se comprueban la página inicial, recursos, puente, archivos, transferencia de copias y eventos.
 
-Las lecturas correctas de recursos JSON incluyen un `ETag` fuerte SHA-256 y `Cache-Control: private, no-cache`. Se aplica a tareas/historial, objetos/categorías, atributos/grupos, logros/condiciones, sentimientos, síntesis/categorías, registros, niveles, estadísticas, información y monedas. No se aplica al puente de invocación, transferencia de archivos o copias ni flujos/sondeo de eventos.
+Las lecturas correctas de recursos JSON y las respuestas de `GET /files/{url}` de hasta 4 MiB incluyen un `ETag` fuerte basado en SHA-256 y `Cache-Control: private, no-cache`. Esto se aplica a tareas/historial, objetos/categorías, atributos/grupos, logros/condiciones, sentimientos, síntesis/categorías, registros, niveles, estadísticas, información, monedas y descargas de archivos en línea (`<= 4 MiB`). No se aplica al puente de invocación, a las descargas por streaming (`> 4 MiB`), a la carga de archivos, a la exportación o importación de copias de seguridad ni a los flujos o al sondeo de eventos.
 
 | Cabecera de solicitud | Comportamiento actual |
 | --- | --- |
 | `If-Match` | Una versión distinta falla con HTTP `412`; se evalúa antes de `If-None-Match`. |
-| `If-None-Match` | Una versión coincidente devuelve HTTP `304` sin cuerpo JSON. Reutiliza la representación correcta en caché. |
+| `If-None-Match` | Si la versión coincide, se devuelve HTTP `304` sin cuerpo de respuesta. Reutiliza el contenido de la respuesta correcta guardada en caché. |
 
 Los contenedores de error no incluyen cabecera de versión del recurso. Las lecturas condicionales se aplican por solicitud, sin instantánea ni transacción entre páginas o rutas.
 
@@ -945,7 +945,7 @@ El manejador actual de LifeUp añade `api_result` (boolean) a las llamadas compl
 
 ### GET /files/{url} :id=files-get
 
-Codifica la URI legible completa como un segmento de ruta. Lee bytes mediante el resolvedor de contenido de Android, normalmente iconos, adjuntos de sentimientos, exportaciones o archivos subidos. Devuelve un flujo de bytes, no un contenedor JSON de éxito. No especifica nombre de archivo ni tipo MIME. Los flujos vacíos/ilegibles no se convierten en un resultado estructurado de no encontrado; las excepciones usan el manejador HTTP 500 global. Un parámetro coincidente vacío produce un contenedor de error (`url is required`).
+Codifica la URI legible completa como un único segmento de ruta mediante codificación URL. Esta ruta lee bytes mediante el resolvedor de contenido de Android, normalmente de iconos, adjuntos de sentimientos, copias de seguridad exportadas o archivos subidos. Antes de enviar las cabeceras HTTP 200, abre el flujo y comprueba si se puede leer. Si la lectura tiene éxito, devuelve los bytes del archivo sin envolverlos en JSON ni especificar un nombre de archivo. Usa el tipo de contenido del resolvedor si está disponible. Los archivos de hasta 4 MiB se almacenan en un búfer y se devuelven con `Content-Length` fijo, un `ETag` fuerte basado en SHA-256 y `Cache-Control: private, no-cache` (admiten `If-None-Match` → `304` y `If-Match` → `412`). Los archivos mayores se transmiten por bloques sin `ETag`. Si el flujo no existe (`FileNotFoundException`) o el resolvedor devuelve null, la respuesta es HTTP `404` con un error JSON (`code=404`, `File not found`). Si se deniega el permiso (`SecurityException`), se devuelve HTTP `403` (`code=403`). Los demás errores al abrir o comprobar el flujo antes de enviar las cabeceras pasan al manejador JSON global de HTTP `500`. Si el parámetro de la ruta está vacío o solo contiene espacios, se devuelve un error JSON (`url is required`).
 
 ```bash
 curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin

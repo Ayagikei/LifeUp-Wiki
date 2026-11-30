@@ -69,12 +69,12 @@ Prüfe **sowohl** den HTTP-Status als auch `code` im Antwortkörper. Manche Rout
 
 Wenn ein Cloud-Token konfiguriert ist, sende seinen exakten Rohwert in `Authorization`, ohne `Bearer` voranzustellen. Der Server akzeptiert auch den Abfrageparameter `token`, etwa für Clients ohne WebSocket-Header-Unterstützung. Ein fehlendes oder falsches Token ergibt HTTP `401` und `code=401` im Antwortkörper. Geprüft werden Startseite, Ressourcen, Brücke, Dateien, Backup-Übertragung und Ereignisse.
 
-Erfolgreiche JSON-Ressourcenabfragen liefern einen starken SHA-256-`ETag` und `Cache-Control: private, no-cache`. Dies gilt für Aufgaben/Verlauf, Gegenstände/Kategorien, Attribute/Gruppen, Erfolge/Bedingungen, Gefühle, Synthesen/Kategorien, Journale, Stufen, Statistiken, Informationen und Münzen. Ausgenommen sind Aufrufbrücke, Datei- und Backup-Übertragung sowie Ereignisstreams/-abfragen.
+Erfolgreiche JSON-Ressourcenabfragen und Antworten von `GET /files/{url}` bis einschließlich 4 MiB liefern einen starken SHA-256-`ETag` und `Cache-Control: private, no-cache`. Dies gilt für Aufgaben/Verlauf, Gegenstände/Kategorien, Attribute/Gruppen, Erfolge/Bedingungen, Gefühle, Synthesen/Kategorien, Journale, Stufen, Statistiken, Informationen, Münzen und Inline-Dateidownloads (`<= 4 MiB`). Ausgenommen sind die Aufrufbrücke, größere gestreamte Downloads (`> 4 MiB`), Datei-Uploads, Backup-Export und -Import sowie Ereignisstreams und die regelmäßige Abfrage von Ereignissen.
 
 | Anfrageheader | Aktuelles Antwortverhalten |
 | --- | --- |
 | `If-Match` | Eine abweichende Version führt zu HTTP `412`; Auswertung vor `If-None-Match`. |
-| `If-None-Match` | Eine passende Version ergibt HTTP `304` ohne JSON-Antwortkörper. Verwende die erfolgreiche zwischengespeicherte Darstellung. |
+| `If-None-Match` | Bei übereinstimmender Version wird HTTP `304` ohne Antwortinhalt zurückgegeben. Verwende den zwischengespeicherten Inhalt der erfolgreichen Antwort. |
 
 Fehlerhüllen enthalten keinen Ressourcenversionsheader. Bedingte Abfragen gelten je Ressourcenanfrage und bilden keinen Snapshot und keine Transaktion über Seiten oder Routen hinweg.
 
@@ -945,7 +945,7 @@ Der aktuelle LifeUp-Methodenhandler ergänzt abgeschlossene Aufrufe um `api_resu
 
 ### GET /files/{url} :id=files-get
 
-Kodiere die vollständige lesbare URI als ein Pfadsegment. Die Bytes werden über Androids Content Resolver gelesen, typischerweise für Symbole, Gefühlsanhänge, Backup-Exporte oder hochgeladene Dateien. Ergebnis ist ein Bytestrom, keine JSON-Erfolgshülle. Dateiname oder MIME-Typ werden nicht festgelegt. Leere/unlesbare Resolver-Streams werden nicht in ein strukturiertes Nicht-gefunden-Ergebnis umgewandelt; geworfene Fehler behandelt der globale HTTP-500-Handler. Ein leerer erfasster Parameter ergibt eine Fehlerhülle (`url is required`).
+Kodiere die vollständige lesbare URI als einzelnes URL-Pfadsegment. Die Route liest die Bytes über den Content Resolver von Android, etwa für Symbole, Gefühlsanhänge, exportierte Backups oder hochgeladene Dateien. Sie öffnet und prüft den Stream, bevor sie die HTTP-200-Header sendet. Bei Erfolg liefert sie die unveränderten Dateibytes ohne JSON-Hülle und ohne Dateinamen. Den Inhaltstyp übernimmt sie vom Resolver, sofern verfügbar. Dateien bis einschließlich 4 MiB werden gepuffert und mit fester `Content-Length`, starkem SHA-256-`ETag` und `Cache-Control: private, no-cache` ausgeliefert (`If-None-Match` → `304` und `If-Match` → `412` werden unterstützt). Größere Dateien werden in Blöcken ohne `ETag` übertragen. Fehlt der Stream (`FileNotFoundException`) oder liefert der Resolver null, antwortet die Route mit HTTP `404` und einem JSON-Fehler (`code=404`, `File not found`). Bei verweigertem Zugriff (`SecurityException`) liefert sie HTTP `403` (`code=403`). Andere Fehler beim Öffnen oder Prüfen vor dem Senden der Header behandelt der globale JSON-Handler für HTTP `500`. Ist der erfasste Pfadparameter leer oder enthält er nur Leerraum, wird ein JSON-Fehler zurückgegeben (`url is required`).
 
 ```bash
 curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin

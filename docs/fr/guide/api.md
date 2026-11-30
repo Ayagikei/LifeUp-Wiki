@@ -2618,6 +2618,7 @@ Utiliser `Sans action` + `Valeur de retour par broadcast` permet d'obtenir cet e
 | item_id    | id d'Objet      | 1                 |
 | name       | nom d'Objet    | Break 10 branches |
 | amount     | quantité utilisée | 1                 |
+| inventory_record_id | Identifiant facultatif de l’écriture de stock enregistrée (Long, fourni si sa valeur est > 0). Il permet de retrouver l’écriture dont `resCode = 1` dans `GET /inventory_records` pour récupérer les écritures manquantes ou éliminer les doublons. Il est omis dans les anciennes versions ou s’il est indisponible. | 42 |
 
 ### Synthèse terminée
 
