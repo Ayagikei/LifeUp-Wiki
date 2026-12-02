@@ -8,16 +8,123 @@
 
 | Plataforma        | Versión                | Fecha de actualización      |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.106.0              | 2026/09/23                  |
+| LifeUp-Android    | v1.108.2              | 2026/11/18                  |
 | LifeUp-iOS        | consulta [feature/ulives] | 🎉App alternativa disponible |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
-| LifeUp Cloud(SDK) | v3.0.2                 | 2026/09/24                  |
+| LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
 
 (Parte de la traducción se ha generado con traducción automática o IA y puede contener imprecisiones)
 
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.108.3 (Próximamente)**
+
+**🐛 Correcciones**
+
+1. **Se corrigieron posibles bloqueos** al usar un artículo de la tienda mediante URL Scheme o al iniciar la cuenta atrás de un artículo.
+
+**v1.108.2 (2026/11/18)**
+
+**🐛 Correcciones**
+
+1. **Se corrigió un requisito de hardware en vertical que excluía incorrectamente algunos dispositivos en Google Play.** Las vistas previas de imagen en la app mantienen la misma orientación.
+
+**v1.108.1 (2026/11/17)**
+
+**🐛 Correcciones**
+
+1. **Se corrigió que el estado, el progreso y el orden de las subtareas no se actualizaran** tras completar o deshacer una subtarea en la pantalla de detalle de la tarea.
+
+**v1.108.0 (2026/11/17)**
+
+**✨ Funciones**
+
+1. **Expandir subtareas en la lista de tareas.** Actívalo en **Ajustes → Experimental** para expandir subtareas, marcarlas como completadas o desmarcarlas en la vista de tarjeta predeterminada y en la lista compacta. Está desactivado por defecto.
+2. **Ver monedas y XP juntos.** Los resúmenes de recompensa de subtareas muestran XP además de monedas.
+3. **Personalizar finalización y orden.** Ve a **Ajustes → Ajustes de la tarea → Subtareas** para ajustar las reglas de finalización y el orden de las subtareas completadas.
+
+**🐛 Correcciones**
+
+1. **Se corrigió que la lista del historial siguiera mostrando valores antiguos** después de editar y guardar un registro del historial de tareas.
+
+**v1.107.8 (2026/11/15)**
+
+**♻️ Optimización**
+
+1. **Restaurar una copia de seguridad es más rápido y usa menos almacenamiento.** La aplicación ya no copia repetidamente toda la base de datos durante la restauración, de modo que la mejora aumenta con el tamaño de la base de datos.
+
+**🐛 Correcciones**
+
+1. **Se corrigieron fallos al restaurar copias de seguridad grandes.** El paso de descompresión tenía límites de tamaño y de número de archivos, por lo que las copias con muchos archivos multimedia podían rechazarse por completo.
+2. **Se corrigió que al importar un solo archivo de base de datos se borraran los ajustes.** Ahora solo se sustituye lo que la copia de seguridad contiene realmente; el resto de ajustes se mantienen.
+3. **Se corrigió que las copias automáticas quedaran desactivadas de forma permanente tras una subida interrumpida.**
+
+**v1.107.7 (2026/11/14)**
+
+**♻️ Optimización**
+
+1. **Se desactivaron temporalmente las copias de seguridad automáticas antes de actualizar la app** para reducir bloqueos al inicio. Las copias manuales y las copias automáticas antes de restaurar no cambian.
+
+**v1.107.6 (2026/11/12)**
+
+**♻️ Optimización**
+
+1. **La app ya no bloquea el arranque** si falla una copia de seguridad de protección antes de actualizar.
+2. **Por defecto se conservan hasta tres copias de seguridad locales.**
+3. **Tras restaurar una copia, puedes confirmar tus datos directamente** en la pantalla «Respaldar/Restaurar».
+
+**v1.107.5 (2026/11/09)**
+
+**♻️ Optimización**
+
+1. **Las herramientas externas cargan las listas de tareas más rápido cuando tienes muchas tareas.** Las recompensas, el progreso del contador, las condiciones de repetición y las subtareas se cargan por lotes.
+2. **El primer inicio tras una actualización es más rápido.** La copia de seguridad de protección de la actualización ya no repite cada vez una copia completa de la base de datos y una comprobación de integridad.
+
+**🐛 Correcciones**
+
+1. **Corregidos cierres inesperados y arranques sin respuesta relacionados con los widgets de la pantalla de inicio y el primer inicio tras una actualización.**
+
+**v1.107.4 (2026/11/04)**
+
+**✨ Funciones**
+
+1. **Resumen y gestión del almacenamiento**: abre Copia de seguridad/Restaurar → Gestión de almacenamiento para ver el espacio de la base de datos, imágenes y adjuntos, sonidos, copias de seguridad locales, copias de la ruta predeterminada y la caché de imágenes, y saltar al gestor correspondiente.
+2. **Puedes borrar restos de copias en desuso, miniaturas de widgets caducadas, paquetes de instalación sobrantes y la caché de imágenes en línea.** Borrar la caché de widgets actualiza los widgets de la pantalla de inicio. Las imágenes y los sonidos normales siguen en sus gestores actuales.
+3. **La última finalización de una tarea repetitiva se puede deshacer en un día posterior mientras siga dentro del plazo**, siempre que el ciclo siguiente no se haya editado y no tenga progreso. Las tareas de equipo siguen sin poder deshacerse. La anulación se rechaza si alteraría ediciones, recuentos, subtareas o tiempo de enfoque sin liquidar posteriores.
+
+**♻️ Optimización**
+
+1. **Las consultas de tareas pueden dirigirse por separado a las listas inteligentes de día, semana y mes**, y cada tarea incluye ahora su propia marca de congelación. La búsqueda por id de lista no cambia.
+
+**🐛 Correcciones**
+
+1. Se corrigió que la app se quedara bloqueada al buscar tareas para descongelarlas.
+2. Se corrigió que las notas de una tarea pudieran mostrarse mal cuando la nota estaba vacía.
+3. Se corrigió que las copias de seguridad locales dejaran de rotar después de revertir una restauración fallida.
+4. Se corrigió que las copias de seguridad antiguas importaran más que los datos reales del usuario. El paquete antiguo se elimina tras una importación correcta.
+
+**v1.107.3 (2026/10/28)**
+
+**🐛 Correcciones**
+
+1. **Se corrigió que las copias locales a veces se informaran como fallidas.** Si no se puede tomar una instantánea nueva, la app vuelve a la exportación de base de datos anterior. Un fallo conserva la copia buena previa y muestra un motivo concreto.
+2. **Se corrigió un cierre al leer datos desde otra app o un widget de la pantalla de inicio antes de inicializar los ajustes.**
+3. **Se corrigió el enlace de descarga en el navegador del diálogo de progreso de actualización dentro de la app.**
+4. **Se corrigieron traducciones erróneas**, incluidas cadenas en serbio que seguían siendo frases completas en inglés, «eliminar datos» descrito como una instalación nueva, EXP traducido de forma incorrecta y errores claros de gramática en el inglés original.
+
+**v1.107.2 (2026/10/23)**
+
+**🐛 Correcciones**
+
+1. Se corrigió la ausencia de importancia y dificultad en los resultados de consulta del ContentProvider de tareas, para que herramientas de terceros puedan usar ambos campos al procesar tareas.
+
+**v1.107.1 (2026/10/17)**
+
+**🐛 Correcciones**
+
+1. **Se corrigió que el historial de pomodoro y enfoque de un intervalo de fechas devolviera la página incorrecta.** Los registros se paginan ahora del más reciente al más antiguo.
 
 **v1.107.0 (2026/10/13)**
 
@@ -70,6 +177,17 @@
 **🐛 Correcciones de errores**
 
 1. **Corregido un problema en el que los datos anómalos de Tareas podían acumularse en ciertos casos**: Esto podía hacer que operaciones como ordenar o eliminar Tareas fueran lentas o no respondieran. La actualización limpia automáticamente los datos inválidos afectados y mejora el rendimiento con historiales extensos de Tareas.
+
+**v1.105.4 (2026/08/30)**
+
+**♻️ Optimización**
+
+1. **Mejorado el rendimiento de carga de las listas inteligentes de día, semana y mes cuando muchas Tareas no tienen plazo.**
+
+**🐛 Correcciones de errores**
+
+1. **Corregido que las Tareas únicas atrasadas y reiniciadas no aparecieran en las listas inteligentes de día, semana y mes.**
+2. **Corregido que los nombres largos de Tarea se superpusieran al nombre de la lista en la página de detalle de la Tarea.**
 
 **v1.105.3 (2026/08/26)**
 
@@ -2910,6 +3028,35 @@ Optimización
 1. Primera publicación
 
 ### **LifeUp Cloud**
+
+**v3.0.5 (2026/11/09)**
+
+**✨ Funciones**
+
+1. **Se añadió diagnóstico de conexión.** Cuando falla una conexión o una solicitud agota el tiempo de espera, puedes ver la etapa, la API y el tiempo para facilitar la resolución de problemas.
+2. **Se añadió configuración MCP con un toque en la pantalla de inicio.** Tócala para copiar instrucciones de configuración para una herramienta de IA compatible con MCP.
+
+**♻️ Optimización**
+
+1. **El acceso concurrente desde varias herramientas es más estable.** El nuevo MCP evita la congestión de solicitudes, así que peticiones ligeras como la información de versión ya no se retrasan por consultas grandes de tareas. Los clientes antiguos y los scripts de automatización conservan su comportamiento actual.
+2. **La configuración inicial es más fácil de seguir.** Cada permiso muestra su estado y la sección se pliega cuando la configuración termina. La app también distingue si LifeUp no está instalado, no se está ejecutando o no está autorizado.
+
+**v3.0.4 (2026/11/06)**
+
+**✨ Funciones**
+
+1. **Copia una dirección IP, un puerto o IP:puerto** en el formato que necesites al conectar otro dispositivo.
+2. **Consulta directamente las tareas de las listas inteligentes diaria, semanal o mensual**, sin activar antes las listas en la App. Las consultas por ID de categoría siguen disponibles. Requiere LifeUp **v1.107.4+**.
+3. **Las consultas de tareas e historial exponen el campo independiente `isFrozen`**, para que los paneles de terceros distingan las tareas congeladas. Requiere LifeUp App y Cloud actualizados; si un App antiguo no tiene el campo, se devuelve `null` (desconocido), no false. Añadir el campo no cambia el estado de la tarea ni el filtrado existente de tareas congeladas.
+
+El **MCP v0.1.5** complementario añade `smartListType` para consultas diarias, semanales y mensuales, conserva `isFrozen` en resultados compactos y detallados, y actualiza la ayuda de consultas.
+
+**v3.0.3 (2026/10/26)**
+
+**♻️ Optimización**
+
+1. Las consultas de tareas ahora exponen importancia y dificultad cuando se usan con LifeUp v1.107.2 o posterior.
+2. La ayuda MCP complementaria incluye parámetros de consulta, campos de respuesta completos y ejemplos que los agentes de IA pueden consultar por sección.
 
 **v3.0.2 (2026/09/24)**
 

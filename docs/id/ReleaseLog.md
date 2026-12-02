@@ -8,16 +8,123 @@
 
 | Platform          | Versi                  | Tanggal Pembaruan           |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.106.0              | 2026/09/23                  |
+| LifeUp-Android    | v1.108.2              | 2026/11/18                  |
 | LifeUp-iOS        | lihat [feature/ulives] | 🎉App alternatif tersedia   |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
-| LifeUp Cloud(SDK) | v3.0.2                 | 2026/09/24                  |
+| LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
 
 (Sebagian terjemahan disediakan oleh mesin/AI dan mungkin tidak akurat)
 
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.108.3 (Segera hadir)**
+
+**🐛 Perbaikan**
+
+1. **Memperbaiki kemungkinan macet** saat menggunakan Item Toko lewat URL Scheme atau memulai hitungan mundur item.
+
+**v1.108.2 (2026/11/18)**
+
+**🐛 Perbaikan**
+
+1. **Memperbaiki persyaratan perangkat keras potret yang secara keliru mengecualikan beberapa perangkat di Google Play.** Pratinjau gambar dalam aplikasi masih memakai orientasi yang sama.
+
+**v1.108.1 (2026/11/17)**
+
+**🐛 Perbaikan**
+
+1. **Memperbaiki status, progres, dan urutan subtugas yang tidak disegarkan** setelah menyelesaikan atau membatalkan subtugas di halaman detail tugas.
+
+**v1.108.0 (2026/11/17)**
+
+**✨ Fitur**
+
+1. **Perluas subtugas di daftar tugas.** Aktifkan di **Pengaturan → Lab** untuk membuka subtugas, menandainya selesai, atau membatalkan status selesai di tampilan kartu default dan daftar ringkas. Secara default nonaktif.
+2. **Lihat koin dan XP bersama.** Ringkasan hadiah subtugas kini menampilkan XP di samping koin.
+3. **Sesuaikan penyelesaian dan penyortiran.** Buka **Pengaturan → Tugas → Subtugas** untuk menyesuaikan aturan penyelesaian dan urutan subtugas yang sudah selesai.
+
+**🐛 Perbaikan**
+
+1. **Memperbaiki daftar riwayat yang masih menampilkan nilai lama** setelah Anda mengedit dan menyimpan catatan riwayat tugas.
+
+**v1.107.8 (2026/11/15)**
+
+**♻️ Optimasi**
+
+1. **Memulihkan cadangan lebih cepat dan memakai lebih sedikit penyimpanan.** Aplikasi tidak lagi menyalin seluruh basis data berulang kali saat pemulihan, sehingga keuntungannya bertambah seiring ukuran basis data.
+
+**🐛 Perbaikan**
+
+1. **Memperbaiki pemulihan yang gagal untuk file cadangan besar.** Langkah ekstraksi memiliki batas ukuran dan jumlah file, sehingga cadangan dengan banyak file media bisa langsung ditolak.
+2. **Memperbaiki impor satu file basis data yang menghapus pengaturan Anda.** Hanya isi cadangan yang benar-benar ada yang diganti sekarang; pengaturan lain tetap seperti semula.
+3. **Memperbaiki cadangan otomatis yang tetap mati setelah satu unggahan terputus.**
+
+**v1.107.7 (2026/11/14)**
+
+**♻️ Optimasi**
+
+1. **Menonaktifkan sementara cadangan aman otomatis sebelum pembaruan aplikasi** untuk mengurangi jeda saat memulai. Cadangan manual dan cadangan aman otomatis sebelum pemulihan tidak berubah.
+
+**v1.107.6 (2026/11/12)**
+
+**♻️ Optimasi**
+
+1. **Aplikasi tidak lagi memblokir peluncuran** jika cadangan aman sebelum pembaruan gagal.
+2. **Hingga tiga cadangan aman lokal disimpan secara default.**
+3. **Setelah memulihkan cadangan, Anda dapat langsung mengonfirmasi data** di layar Cadangkan/Pulihkan.
+
+**v1.107.5 (2026/11/09)**
+
+**♻️ Optimasi**
+
+1. **Alat eksternal kini memuat daftar tugas lebih cepat saat Anda punya banyak tugas.** Hadiah, progres hitungan, syarat pengulangan, dan subtugas dimuat secara batch.
+2. **Peluncuran pertama setelah pembaruan lebih cepat.** Cadangan keamanan pembaruan tidak lagi mengulangi salinan basis data penuh dan pemeriksaan integritas setiap kali.
+
+**🐛 Perbaikan**
+
+1. **Memperbaiki crash dan peluncuran yang tidak responsif terkait widget layar utama serta peluncuran pertama setelah pembaruan.**
+
+**v1.107.4 (2026/11/04)**
+
+**✨ Fitur**
+
+1. **Ringkasan dan pengelolaan penyimpanan**: buka Cadangan/Pulihkan → Pengelolaan penyimpanan untuk melihat ruang yang dipakai basis data, gambar dan lampiran, suara, salinan aman lokal, cadangan jalur bawaan, serta cache gambar, lalu masuk ke pengelola yang sesuai.
+2. **Anda dapat membersihkan sisa cadangan yang tidak terpakai, gambar mini widget yang kedaluwarsa, paket pemasang yang tersisa, dan cache gambar daring.** Membersihkan cache widget menyegarkan widget layar utama. Gambar dan suara biasa tetap di pengelola yang sudah ada.
+3. **Penyelesaian terbaru tugas berulang dapat dibatalkan di hari berikutnya selama masih dalam tenggat**, selama siklus berikutnya belum diedit dan tidak memiliki progres. Tugas tim tetap tidak dapat dibatalkan. Pembatalan ditolak jika akan mengganggu edit, hitungan, subtugas, atau waktu fokus yang belum diselesaikan setelahnya.
+
+**♻️ Optimasi**
+
+1. **Kueri tugas dapat menargetkan daftar pintar harian, mingguan, dan bulanan secara terpisah**, dan setiap tugas kini menyertakan tanda bekunya sendiri. Pencarian berdasarkan id daftar tidak berubah.
+
+**🐛 Perbaikan**
+
+1. Memperbaiki aplikasi yang macet saat mencari tugas untuk membuka pembekuannya.
+2. Memperbaiki catatan tugas yang dapat tampil salah saat catatan kosong.
+3. Memperbaiki salinan aman lokal yang berhenti bergilir setelah pemulihan yang gagal dikembalikan.
+4. Memperbaiki salinan aman lama yang mengimpor lebih dari data pengguna yang sebenarnya. Paket lama dihapus setelah impor berhasil.
+
+**v1.107.3 (2026/10/28)**
+
+**🐛 Perbaikan**
+
+1. **Memperbaiki cadangan lokal yang kadang dilaporkan gagal.** Jika snapshot baru tidak dapat diambil, aplikasi kembali ke ekspor basis data yang lama. Kegagalan mempertahankan cadangan baik sebelumnya dan menampilkan alasan yang spesifik.
+2. **Memperbaiki crash saat aplikasi lain atau widget layar utama membaca data sebelum pengaturan diinisialisasi.**
+3. **Memperbaiki tautan unduh browser di dialog progres pembaruan dalam aplikasi.**
+4. **Memperbaiki terjemahan yang keliru**, termasuk string Serbia yang masih berupa kalimat Inggris utuh, "hapus data" yang dijelaskan sebagai pemasangan baru, EXP yang diterjemahkan salah, dan kesalahan tata bahasa Inggris yang jelas.
+
+**v1.107.2 (2026/10/23)**
+
+**🐛 Perbaikan**
+
+1. Memperbaiki hilangnya tingkat kepentingan dan kesulitan pada hasil kueri ContentProvider tugas, agar alat pihak ketiga dapat memakai kedua field saat memproses tugas.
+
+**v1.107.1 (2026/10/17)**
+
+**🐛 Perbaikan**
+
+1. **Memperbaiki riwayat pomodoro dan fokus untuk rentang tanggal yang mengembalikan halaman yang salah.** Catatan kini dibagi halaman dari yang terbaru ke yang terlama.
 
 **v1.107.0 (2026/10/13)**
 
@@ -70,6 +177,17 @@
 **🐛 Perbaikan Bug**
 
 1. **Memperbaiki masalah akumulasi data Tugas yang tidak normal dalam kondisi tertentu**: Hal ini dapat membuat operasi Tugas seperti pengurutan atau penghapusan menjadi lambat atau tidak responsif. Pembaruan secara otomatis membersihkan data tidak valid yang terpengaruh dan meningkatkan kinerja pada riwayat Tugas yang besar.
+
+**v1.105.4 (2026/08/30)**
+
+**♻️ Optimisasi**
+
+1. **Kinerja pemuatan daftar pintar harian, mingguan, dan bulanan ditingkatkan saat banyak Tugas tidak memiliki tenggat.**
+
+**🐛 Perbaikan Bug**
+
+1. **Memperbaiki Tugas sekali yang terlambat lalu dimulai ulang tidak muncul di daftar pintar harian, mingguan, dan bulanan.**
+2. **Memperbaiki nama Tugas yang panjang menimpa nama daftar di atasnya pada halaman detail Tugas.**
 
 **v1.105.3 (2026/08/26)**
 
@@ -2933,6 +3051,35 @@ Optimisasi
 1. Rilis pertama
 
 ### **LifeUp Cloud**
+
+**v3.0.5 (2026/11/09)**
+
+**✨ Fitur**
+
+1. **Menambahkan diagnostik koneksi.** Saat koneksi gagal atau permintaan habis waktu, Anda dapat melihat tahap, API, dan durasinya untuk memecahkan masalah.
+2. **Menambahkan penyiapan MCP sekali ketuk di layar beranda.** Ketuk untuk menyalin instruksi penyiapan bagi alat AI yang mendukung MCP.
+
+**♻️ Optimasi**
+
+1. **Akses bersamaan dari beberapa alat lebih stabil.** MCP baru menghindari kemacetan permintaan, sehingga permintaan ringan seperti info versi tidak lagi tertunda oleh kueri tugas besar. Klien lama dan skrip otomasi tetap berperilaku seperti sebelumnya.
+2. **Penyiapan awal lebih mudah diikuti.** Setiap izin menampilkan statusnya dan bagian dilipat setelah penyiapan selesai. Aplikasi juga membedakan apakah LifeUp belum terpasang, tidak berjalan, atau belum diotorisasi.
+
+**v3.0.4 (2026/11/06)**
+
+**✨ Fitur**
+
+1. **Salin alamat IP, port, atau IP:port** dalam format yang Anda butuhkan saat menghubungkan perangkat lain.
+2. **Kueri langsung tugas daftar pintar harian, mingguan, atau bulanan**, tanpa harus mengaktifkan daftar di App terlebih dahulu. Kueri ID kategori yang ada tetap tersedia. Memerlukan LifeUp **v1.107.4+**.
+3. **Kueri tugas dan riwayat mengekspos field independen `isFrozen`**, agar dasbor pihak ketiga dapat membedakan tugas yang dibekukan. Memerlukan LifeUp App dan Cloud yang diperbarui; pada App lama, field yang hilang dikembalikan sebagai `null` (tidak diketahui), bukan false. Menambahkan field tidak mengubah status tugas atau penyaringan tugas beku yang ada.
+
+**MCP v0.1.5** pendamping menambahkan `smartListType` untuk kueri harian, mingguan, dan bulanan, mempertahankan `isFrozen` pada hasil ringkas dan detail, serta memperbarui bantuan kueri.
+
+**v3.0.3 (2026/10/26)**
+
+**♻️ Optimasi**
+
+1. Kueri tugas kini menampilkan tingkat kepentingan dan kesulitan bila dipakai dengan LifeUp v1.107.2 atau lebih baru.
+2. Bantuan MCP pendamping kini mencakup parameter kueri, field respons lengkap, dan contoh yang dapat agent AI telusuri per bagian.
 
 **v3.0.2 (2026/09/24)**
 

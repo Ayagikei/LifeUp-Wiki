@@ -8,16 +8,123 @@
 
 | Platform          | Sürüm                  | Güncelleme Tarihi           |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.106.0              | 2026/09/23                  |
+| LifeUp-Android    | v1.108.2              | 2026/11/18                  |
 | LifeUp-iOS        | check [feature/ulives] | 🎉Alternatif uygulama mevcut |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
-| LifeUp Cloud(SDK) | v3.0.2                 | 2026/09/24                  |
+| LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
 
 (Çevirinin bir kısmı makine/AI çeviri ile sağlanmıştır ve doğru olmayabilir)
 
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.108.3 (Yakında)**
+
+**🐛 Düzeltmeler**
+
+1. **URL Scheme ile bir Mağaza Eşyası kullanırken veya bir Eşya geri sayımı başlatırken oluşabilecek takılmalar düzeltildi.**
+
+**v1.108.2 (2026/11/18)**
+
+**🐛 Düzeltmeler**
+
+1. **Google Play’de bazı cihazları yanlışlıkla dışlayan dikey ekran donanım gereksinimi düzeltildi.** Uygulama içi görsel önizlemelerin yönü aynı kaldı.
+
+**v1.108.1 (2026/11/17)**
+
+**🐛 Düzeltmeler**
+
+1. **Görev ayrıntı sayfasında bir alt görevi tamamladıktan veya geri aldıktan sonra alt görev durumu, ilerleme ve sırasının yenilenmemesi düzeltildi.**
+
+**v1.108.0 (2026/11/17)**
+
+**✨ Özellikler**
+
+1. **Görev listesinde alt görevleri genişletme.** **Ayarlar → Lab** bölümünden açın; varsayılan kart ve kompakt liste görünümlerinde alt görevleri genişletebilir, tamamlayabilir veya tamamlamayı geri alabilirsiniz. Varsayılan olarak kapalıdır.
+2. **Jeton ve XP birlikte görünsün.** Alt görev ödül özetlerinde artık jetonların yanında XP de gösterilir.
+3. **Tamamlama ve sıralamayı özelleştirin.** **Ayarlar → Görev → Alt görevler** bölümüne giderek tamamlama kurallarını ve tamamlanmış alt görevlerin sıralamasını ayarlayın.
+
+**🐛 Düzeltmeler**
+
+1. **Bir Görev geçmiş kaydını düzenleyip kaydettikten sonra geçmiş listesinin eski değerleri göstermeye devam etmesi düzeltildi.**
+
+**v1.107.8 (2026/11/15)**
+
+**♻️ İyileştirme**
+
+1. **Yedek geri yüklemesi daha hızlı ve daha az depolama kullanır.** Uygulama geri yükleme sırasında artık tüm veritabanını tekrar tekrar kopyalamıyor; kazanç veritabanı boyutu arttıkça artıyor.
+
+**🐛 Düzeltmeler**
+
+1. **Büyük yedek dosyaları için başarısız olan geri yüklemeler düzeltildi.** Açma adımında boyut ve dosya sayısı sınırları vardı; çok sayıda medya dosyası içeren yedekler doğrudan reddedilebiliyordu.
+2. **Tek bir veritabanı dosyası içe aktarırken ayarların silinmesi düzeltildi.** Artık yalnızca yedekte gerçekten bulunanlar değiştiriliyor; diğer ayarlar olduğu gibi kalıyor.
+3. **Kesintiye uğrayan bir yüklemeden sonra otomatik yedeklemenin kalıcı olarak kapalı kalması düzeltildi.**
+
+**v1.107.7 (2026/11/14)**
+
+**♻️ İyileştirme**
+
+1. **Başlangıçtaki takılmaları azaltmak için uygulama yükseltmelerinden önce otomatik güvenlik yedeklemesi geçici olarak devre dışı bırakıldı.** Manuel yedekleme ve geri yükleme öncesi otomatik güvenlik yedeklemeleri değişmedi.
+
+**v1.107.6 (2026/11/12)**
+
+**♻️ İyileştirme**
+
+1. **Yükseltme öncesi güvenlik yedeği başarısız olursa uygulama artık başlangıcı engellemez.**
+2. **Varsayılan olarak en fazla üç yerel güvenlik yedeği tutulur.**
+3. **Bir yedeği geri yükledikten sonra verilerinizi doğrudan Yedekle/Geri Yükle ekranında onaylayabilirsiniz.**
+
+**v1.107.5 (2026/11/09)**
+
+**♻️ İyileştirme**
+
+1. **Çok sayıda göreviniz varken harici araçlar görev listelerini daha hızlı yükler.** Ödüller, sayım ilerlemesi, tekrar koşulları ve alt görevler toplu olarak yüklenir.
+2. **Güncellemeden sonraki ilk açılış daha hızlı.** Yükseltme güvenlik yedeği artık her seferinde tam veritabanı kopyası ve bütünlük denetimini tekrarlamıyor.
+
+**🐛 Düzeltmeler**
+
+1. **Ana ekran bileşenleri ve güncellemeden sonraki ilk açılışla ilgili çökmeler ile yanıtsız başlatmalar düzeltildi.**
+
+**v1.107.4 (2026/11/04)**
+
+**✨ Özellikler**
+
+1. **Depolama özeti ve yönetimi**: Veritabanı, görseller ve ekler, sesler, yerel güvenlik yedekleri, varsayılan yol yedekleri ve görsel önbelleğinin kapladığı alanı görmek ve ilgili yöneticiye geçmek için Yedekleme/Geri yükleme → Depolama yönetimini açın.
+2. **Boşta kalan yedek kalıntılarını, süresi dolmuş bileşen küçük resimlerini, kalan yükleyici paketlerini ve çevrimiçi görsel önbelleğini temizleyebilirsiniz.** Bileşen önbelleğini temizlemek ana ekran bileşenlerini yeniler. Normal görseller ve sesler mevcut yöneticilerinde kalır.
+3. **Yinelenen bir görevin son tamamlaması, süre içindeyse sonraki bir günde geri alınabilir**; sonraki döngü düzenlenmemiş ve ilerleme yoksa. Ekip görevleri hâlâ geri alınamaz. Sonraki düzenlemeleri, sayımları, alt görevleri veya hesaplanmamış odak süresini bozacaksa geri alma reddedilir.
+
+**♻️ İyileştirme**
+
+1. **Görev sorguları gün, hafta ve ay akıllı listelerini ayrı ayrı hedefleyebilir** ve her görev artık kendi dondurulma işaretini içerir. Liste kimliğiyle arama değişmedi.
+
+**🐛 Düzeltmeler**
+
+1. Görevlerin dondurulmasını kaldırmak için aranırken uygulamanın takılması düzeltildi.
+2. Not boşken görev notlarının yanlış görüntülenebilmesi düzeltildi.
+3. Başarısız bir geri yükleme geri alındıktan sonra yerel güvenlik yedeklerinin dönmeyi bırakması düzeltildi.
+4. Eski güvenlik yedeklerinin gerçek kullanıcı verisinden fazlasını içe aktarması düzeltildi. Başarılı içe aktarmadan sonra eski paket kaldırılır.
+
+**v1.107.3 (2026/10/28)**
+
+**🐛 Düzeltmeler**
+
+1. **Bazen başarısız olarak bildirilen yerel yedekler düzeltildi.** Yeni bir anlık görüntü alınamazsa uygulama eski veritabanı dışa aktarımına döner. Bir hata önceki sağlam yedeği korur ve belirli bir neden gösterir.
+2. **Ayarlar başlatılmadan önce başka bir uygulama veya ana ekran bileşeni veri okuduğunda oluşan çökme düzeltildi.**
+3. **Uygulama içi güncelleme ilerleme penceresindeki tarayıcı indirme bağlantısı düzeltildi.**
+4. **Hatalı çeviriler düzeltildi**; hâlâ tam İngilizce cümle olan Sırpça dizeler, "veriyi sil"in yeni kurulum olarak anlatılması, yanlış çevrilen EXP ve İngilizce özgün metindeki açık dilbilgisi hataları buna dahildir.
+
+**v1.107.2 (2026/10/23)**
+
+**🐛 Düzeltmeler**
+
+1. Görev ContentProvider sorgu sonuçlarında önem ve zorluk eksikliği giderildi; üçüncü taraf araçlar görevleri işlerken her iki alanı da kullanabilir.
+
+**v1.107.1 (2026/10/17)**
+
+**🐛 Düzeltmeler**
+
+1. **Bir tarih aralığı için pomodoro ve odak geçmişinin yanlış sayfa döndürmesi düzeltildi.** Kayıtlar artık yeniden eskiye sayfalanır.
 
 **v1.107.0 (2026/10/13)**
 
@@ -70,6 +177,17 @@
 **🐛 Hata Düzeltmeleri**
 
 1. **Belirli durumlarda anormal Görev verilerinin birikebilmesi sorunu düzeltildi**: Bu durum, sıralama veya silme gibi Görev işlemlerinin yavaşlamasına veya yanıt vermemesine neden olabiliyordu. Güncelleme, etkilenen geçersiz verileri otomatik olarak temizler ve büyük Görev geçmişlerinde performansı iyileştirir.
+
+**v1.105.4 (2026/08/30)**
+
+**♻️ Optimizasyon**
+
+1. **Çok sayıda Görevin süresi olmadığında gün, hafta ve ay akıllı listelerinin yükleme performansı iyileştirildi.**
+
+**🐛 Hata Düzeltmeleri**
+
+1. **Yeniden başlatılan gecikmiş tek seferlik Görevlerin gün, hafta ve ay akıllı listelerinde görünmemesi düzeltildi.**
+2. **Görev ayrıntı sayfasında uzun Görev adlarının üstteki liste adıyla çakışması düzeltildi.**
 
 **v1.105.3 (2026/08/26)**
 
@@ -2912,6 +3030,35 @@ Optimizasyon
 1. İlk sürüm
 
 ### **LifeUp Cloud**
+
+**v3.0.5 (2026/11/09)**
+
+**✨ Özellikler**
+
+1. **Bağlantı tanılama eklendi.** Bağlantı başarısız olduğunda veya istek zaman aşımına uğradığında aşamayı, API’yi ve süreyi görerek sorun giderilebilir.
+2. **Ana ekranda tek dokunuşla MCP kurulumu eklendi.** MCP uyumlu bir yapay zeka aracı için kurulum yönergelerini kopyalamak üzere dokunun.
+
+**♻️ İyileştirme**
+
+1. **Birden fazla araçtan eşzamanlı erişim daha kararlı.** Yeni MCP istek tıkanıklığını önler; sürüm bilgisi gibi hafif istekler artık büyük görev sorguları yüzünden gecikmez. Eski istemciler ve otomasyon betikleri mevcut davranışlarını korur.
+2. **İlk kurulumu takip etmek daha kolay.** Her izin durumunu gösterir ve kurulum tamamlanınca bölüm kapanır. Uygulama ayrıca LifeUp’ın yüklü olmaması, çalışmaması veya yetkilendirilmemiş olmasını ayırt eder.
+
+**v3.0.4 (2026/11/06)**
+
+**✨ Özellikler**
+
+1. **Başka bir cihaza bağlanırken ihtiyacınız olan biçimde IP adresi, bağlantı noktası veya IP:port kopyalayın.**
+2. **Günlük, haftalık veya aylık akıllı liste görevlerini doğrudan sorgulayın**; önce App’te listeleri etkinleştirmeniz gerekmez. Mevcut kategori kimliği sorguları kullanılmaya devam eder. LifeUp **v1.107.4+** gerekir.
+3. **Görev ve geçmiş sorguları bağımsız `isFrozen` alanını döndürür**; böylece üçüncü taraf panoları dondurulmuş görevleri ayırt edebilir. Güncel LifeUp App ve Cloud gerekir; eski bir App’te alan yoksa `null` (bilinmiyor) döner, false değildir. Alanın eklenmesi görev durumunu veya mevcut dondurulmuş görev filtrelemesini değiştirmez.
+
+Eşlik eden **MCP v0.1.5**, günlük, haftalık ve aylık sorgular için `smartListType` ekler, özet ve ayrıntılı sonuçlarda `isFrozen`’ı korur ve sorgu yardımını günceller.
+
+**v3.0.3 (2026/10/26)**
+
+**♻️ İyileştirme**
+
+1. Görev sorguları, LifeUp v1.107.2 veya üzeriyle kullanıldığında önem ve zorluğu döndürür.
+2. Eşlik eden MCP yardımına sorgu parametreleri, tam yanıt alanları ve yapay zeka aracılarının bölüm bölüm bakabileceği örnekler eklendi.
 
 **v3.0.2 (2026/09/24)**
 

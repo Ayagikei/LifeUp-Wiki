@@ -8,16 +8,123 @@
 
 | Plateforme        | Version                | Date de mise à jour         |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.106.0              | 2026/09/23                  |
+| LifeUp-Android    | v1.108.2              | 2026/11/18                  |
 | LifeUp-iOS        | voir [feature/ulives] | 🎉App alternative disponible |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
-| LifeUp Cloud(SDK) | v3.0.2                 | 2026/09/24                  |
+| LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
 
 (Une partie de la traduction a été générée par traduction automatique ou IA et peut contenir des imprécisions)
 
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.108.3 (À venir)**
+
+**🐛 Corrections**
+
+1. **Corrigé des blocages possibles** lors de l'utilisation d'un article de la boutique via un URL scheme ou au démarrage d'un compte à rebours d'article.
+
+**v1.108.2 (2026/11/18)**
+
+**🐛 Corrections**
+
+1. **Corrigé une exigence matérielle de mode portrait qui excluait à tort certains appareils sur Google Play.** Les aperçus d'images dans l'app conservent la même orientation.
+
+**v1.108.1 (2026/11/17)**
+
+**🐛 Corrections**
+
+1. **Corrigé le fait que le statut, la progression et l'ordre des sous-tâches ne se rafraîchissaient pas** après avoir terminé ou annulé une sous-tâche sur l'écran de détails de la tâche.
+
+**v1.108.0 (2026/11/17)**
+
+**✨ Fonctionnalités**
+
+1. **Déplier les sous-tâches dans la liste des tâches.** Activez cette option dans **Paramètres → Labo** pour déplier des sous-tâches, les terminer ou les marquer à nouveau comme non terminées dans la vue carte par défaut et la liste compacte. Désactivé par défaut.
+2. **Voir pièces et XP ensemble.** Les résumés de récompense des sous-tâches affichent désormais l'XP à côté des pièces.
+3. **Personnaliser les règles et le tri.** Allez dans **Paramètres → Paramètres des tâches → Sous-tâches** pour ajuster les règles d'achèvement et l'ordre des sous-tâches terminées.
+
+**🐛 Corrections**
+
+1. **Corrigé le fait que la liste d'historique affichait encore d'anciennes valeurs** après avoir modifié et enregistré un enregistrement d'historique de tâche.
+
+**v1.107.8 (2026/11/15)**
+
+**♻️ Optimisation**
+
+1. **Restaurer une sauvegarde est plus rapide et utilise moins d'espace de stockage.** L'application ne copie plus toute la base de données à répétition pendant la restauration, de sorte que le gain augmente avec la taille de la base de données.
+
+**🐛 Corrections**
+
+1. **Corrigé les restaurations qui échouaient pour les fichiers de sauvegarde volumineux.** L'étape de décompression avait des limites de taille et de nombre de fichiers, de sorte que les sauvegardes contenant beaucoup de fichiers multimédias pouvaient être rejetées purement et simplement.
+2. **Corrigé l'import d'un seul fichier de base de données qui effaçait vos paramètres.** Seul le contenu réel de la sauvegarde est désormais remplacé ; les autres paramètres restent inchangés.
+3. **Corrigé le fait que les sauvegardes automatiques restaient désactivées après un envoi interrompu.**
+
+**v1.107.7 (2026/11/14)**
+
+**♻️ Optimisation**
+
+1. **Désactivation temporaire des sauvegardes de sécurité automatiques avant les mises à jour de l'app** pour réduire les ralentissements au démarrage. Les sauvegardes manuelles et les sauvegardes de sécurité automatiques avant restauration restent inchangées.
+
+**v1.107.6 (2026/11/12)**
+
+**♻️ Optimisation**
+
+1. **L'app ne bloque plus le démarrage** si une sauvegarde de sécurité avant mise à jour échoue.
+2. **Jusqu'à trois sauvegardes de sécurité locales sont conservées par défaut.**
+3. **Après avoir restauré une sauvegarde, vous pouvez confirmer vos données directement** sur l'écran Sauvegarde/Restauration.
+
+**v1.107.5 (2026/11/09)**
+
+**♻️ Optimisation**
+
+1. **Les outils externes chargent les listes de tâches plus vite lorsque vous avez beaucoup de tâches.** Les récompenses, la progression du compteur, les conditions de répétition et les sous-tâches sont chargées par lots.
+2. **Le premier lancement après une mise à jour est plus rapide.** La sauvegarde de sécurité de mise à niveau ne répète plus à chaque fois une copie complète de la base de données et une vérification d'intégrité.
+
+**🐛 Corrections**
+
+1. **Corrigé les plantages et les lancements sans réponse liés aux widgets de l'écran d'accueil et au premier lancement après une mise à jour.**
+
+**v1.107.4 (2026/11/04)**
+
+**✨ Fonctionnalités**
+
+1. **Aperçu et gestion du stockage** : ouvrez Sauvegarde/Restauration → Gestion du stockage pour voir l'espace utilisé par la base de données, les images et pièces jointes, les sons, les copies de sécurité locales, les sauvegardes du chemin par défaut et le cache d'images, puis ouvrir le gestionnaire correspondant.
+2. **Vous pouvez effacer les restes de sauvegarde inutilisés, les miniatures de widgets expirées, les paquets d'installation restants et le cache d'images en ligne.** Vider le cache des widgets actualise les widgets de l'écran d'accueil. Les images et les sons habituels restent dans leurs gestionnaires existants.
+3. **La dernière complétion d'une tâche répétée peut être annulée un jour plus tard tant qu'elle est encore dans le délai**, si le cycle suivant n'a pas été modifié et n'a aucun avancement. Les tâches d'équipe ne peuvent toujours pas être annulées. L'annulation est refusée si elle perturberait des modifications, des comptes, des sous-tâches ou du temps de focus non réglé ultérieurs.
+
+**♻️ Optimisation**
+
+1. **Les requêtes de tâches peuvent cibler séparément les listes intelligentes du jour, de la semaine et du mois**, et chaque tâche inclut désormais son propre indicateur de gel. La recherche par id de liste est inchangée.
+
+**🐛 Corrections**
+
+1. Correction du blocage de l'app pendant la recherche de tâches à dégeler.
+2. Correction de notes de tâche qui pouvaient s'afficher incorrectement lorsque la note était vide.
+3. Correction des copies de sécurité locales qui cessaient de tourner après l'annulation d'une restauration échouée.
+4. Correction des anciennes copies de sécurité qui importaient plus que les vraies données utilisateur. L'ancien paquet est supprimé après un import réussi.
+
+**v1.107.3 (2026/10/28)**
+
+**🐛 Corrections**
+
+1. **Correction des sauvegardes locales parfois signalées comme échouées.** Si un nouvel instantané ne peut pas être pris, l'app revient à l'ancien export de base de données. Un échec conserve la sauvegarde valide précédente et affiche une raison précise.
+2. **Correction d'un plantage lorsqu'une autre app ou un widget d'écran d'accueil lisait des données avant l'initialisation des réglages.**
+3. **Correction du lien de téléchargement par navigateur dans la boîte de progression de mise à jour intégrée.**
+4. **Correction de mauvaises traductions**, dont des chaînes serbes encore en phrases anglaises complètes, « supprimer les données » décrit comme une nouvelle installation, l'EXP mal traduit et des fautes de grammaire évidentes dans l'anglais d'origine.
+
+**v1.107.2 (2026/10/23)**
+
+**🐛 Corrections**
+
+1. Correction de l’absence d’importance et de difficulté dans les résultats de requête ContentProvider des tâches, pour que les outils tiers puissent utiliser les deux champs lors du traitement des tâches.
+
+**v1.107.1 (2026/10/17)**
+
+**🐛 Corrections**
+
+1. **Correction de l'historique pomodoro et focus sur une plage de dates qui renvoyait la mauvaise page.** Les enregistrements sont maintenant paginés du plus récent au plus ancien.
 
 **v1.107.0 (2026/10/13)**
 
@@ -70,6 +177,17 @@
 **🐛 Corrections**
 
 1. **Correction d'un problème où des données de Tâches anormales pouvaient s'accumuler dans certains cas** : Cela pouvait rendre les opérations sur les Tâches, comme le tri ou la suppression, lentes ou sans réponse. La mise à jour nettoie automatiquement les données invalides concernées et améliore les performances avec de longs historiques de Tâches.
+
+**v1.105.4 (2026/08/30)**
+
+**♻️ Optimisation**
+
+1. **Chargement des listes intelligentes du jour, de la semaine et du mois amélioré lorsqu'un grand nombre de Tâches n'ont pas d'échéance.**
+
+**🐛 Corrections**
+
+1. **Correction des Tâches uniques en retard relancées qui n'apparaissaient pas dans les listes intelligentes du jour, de la semaine et du mois.**
+2. **Correction des noms de Tâche trop longs qui chevauchaient le nom de la liste sur la page de détail de la Tâche.**
 
 **v1.105.3 (2026/08/26)**
 
@@ -2909,6 +3027,35 @@ Optimisation
 1. **Première version**
 
 ### **LifeUp Cloud**
+
+**v3.0.5 (2026/11/09)**
+
+**✨ Fonctionnalités**
+
+1. **Ajout du diagnostic de connexion.** En cas d’échec de connexion ou de dépassement de délai, vous voyez l’étape, l’API et la durée pour faciliter le dépannage.
+2. **Configuration MCP en un toucher sur l’écran d’accueil.** Touchez pour copier les instructions pour un outil IA compatible MCP.
+
+**♻️ Optimisation**
+
+1. **L’accès concurrent de plusieurs outils est plus stable.** Le nouveau MCP évite la congestion des requêtes, donc les requêtes légères comme les infos de version ne sont plus retardées par de grosses requêtes de tâches. Les anciens clients et scripts d’automatisation conservent leur comportement.
+2. **La configuration initiale est plus simple à suivre.** Chaque autorisation affiche son statut et la section se replie une fois la configuration terminée. L’app distingue aussi si LifeUp n’est pas installé, ne tourne pas ou n’est pas autorisé.
+
+**v3.0.4 (2026/11/06)**
+
+**✨ Fonctionnalités**
+
+1. **Copiez une adresse IP, un port ou IP:port** au format souhaité lors de la connexion d’un autre appareil.
+2. **Interrogez directement les tâches des listes intelligentes quotidienne, hebdomadaire ou mensuelle**, sans activer d’abord les listes dans l’App. Les requêtes par ID de catégorie existantes restent disponibles. Nécessite LifeUp **v1.107.4+**.
+3. **Les requêtes de tâches et d’historique exposent le champ indépendant `isFrozen`**, afin que les tableaux de bord tiers distinguent les tâches gelées. Nécessite une LifeUp App et Cloud à jour ; sur une ancienne App, un champ manquant est renvoyé comme `null` (inconnu), pas false. L’ajout du champ ne change ni le statut des tâches ni le filtrage existant des tâches gelées.
+
+Le **MCP v0.1.5** associé ajoute `smartListType` pour les requêtes quotidiennes, hebdomadaires et mensuelles, conserve `isFrozen` dans les résultats compacts et détaillés, et met à jour l’aide des requêtes.
+
+**v3.0.3 (2026/10/26)**
+
+**♻️ Optimisation**
+
+1. Les requêtes de tâches exposent désormais l’importance et la difficulté avec LifeUp v1.107.2 ou ultérieur.
+2. L’aide MCP associée inclut les paramètres de requête, les champs de réponse complets et des exemples consultables par section pour les agents IA.
 
 **v3.0.2 (2026/09/24)**
 

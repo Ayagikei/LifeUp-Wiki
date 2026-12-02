@@ -8,16 +8,123 @@
 
 | Plattform          | Version                | Aktualisierungsdatum                 |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.106.0              | 2026/09/23                  |
+| LifeUp-Android    | v1.108.2              | 2026/11/18                  |
 | LifeUp-iOS        | check [feature/ulives] | 🎉Alternative App verfügbar |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
-| LifeUp Cloud(SDK) | v3.0.2                 | 2026/09/24                  |
+| LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
 
 (Ein Teil der Übersetzung wurde maschinell bzw. per KI erstellt und ist möglicherweise ungenau.)
 
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.108.3 (Demnächst)**
+
+**🐛 Fehlerbehebungen**
+
+1. **Mögliche Einfrierungen behoben** beim Verwenden eines Shop-Gegenstands per URL-Scheme oder beim Start eines Gegenstands-Countdowns.
+
+**v1.108.2 (2026/11/18)**
+
+**🐛 Fehlerbehebungen**
+
+1. **Behoben, dass eine Portrait-Hardware-Anforderung einige Geräte bei Google Play fälschlich ausschloss.** In-App-Bildvorschauen verwenden weiterhin dieselbe Ausrichtung.
+
+**v1.108.1 (2026/11/17)**
+
+**🐛 Fehlerbehebungen**
+
+1. **Behoben, dass Status, Fortschritt und Reihenfolge von Unteraufgaben nicht aktualisiert wurden**, nachdem eine Unteraufgabe auf dem Aufgabendetailbildschirm abgeschlossen oder rückgängig gemacht wurde.
+
+**v1.108.0 (2026/11/17)**
+
+**✨ Funktionen**
+
+1. **Unteraufgaben in der Aufgabenliste ausklappen.** Aktiviere dies unter **Einstellungen → Labor**, um Unteraufgaben in der Standardkarten- und kompakten Listenansicht auszuklappen, als erledigt zu markieren oder den Abschluss rückgängig zu machen. Standardmäßig aus.
+2. **Münzen und XP zusammen anzeigen.** Belohnungsübersichten von Unteraufgaben zeigen jetzt XP neben Münzen.
+3. **Abschluss und Sortierung anpassen.** Gehe zu **Einstellungen → Aufgaben → Unteraufgaben**, um Abschlussregeln und die Sortierung abgeschlossener Unteraufgaben anzupassen.
+
+**🐛 Fehlerbehebungen**
+
+1. **Behoben, dass die Verlaufsliste nach dem Bearbeiten und Speichern eines Aufgabenverlaufs-Eintrags noch alte Werte anzeigte.**
+
+**v1.107.8 (2026/11/15)**
+
+**♻️ Optimierung**
+
+1. **Das Wiederherstellen eines Backups ist schneller und verbraucht weniger Speicher.** Die App kopiert beim Wiederherstellen nicht mehr wiederholt die gesamte Datenbank, sodass der Gewinn mit der Datenbankgröße wächst.
+
+**🐛 Fehlerbehebungen**
+
+1. **Wiederherstellungen schlugen bei großen Backup-Dateien fehl – behoben.** Der Entpackschritt hatte Grenzen für Größe und Dateianzahl, sodass Backups mit vielen Mediendateien pauschal abgelehnt werden konnten.
+2. **Behoben, dass beim Importieren einer einzelnen Datenbankdatei die Einstellungen gelöscht wurden.** Jetzt wird nur ersetzt, was das Backup tatsächlich enthält; andere Einstellungen bleiben unverändert.
+3. **Behoben, dass automatische Backups nach einem unterbrochenen Upload dauerhaft ausgeschaltet blieben.**
+
+**v1.107.7 (2026/11/14)**
+
+**♻️ Optimierung**
+
+1. **Automatische Sicherheits-Backups vor App-Upgrades vorübergehend deaktiviert**, um Startverzögerungen zu reduzieren. Manuelle Backups und automatische Sicherheits-Backups vor Wiederherstellungen bleiben unverändert.
+
+**v1.107.6 (2026/11/12)**
+
+**♻️ Optimierung**
+
+1. **Die App blockiert den Start nicht mehr**, wenn ein Sicherheits-Backup vor dem Upgrade fehlschlägt.
+2. **Standardmäßig werden bis zu drei lokale Sicherheits-Backups aufbewahrt.**
+3. **Nach dem Wiederherstellen eines Backups kannst du deine Daten direkt** auf dem Bildschirm „Sichern/Wiederherstellen“ bestätigen.
+
+**v1.107.5 (2026/11/09)**
+
+**♻️ Optimierung**
+
+1. **Externe Tools laden Aufgabenlisten bei vielen Aufgaben schneller.** Belohnungen, Zählerfortschritt, Wiederholungsbedingungen und Unteraufgaben werden gebündelt geladen.
+2. **Der erste Start nach einem Update ist schneller.** Das Sicherheits-Upgrade-Backup wiederholt nicht mehr bei jedem Mal eine vollständige Datenbankkopie und Integritätsprüfung.
+
+**🐛 Fehlerbehebungen**
+
+1. **Abstürze und nicht reagierende Starts im Zusammenhang mit Startbildschirm-Widgets und dem ersten Start nach einem Update behoben.**
+
+**v1.107.4 (2026/11/04)**
+
+**✨ Funktionen**
+
+1. **Speicherübersicht und -verwaltung**: Öffne Backup/Wiederherstellen → Speicherverwaltung, um den belegten Platz von Datenbank, Bildern und Anhängen, Tönen, lokalen Sicherheitskopien, Backups des Standardpfads und dem Bildcache zu sehen und zur passenden Verwaltung zu springen.
+2. **Du kannst ungenutzte Backup-Reste, abgelaufene Widget-Vorschaubilder, übrige Installationspakete und den Online-Bildcache löschen.** Das Leeren des Widget-Caches aktualisiert die Startbildschirm-Widgets. Reguläre Bilder und Töne bleiben in ihren bisherigen Verwaltungen.
+3. **Die letzte Erledigung einer wiederkehrenden Aufgabe lässt sich an einem späteren Tag rückgängig machen, solange sie noch innerhalb der Frist liegt**, sofern der nächste Zyklus nicht bearbeitet wurde und keinen Fortschritt hat. Teamaufgaben lassen sich weiterhin nicht rückgängig machen. Das Rückgängigmachen wird abgelehnt, wenn es spätere Bearbeitungen, Zählungen, Unteraufgaben oder nicht abgerechnete Fokuszeit stören würde.
+
+**♻️ Optimierung**
+
+1. **Aufgabenabfragen können die Smart-Listen für Tag, Woche und Monat getrennt ansprechen**, und jede Aufgabe enthält jetzt eine eigene Markierung, ob sie eingefroren ist. Die Suche nach Listen-ID bleibt unverändert.
+
+**🐛 Fehlerbehebungen**
+
+1. Behoben, dass die App beim Suchen von Aufgaben zum Aufheben des eingefrorenen Zustands hängen blieb.
+2. Behoben, dass Aufgabennotizen falsch dargestellt werden konnten, wenn die Notiz leer war.
+3. Behoben, dass lokale Sicherheitskopien nach dem Zurückrollen einer fehlgeschlagenen Wiederherstellung nicht mehr rotierten.
+4. Behoben, dass alte Sicherheitskopien mehr als die echten Nutzerdaten importierten. Das alte Paket wird nach einem erfolgreichen Import entfernt.
+
+**v1.107.3 (2026/10/28)**
+
+**🐛 Fehlerbehebungen**
+
+1. **Behoben, dass lokale Backups manchmal als fehlgeschlagen gemeldet wurden.** Wenn kein neuer Snapshot erstellt werden kann, greift die App auf den älteren Datenbankexport zurück. Ein Fehlschlag behält das vorherige gute Backup und zeigt einen konkreten Grund.
+2. **Behoben, dass die App abstürzte, wenn eine andere App oder ein Startbildschirm-Widget Daten las, bevor die Einstellungen initialisiert waren.**
+3. **Behoben, dass der Browser-Download-Link im Fortschrittsdialog der In-App-Aktualisierung ungültig war.**
+4. **Fehlübersetzungen korrigiert**, darunter serbische Texte, die noch ganze englische Sätze waren, „Daten löschen“, das als Neuinstallation beschrieben wurde, falsch übersetzte EXP und klare Grammatikfehler im englischen Original.
+
+**v1.107.2 (2026/10/23)**
+
+**🐛 Fehlerbehebungen**
+
+1. In ContentProvider-Abfrageergebnissen für Aufgaben fehlten Wichtigkeit und Schwierigkeit – behoben, damit Drittanbieter-Tools beide Felder bei der Aufgabenverarbeitung nutzen können.
+
+**v1.107.1 (2026/10/17)**
+
+**🐛 Fehlerbehebungen**
+
+1. **Behoben, dass Pomodoro- und Fokusverlauf für einen Datumsbereich die falsche Seite lieferte.** Einträge werden jetzt von neu nach alt seitenweise geladen.
 
 **v1.107.0 (2026/10/13)**
 
@@ -70,6 +177,17 @@
 **🐛 Fehlerbehebungen**
 
 1. **Problem behoben, bei dem sich in bestimmten Fällen abnormale Aufgabendaten ansammeln konnten**: Dadurch konnten Aufgabenoperationen wie Sortieren oder Löschen langsam oder ohne Reaktion sein. Das Update bereinigt betroffene ungültige Daten automatisch und verbessert die Leistung bei großen Aufgabenverläufen.
+
+**v1.105.4 (2026/08/30)**
+
+**♻️ Optimierung**
+
+1. **Ladeleistung der Smart-Listen für Tag, Woche und Monat verbessert, wenn viele Aufgaben keine Frist haben.**
+
+**🐛 Fehlerbehebungen**
+
+1. **Behoben, dass neu gestartete überfällige Einzelaufgaben nicht in den Smart-Listen für Tag, Woche und Monat erschienen.**
+2. **Behoben, dass lange Aufgabennamen auf der Aufgabendetailseite den Listennamen darüber überdeckten.**
 
 **v1.105.3 (2026/08/26)**
 
@@ -2910,6 +3028,35 @@ Optimierung
 1. Erstveröffentlichung
 
 ### **LifeUp Cloud**
+
+**v3.0.5 (2026/11/09)**
+
+**✨ Funktionen**
+
+1. **Verbindungsdiagnose hinzugefügt.** Bei Verbindungsfehlern oder Zeitüberschreitungen siehst du Phase, API und Dauer zur Fehlersuche.
+2. **MCP-Einrichtung mit einem Tipp auf dem Startbildschirm.** Tippe darauf, um Einrichtungsanweisungen für ein MCP-fähiges KI-Tool zu kopieren.
+
+**♻️ Optimierung**
+
+1. **Gleichzeitiger Zugriff mehrerer Tools ist stabiler.** Das neue MCP vermeidet Anfragestaus, sodass leichte Anfragen wie Versionsinfos nicht mehr durch große Aufgabenabfragen verzögert werden. Ältere Clients und Automatisierungsskripte behalten ihr bisheriges Verhalten.
+2. **Die Ersteinrichtung ist leichter nachvollziehbar.** Jede Berechtigung zeigt ihren Status, und der Abschnitt klappt nach abgeschlossener Einrichtung ein. Die App unterscheidet auch, ob LifeUp nicht installiert, nicht läuft oder nicht autorisiert ist.
+
+**v3.0.4 (2026/11/06)**
+
+**✨ Funktionen**
+
+1. **Kopiere eine IP-Adresse, einen Port oder IP:Port** im gewünschten Format, wenn du ein anderes Gerät verbindest.
+2. **Frage Aufgaben der täglichen, wöchentlichen oder monatlichen Smart-Listen direkt ab**, ohne die Listen zuerst in der App zu aktivieren. Bestehende Abfragen per Kategorie-ID bleiben verfügbar. Erfordert LifeUp **v1.107.4+**.
+3. **Aufgaben- und Verlaufsabfragen liefern das eigenständige Feld `isFrozen`**, damit Dashboards von Drittanbietern eingefrorene Aufgaben unterscheiden können. Erfordert eine aktualisierte LifeUp App und Cloud; fehlt das Feld in einer älteren App, wird `null` (unbekannt) zurückgegeben, nicht false. Das neue Feld ändert weder den Aufgabenstatus noch die bestehende Filterung eingefrorener Aufgaben.
+
+Das begleitende **MCP v0.1.5** fügt `smartListType` für tägliche, wöchentliche und monatliche Abfragen hinzu, behält `isFrozen` in kompakten und detaillierten Ergebnissen bei und aktualisiert die Abfragehilfe.
+
+**v3.0.3 (2026/10/26)**
+
+**♻️ Optimierung**
+
+1. Aufgabenabfragen liefern jetzt Wichtigkeit und Schwierigkeit, wenn LifeUp v1.107.2 oder neuer verwendet wird.
+2. Die begleitende MCP-Hilfe enthält jetzt Abfrageparameter, vollständige Antwortfelder und Beispiele, die KI-Agenten abschnittsweise nachschlagen können.
 
 **v3.0.2 (2026/09/24)**
 

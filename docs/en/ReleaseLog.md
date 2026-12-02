@@ -8,16 +8,123 @@
 
 | Platform          | Version                | Update Date                 |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.106.0              | 2026/09/23                  |
+| LifeUp-Android    | v1.108.2              | 2026/11/18                  |
 | LifeUp-iOS        | check [feature/ulives] | 🎉Alternative app available |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
-| LifeUp Cloud(SDK) | v3.0.2                 | 2026/09/24                  |
+| LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
 
 (Part of the translation is provided by Machine/AI Translate and may not be accurate)
 
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.108.3 (Upcoming)**
+
+**🐛 Bug Fixes**
+
+1. **Fixed possible freezes** when using a shop item via a URL scheme or starting an item countdown.
+
+**v1.108.2 (2026/11/18)**
+
+**🐛 Bug Fixes**
+
+1. **Fixed a portrait hardware requirement that incorrectly excluded some devices on Google Play.** In-app image previews still use the same orientation.
+
+**v1.108.1 (2026/11/17)**
+
+**🐛 Bug Fixes**
+
+1. **Fixed subtask status, progress, and order not refreshing** after completing or undoing a subtask on the task details screen.
+
+**v1.108.0 (2026/11/17)**
+
+**✨ Features**
+
+1. **Expand subtasks in the task list.** Turn this on in **Settings → Labs** to expand subtasks, mark them complete, or undo their completion in the default card and compact list views. It’s off by default.
+2. **See coins and XP together.** Subtask reward summaries now show XP alongside coins.
+3. **Customize completion and sorting.** Go to **Settings → Task → Subtasks** to adjust completion rules and how completed subtasks are ordered.
+
+**🐛 Bug Fixes**
+
+1. **Fixed the history list still showing old values** after you edited and saved a task history record.
+
+**v1.107.8 (2026/11/15)**
+
+**♻️ Optimization**
+
+1. **Restoring a backup is faster and uses less storage.** The app no longer copies the whole database repeatedly while restoring, so the gain grows with database size.
+
+**🐛 Bug Fixes**
+
+1. **Fixed restores failing for large backup files.** The unpack step had size and file-count limits, so backups with many media files could be rejected outright.
+2. **Fixed importing a single database file clearing your settings.** Only what the backup actually contains is replaced now; other settings stay as they are.
+3. **Fixed automatic backups staying off for good after one interrupted upload.**
+
+**v1.107.7 (2026/11/14)**
+
+**♻️ Optimization**
+
+1. **Temporarily disabled automatic safety backups before app upgrades** to reduce startup stalls. Manual backups and automatic safety backups before restores are unchanged.
+
+**v1.107.6 (2026/11/12)**
+
+**♻️ Optimization**
+
+1. **The app no longer blocks startup** if a pre-upgrade safety backup fails.
+2. **Up to three local safety backups are kept by default.**
+3. **After restoring a backup, you can confirm your data directly** on the Backup/Restore screen.
+
+**v1.107.5 (2026/11/09)**
+
+**♻️ Optimization**
+
+1. **External tools now load task lists faster when you have many tasks.** Rewards, count progress, repeat conditions, and subtasks are loaded in batches.
+2. **The first launch after an update is faster.** The upgrade safety backup no longer repeats a full database copy and integrity check every time.
+
+**🐛 Bug Fixes**
+
+1. **Fixed crashes and unresponsive starts related to home-screen widgets and the first launch after an update.**
+
+**v1.107.4 (2026/11/04)**
+
+**✨ Features**
+
+1. **Storage overview and management**: open Backup/Restore → Storage management to see space used by the database, images and attachments, sounds, local safety backups, default-path backups, and image cache, then jump to the matching manager.
+2. **You can clear idle backup leftovers, expired widget thumbnails, leftover installer packages, and the online image cache.** Clearing the widget cache refreshes home-screen widgets. Regular images and sounds stay in their existing managers.
+3. **A repeating task's latest completion can be undone on a later day while it is still within the deadline**, as long as the next cycle has not been edited and has no progress. Team tasks still cannot be undone. The undo is refused when it would disturb later edits, counts, subtasks, or unsettled focus time.
+
+**♻️ Optimization**
+
+1. **Task queries can target the day, week, and month smart lists separately**, and each task now includes its own frozen flag. Lookup by list id is unchanged.
+
+**🐛 Bug Fixes**
+
+1. Fixed the app stalling while looking up tasks to unfreeze.
+2. Fixed task notes that could render incorrectly when the note was empty.
+3. Fixed local safety backups that stopped rotating after a failed restore was rolled back.
+4. Fixed old safety backups importing more than the real user data. The old package is removed after a successful import.
+
+**v1.107.3 (2026/10/28)**
+
+**🐛 Bug Fixes**
+
+1. **Fixed local backups that were sometimes reported as failed.** If a new snapshot cannot be taken, the app falls back to the older database export. A failure keeps the previous good backup and shows a specific reason.
+2. **Fixed a crash when another app or a home-screen widget read data before settings were initialized.**
+3. **Fixed the browser download link in the in-app update progress dialog.**
+4. **Corrected mistranslations**, including Serbian strings that were still full English sentences, "delete data" described as a fresh install, EXP translated incorrectly, and clear English grammar errors.
+
+**v1.107.2 (2026/10/23)**
+
+**🐛 Bug Fixes**
+
+1. Fixed missing task importance and difficulty in ContentProvider query results, so third-party tools can use both fields when processing tasks.
+
+**v1.107.1 (2026/10/17)**
+
+**🐛 Bug Fixes**
+
+1. **Fixed pomodoro and focus history for a date range returning the wrong page.** Records are now paged from newest to oldest.
 
 **v1.107.0 (2026/10/13)**
 
@@ -2943,6 +3050,35 @@ Optimization
 1. First release
 
 ### **LifeUp Cloud**
+
+**v3.0.5 (2026/11/09)**
+
+**✨ Features**
+
+1. **Added connection diagnostics.** When a connection fails or a request times out, you can see its stage, API, and timing to help troubleshoot.
+2. **Added one-tap MCP setup on the home screen.** Tap it to copy setup instructions for an MCP-compatible AI tool.
+
+**♻️ Optimization**
+
+1. **Concurrent access from multiple tools is more stable.** The new MCP avoids request congestion, so lightweight requests such as version info are no longer delayed by large task queries. Older clients and automation scripts keep their existing behavior.
+2. **Initial setup is easier to follow.** Each permission shows its status and the section collapses once setup is complete. The app also distinguishes whether LifeUp is not installed, not running, or not authorized.
+
+**v3.0.4 (2026/11/06)**
+
+**✨ Features**
+
+1. **Copy an IP address, port, or IP:port** in the format you need when connecting another device.
+2. **Query daily, weekly, or monthly smart-list tasks directly**, without enabling the lists in the App first. Existing category-ID queries remain available. Requires LifeUp **v1.107.4+**.
+3. **Task and history queries expose the independent `isFrozen` field**, so third-party dashboards can distinguish frozen tasks. Requires an updated LifeUp App and Cloud; a missing field on an older App is returned as `null` (unknown), not false. Adding the field does not change task status or existing frozen-task filtering.
+
+The companion **MCP v0.1.5** adds `smartListType` for daily, weekly, and monthly queries, preserves `isFrozen` in compact and detailed results, and updates query help.
+
+**v3.0.3 (2026/10/26)**
+
+**♻️ Optimization**
+
+1. Task queries now expose importance and difficulty when used with LifeUp v1.107.2 or later.
+2. The companion MCP help now includes query parameters, complete response fields, and examples that AI agents can look up by section.
 
 **v3.0.2 (2026/09/24)**
 

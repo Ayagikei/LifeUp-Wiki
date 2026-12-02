@@ -8,16 +8,123 @@
 
 | Piattaforma       | Versione               | Data aggiornamento          |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.106.0              | 2026/09/23                  |
+| LifeUp-Android    | v1.108.2              | 2026/11/18                  |
 | LifeUp-iOS        | consulta [feature/ulives] | 🎉App alternativa disponibile |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
-| LifeUp Cloud(SDK) | v3.0.2                 | 2026/09/24                  |
+| LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
 
 (Parte della traduzione è fornita da traduzione automatica/IA e potrebbe non essere accurata)
 
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.108.3 (In arrivo)**
+
+**🐛 Correzioni**
+
+1. **Corretti possibili blocchi** quando si usa un articolo del negozio tramite URL scheme o si avvia un conto alla rovescia di un articolo.
+
+**v1.108.2 (2026/11/18)**
+
+**🐛 Correzioni**
+
+1. **Corretto un requisito hardware in modalità verticale che escludeva erroneamente alcuni dispositivi su Google Play.** Le anteprime immagine in-app usano ancora la stessa orientazione.
+
+**v1.108.1 (2026/11/17)**
+
+**🐛 Correzioni**
+
+1. **Corretto il fatto che stato, progresso e ordine delle sotto-attività non si aggiornavano** dopo aver completato o annullato una sotto-attività nella schermata dei dettagli dell'attività.
+
+**v1.108.0 (2026/11/17)**
+
+**✨ Funzionalità**
+
+1. **Espandi le sotto-attività nell'elenco attività.** Attivalo in **Impostazioni → Lab** per espandere le sotto-attività, completarle o annullarne il completamento nella vista scheda predefinita e nell'elenco compatto. Disattivato per impostazione predefinita.
+2. **Vedi monete e XP insieme.** I riepiloghi ricompensa delle sotto-attività mostrano ora l'XP accanto alle monete.
+3. **Personalizza completamento e ordinamento.** Vai in **Impostazioni → Compito → Sotto-attività** per regolare le regole di completamento e l'ordine delle sotto-attività completate.
+
+**🐛 Correzioni**
+
+1. **Corretto il fatto che l'elenco cronologia mostrava ancora valori vecchi** dopo aver modificato e salvato un record della cronologia attività.
+
+**v1.107.8 (2026/11/15)**
+
+**♻️ Ottimizzazione**
+
+1. **Il ripristino di un backup è più veloce e usa meno spazio di archiviazione.** L'app non copia più ripetutamente l'intero database durante il ripristino, quindi il vantaggio cresce con la dimensione del database.
+
+**🐛 Correzioni**
+
+1. **Corretti i ripristini che fallivano con file di backup di grandi dimensioni.** La fase di decompressione aveva limiti di dimensione e di numero di file, quindi i backup con molti file multimediali potevano essere rifiutati del tutto.
+2. **Corretto l'importazione di un singolo file di database che cancellava le impostazioni.** Ora viene sostituito solo ciò che il backup contiene effettivamente; le altre impostazioni restano invariate.
+3. **Corretto il fatto che i backup automatici restassero disattivati dopo un caricamento interrotto.**
+
+**v1.107.7 (2026/11/14)**
+
+**♻️ Ottimizzazione**
+
+1. **Backup di sicurezza automatici prima degli aggiornamenti dell'app temporaneamente disattivati** per ridurre i rallentamenti all'avvio. Backup manuali e backup di sicurezza automatici prima del ripristino restano invariati.
+
+**v1.107.6 (2026/11/12)**
+
+**♻️ Ottimizzazione**
+
+1. **L'app non blocca più l'avvio** se un backup di sicurezza pre-aggiornamento fallisce.
+2. **Per impostazione predefinita si conservano fino a tre backup di sicurezza locali.**
+3. **Dopo aver ripristinato un backup, puoi confermare i tuoi dati direttamente** nella schermata Backup/Ripristino.
+
+**v1.107.5 (2026/11/09)**
+
+**♻️ Ottimizzazione**
+
+1. **Gli strumenti esterni caricano gli elenchi di attività più velocemente quando hai molte attività.** Ricompense, avanzamento del conteggio, condizioni di ripetizione e sotto-attività vengono caricate in batch.
+2. **Il primo avvio dopo un aggiornamento è più veloce.** Il backup di sicurezza dell'aggiornamento non ripete più ogni volta una copia completa del database e un controllo di integrità.
+
+**🐛 Correzioni**
+
+1. **Corretti arresti anomali e avvii senza risposta legati ai widget della schermata Home e al primo avvio dopo un aggiornamento.**
+
+**v1.107.4 (2026/11/04)**
+
+**✨ Funzionalità**
+
+1. **Panoramica e gestione dello spazio**: apri Backup/Ripristino → Gestione spazio per vedere lo spazio usato da database, immagini e allegati, suoni, copie di sicurezza locali, backup del percorso predefinito e cache immagini, poi passare al gestore corrispondente.
+2. **Puoi cancellare residui di backup inutilizzati, miniature dei widget scadute, pacchetti di installazione rimasti e la cache delle immagini online.** Svuotare la cache dei widget aggiorna i widget della schermata Home. Immagini e suoni normali restano nei gestori esistenti.
+3. **L'ultimo completamento di un'attività ripetuta può essere annullato in un giorno successivo finché è ancora entro la scadenza**, se il ciclo successivo non è stato modificato e non ha progressi. I Compiti di squadra non si possono ancora annullare. L'annullamento viene rifiutato se disturberebbe modifiche, conteggi, sotto-attività o tempo di focus non liquidato successivi.
+
+**♻️ Ottimizzazione**
+
+1. **Le query sulle attività possono rivolgersi separatamente alle liste intelligenti di giorno, settimana e mese**, e ogni attività include ora il proprio stato di congelamento. La ricerca per id elenco resta invariata.
+
+**🐛 Correzioni**
+
+1. Corretto il blocco dell'app durante la ricerca di attività da scongelare.
+2. Corrette le note delle attività che potevano apparire in modo errato quando la nota era vuota.
+3. Corrette le copie di sicurezza locali che smettevano di ruotare dopo il rollback di un ripristino non riuscito.
+4. Corrette le vecchie copie di sicurezza che importavano più dei dati reali dell'utente. Il vecchio pacchetto viene rimosso dopo un import riuscito.
+
+**v1.107.3 (2026/10/28)**
+
+**🐛 Correzioni**
+
+1. **Corretti i backup locali a volte segnalati come non riusciti.** Se non è possibile creare un nuovo snapshot, l'app torna all'esportazione del database precedente. Un errore conserva il backup valido precedente e mostra un motivo preciso.
+2. **Corretto un arresto anomalo quando un'altra app o un widget della schermata Home leggeva i dati prima dell'inizializzazione delle impostazioni.**
+3. **Corretto il link di download nel browser nella finestra di avanzamento dell'aggiornamento in-app.**
+4. **Corrette traduzioni errate**, incluse stringhe serbe ancora in frasi inglesi intere, «elimina dati» descritto come una nuova installazione, EXP tradotto in modo errato ed errori grammaticali evidenti nell'inglese originale.
+
+**v1.107.2 (2026/10/23)**
+
+**🐛 Correzioni**
+
+1. Corretta l’assenza di importanza e difficoltà nei risultati delle query ContentProvider delle attività, così gli strumenti di terze parti possono usare entrambi i campi nell’elaborazione delle attività.
+
+**v1.107.1 (2026/10/17)**
+
+**🐛 Correzioni**
+
+1. **Corretta la cronologia pomodoro e focus per un intervallo di date che restituiva la pagina sbagliata.** I record sono ora paginati dal più recente al più vecchio.
 
 **v1.107.0 (2026/10/13)**
 
@@ -70,6 +177,17 @@
 **🐛 Correzioni bug**
 
 1. **Corretto un problema per cui dati anomali dei Compiti potevano accumularsi in certi casi**: Ciò poteva rendere lente o non reattive operazioni sui Compiti come ordinamento o eliminazione. L'aggiornamento pulisce automaticamente i dati non validi interessati e migliora le prestazioni con cronologie estese di Compiti.
+
+**v1.105.4 (2026/08/30)**
+
+**♻️ Ottimizzazione**
+
+1. **Migliorate le prestazioni di caricamento delle liste intelligenti di giorno, settimana e mese quando molti Compiti non hanno una scadenza.**
+
+**🐛 Correzioni bug**
+
+1. **Corretti i Compiti singoli scaduti e riavviati che non comparivano nelle liste intelligenti di giorno, settimana e mese.**
+2. **Corretti i nomi di Compito troppo lunghi che si sovrapponevano al nome dell'elenco nella pagina di dettaglio del Compito.**
 
 **v1.105.3 (2026/08/26)**
 
@@ -2909,6 +3027,35 @@ Ottimizzazioni
 1. Prima versione
 
 ### **LifeUp Cloud**
+
+**v3.0.5 (2026/11/09)**
+
+**✨ Funzionalità**
+
+1. **Aggiunta la diagnostica di connessione.** Se una connessione fallisce o una richiesta va in timeout, puoi vedere fase, API e tempi per risolvere il problema.
+2. **Configurazione MCP con un tocco nella schermata Home.** Toccala per copiare le istruzioni per uno strumento IA compatibile MCP.
+
+**♻️ Ottimizzazione**
+
+1. **L’accesso concorrente da più strumenti è più stabile.** Il nuovo MCP evita la congestione delle richieste, quindi richieste leggere come le info versione non sono più ritardate da query di attività grandi. Client e script di automazione più vecchi mantengono il comportamento esistente.
+2. **La configurazione iniziale è più facile da seguire.** Ogni autorizzazione mostra il proprio stato e la sezione si comprime al termine. L’app distingue anche se LifeUp non è installato, non è in esecuzione o non è autorizzato.
+
+**v3.0.4 (2026/11/06)**
+
+**✨ Funzionalità**
+
+1. **Copia un indirizzo IP, una porta o IP:porta** nel formato che ti serve quando colleghi un altro dispositivo.
+2. **Interroga direttamente le attività delle liste intelligenti giornaliera, settimanale o mensile**, senza attivare prima le liste nell’App. Le query per ID categoria restano disponibili. Richiede LifeUp **v1.107.4+**.
+3. **Le query di attività e cronologia espongono il campo indipendente `isFrozen`**, così le dashboard di terze parti possono distinguere le attività congelate. Richiede LifeUp App e Cloud aggiornati; su un’App precedente un campo assente viene restituito come `null` (sconosciuto), non false. L’aggiunta del campo non cambia lo stato delle attività né il filtraggio esistente delle attività congelate.
+
+Il **MCP v0.1.5** associato aggiunge `smartListType` per le query giornaliere, settimanali e mensili, mantiene `isFrozen` nei risultati compatti e dettagliati e aggiorna la guida alle query.
+
+**v3.0.3 (2026/10/26)**
+
+**♻️ Ottimizzazione**
+
+1. Le query sulle attività espongono ora importanza e difficoltà se usate con LifeUp v1.107.2 o versioni successive.
+2. L’help MCP di accompagnamento include parametri di query, campi di risposta completi ed esempi consultabili per sezione dagli agenti IA.
 
 **v3.0.2 (2026/09/24)**
 
