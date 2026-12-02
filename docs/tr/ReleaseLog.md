@@ -8,7 +8,7 @@
 
 | Platform          | Sürüm                  | Güncelleme Tarihi           |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.108.2              | 2026/11/18                  |
+| LifeUp-Android    | v1.109.0              | 2026/12/02                  |
 | LifeUp-iOS        | check [feature/ulives] | 🎉Alternatif uygulama mevcut |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -19,11 +19,57 @@
 
 ### **LifeUp-Android**
 
-**v1.108.3 (Yakında)**
+**v1.109.0 (2026/12/02)**
+
+**✨ Özellikler**
+
+1. Ana ekrana yuvarlatılmış kart stilinde **Görevler (Modern)** widget'ı eklendi; ödülleri gizleme seçeneği var. Klasik Görevler widget'ı kullanılmaya devam edilebilir.
+2. Modern Görevler, Jeton, Özellik, Mağaza ve Envanter widget'ları için ortak tema ve arka plan opaklığı ayarlanabilir.
+3. Mevcut bulut yedeklerini silmeden Yedekle/Geri Yükle'den Dropbox veya Google Drive bağlantısı kesilebilir. Geçerli otomatik yedekleme hedefinin bağlantısı kesilirse otomatik bulut yedeklemesi kapanır.
+4. Geliştiriciler için: bazı URL Scheme JSON parametreleri artık hem `camelCase` hem `snake_case` kabul ediyor. Eşya kullanım yayınlarında, karşılık gelen envanter kaydı varsa `inventory_record_id` yer alıyor.
+
+**♻️ İyileştirme**
+
+1. Görev listeleri daha hızlı yükleniyor ve yalnızca değişen bölümler yenileniyor. Uygulama boyutu da küçüldü.
 
 **🐛 Düzeltmeler**
 
-1. **URL Scheme ile bir Mağaza Eşyası kullanırken veya bir Eşya geri sayımı başlatırken oluşabilecek takılmalar düzeltildi.**
+1. Görevleri sürükledikten veya kopyaladıktan ya da listeler arasında geçiş yaptıktan sonra özel görev sırasının karışması düzeltildi.
+2. Tüm Görevler sayımının bazı durumlarda arşivlenmiş listelerdeki görevleri de içermesi düzeltildi. Tüm normal listeler arşivlenmişse yeni görev eklerken liste oluşturma veya arşivi kaldırma istenir.
+3. Ekran yeniden oluşturulduktan sonra takvimde bazen yanlış tarihin görevlerinin görünmesi düzeltildi.
+
+**v1.108.6 (2026/12/02)**
+
+**🐛 Düzeltmeler**
+
+1. Yedekleme ile yinelenen görev hatırlatıcılarının aynı anda çalışması durumunda uygulamanın donması düzeltildi.
+2. Sayım görevlerinde ödülün ilerlemeyle orantılı verildiği durumlarda ödül eşyalarının bazen otomatik kullanılmaması düzeltildi.
+3. Görev tamamlama seslerinin ödül iletişim kutusu kapanana kadar beklemesi düzeltildi.
+4. Deneyim kayıtları ve görev geçmişi artık arka planda temizleniyor; uygulama gerçek sonucu bildiriyor.
+
+**v1.108.5 (2026/11/30)**
+
+**🐛 Düzeltmeler**
+
+1. Ekip görevinin ilk tamamlanışında bazen Başarımın açılmaması düzeltildi.
+2. Görev listesinde ve görev ayrıntı ekranında tamamlama animasyonlarının sırası geri getirildi.
+
+**v1.108.4 (2026/11/29)**
+
+**🐛 Düzeltmeler**
+
+1. Alt sekmede Duygular'a dönüldüğünde listenin yenilenmemesi düzeltildi.
+2. Yıllık yinelenen görevler yeniden başlarken bitiş tarihlerinin yanlış hesaplanması düzeltildi; bazı cihazlarda günlük görev hatırlatıcıları iyileştirildi.
+3. Yedek geri yüklemenin yeniden denemede bazen başarısız olması düzeltildi.
+4. Görev oluştururken otomatik sayım ayarlarının bazen kaydedilmemesi düzeltildi; başlatma, Hızlı Ekle, An beğenme ve mağaza iletişim kutuları gibi senaryolarda kararlılık iyileştirildi.
+
+**v1.108.3 (2026/11/26)**
+
+**🐛 Düzeltmeler**
+
+1. URL Scheme ile mağaza eşyası kullanırken veya eşya geri sayımı başlatırken oluşabilecek donmalar düzeltildi.
+2. Eşya düzenleyicisine dönüldüğünde satın alma limiti kapsamı açılır listesinin otomatik açılmasından kaynaklanan olası çökme düzeltildi; widget başlatma kararlılığı iyileştirildi.
+3. Genişletilmiş alt görevlerde uzun basmanın bazen çalışmaması ve görev sürüklendikten sonra alt görev kontrollerinin bazen hatalı davranması düzeltildi.
 
 **v1.108.2 (2026/11/18)**
 

@@ -8,7 +8,7 @@
 
 | Plataforma        | Versión                | Fecha de actualización      |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.108.2              | 2026/11/18                  |
+| LifeUp-Android    | v1.109.0              | 2026/12/02                  |
 | LifeUp-iOS        | consulta [feature/ulives] | 🎉App alternativa disponible |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -19,11 +19,57 @@
 
 ### **LifeUp-Android**
 
-**v1.108.3 (Próximamente)**
+**v1.109.0 (2026/12/02)**
+
+**✨ Funciones**
+
+1. Se añadió el widget de pantalla de inicio con tarjetas redondeadas **Tareas (Modernas)**, con opción de ocultar recompensas. El widget clásico de Tareas sigue disponible.
+2. Puedes configurar un tema y una opacidad de fondo comunes para los widgets de Tareas (Modernas), Monedas, Atributos, Tienda e Inventario.
+3. Puedes desconectar Dropbox o Google Drive en **Respaldar/Restaurar** sin eliminar las copias en la nube existentes. Si desconectas el destino de copia automática actual, las copias automáticas en la nube se desactivan.
+4. Para desarrolladores: algunos parámetros JSON de URL Scheme aceptan `camelCase` y `snake_case`. Las difusiones de uso de Objetos incluyen `inventory_record_id` cuando hay un registro de inventario correspondiente.
+
+**♻️ Optimización**
+
+1. Las listas de Tareas cargan más rápido y solo se actualizan las partes que cambian. La App también ocupa menos espacio.
 
 **🐛 Correcciones**
 
-1. **Se corrigieron posibles bloqueos** al usar un artículo de la tienda mediante URL Scheme o al iniciar la cuenta atrás de un artículo.
+1. Se corrigió el orden personalizado de Tareas que se desordenaba tras arrastrar o copiar Tareas, o al cambiar de lista.
+2. Se corrigió que algunos recuentos de Todas las tareas incluían Tareas de listas archivadas. Si todas las listas habituales están archivadas, al añadir una Tarea se te pide crear o desarchivar una lista.
+3. Se corrigió que el calendario a veces mostraba Tareas de la fecha incorrecta tras recrear la pantalla.
+
+**v1.108.6 (2026/12/02)**
+
+**🐛 Correcciones**
+
+1. Se corrigió que la App podía bloquearse cuando una copia de seguridad coincidía con la programación de recordatorios de Tareas repetidas.
+2. Se corrigió que los Objetos de recompensa a veces no se usaban automáticamente cuando una Tarea basada en recuento liquidaba recompensas en proporción al progreso.
+3. Se corrigió que los sonidos de finalización de Tarea esperaban hasta cerrar el diálogo de recompensa; ahora vuelven a sonar en el momento adecuado.
+4. Los registros de Puntos de Experiencia y el historial de Tareas se borran en segundo plano y la App informa del resultado real.
+
+**v1.108.5 (2026/11/30)**
+
+**🐛 Correcciones**
+
+1. Se corrigió que un Logro a veces no se desbloqueaba al completar una Tarea de equipo por primera vez.
+2. Se restauró el orden de las animaciones de finalización en la lista de Tareas y en la pantalla de detalle.
+
+**v1.108.4 (2026/11/29)**
+
+**🐛 Correcciones**
+
+1. Se corrigió que la lista de Reflexiones no se actualizaba al volver a su pestaña inferior.
+2. Se corrigieron fechas de vencimiento incorrectas al reiniciar Tareas repetidas anuales y se mejoraron los recordatorios de Tareas diarias en algunos dispositivos.
+3. Se corrigió que restaurar una copia de seguridad a veces fallaba al reintentar.
+4. Se corrigió que los ajustes de conteo automático a veces no se guardaban al crear una Tarea, y se mejoró la estabilidad al iniciar, en añadir rápido, al dar me gusta en Momentos y en diálogos de la Tienda.
+
+**v1.108.3 (2026/11/26)**
+
+**🐛 Correcciones**
+
+1. Se corrigieron posibles bloqueos al usar un Objeto de la Tienda mediante URL Scheme o al iniciar la cuenta atrás de un Objeto.
+2. Se corrigió un posible cierre inesperado cuando el menú desplegable del alcance del límite de compra se abría automáticamente al volver al editor de Objetos, y se mejoró la estabilidad al iniciar widgets.
+3. Se corrigió que la pulsación prolongada a veces no funcionaba con subtareas expandidas, y que los controles de subtareas se comportaban mal tras arrastrar una Tarea.
 
 **v1.108.2 (2026/11/18)**
 

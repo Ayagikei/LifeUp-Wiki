@@ -8,7 +8,7 @@
 
 | Platform          | Version                | Update Date                 |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.108.2              | 2026/11/18                  |
+| LifeUp-Android    | v1.109.0              | 2026/12/02                  |
 | LifeUp-iOS        | check [feature/ulives] | 🎉Alternative app available |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -19,11 +19,57 @@
 
 ### **LifeUp-Android**
 
-**v1.108.3 (Upcoming)**
+**v1.109.0 (2026/12/02)**
+
+**✨ Features**
+
+1. Added **Tasks (Modern)**, a rounded-card home-screen widget with an option to hide rewards. The classic Tasks widget is still available.
+2. Set a shared theme and background opacity for the modern Tasks, Coin, Attribute, Shop, and Inventory widgets.
+3. Disconnect Dropbox or Google Drive from Backup/Restore without deleting existing cloud backups. Disconnecting the current automatic backup destination turns off automatic cloud backups.
+4. For developers: some URL scheme JSON parameters now accept both `camelCase` and `snake_case`. Item-use broadcasts include `inventory_record_id` when a corresponding inventory record is available.
+
+**♻️ Optimization**
+
+1. Task lists load faster and refresh only the parts that changed. The app is also smaller.
 
 **🐛 Bug Fixes**
 
-1. **Fixed possible freezes** when using a shop item via a URL scheme or starting an item countdown.
+1. Fixed custom task order getting scrambled after dragging or copying tasks, or switching lists.
+2. Fixed some All Tasks counts including tasks from archived lists. If every regular list is archived, adding a task now prompts you to create or unarchive a list.
+3. Fixed the calendar sometimes showing tasks for the wrong date after the screen was recreated.
+
+**v1.108.6 (2026/12/02)**
+
+**🐛 Bug Fixes**
+
+1. Fixed the app possibly freezing when a backup ran at the same time as repeating-task reminder scheduling.
+2. Fixed reward items sometimes not being used automatically when a count-based task paid out rewards in proportion to progress.
+3. Fixed task completion sounds waiting until the reward dialog was closed.
+4. Experience records and task history are now cleared in the background, and the app reports the actual result.
+
+**v1.108.5 (2026/11/30)**
+
+**🐛 Bug Fixes**
+
+1. Fixed an achievement sometimes not unlocking on the first completion of a team task.
+2. Restored the order of completion animations in the task list and on the task details screen.
+
+**v1.108.4 (2026/11/29)**
+
+**🐛 Bug Fixes**
+
+1. Fixed the Feelings list not refreshing when switching back to its bottom tab.
+2. Fixed incorrect due dates when yearly repeating tasks restarted, and improved daily task reminders on some devices.
+3. Fixed backup restores sometimes failing on retry.
+4. Fixed automatic counting settings sometimes not being saved when creating a task, and improved stability at startup, in Quick Add, when liking a Moment, and in shop dialogs.
+
+**v1.108.3 (2026/11/26)**
+
+**🐛 Bug Fixes**
+
+1. Fixed possible freezes when using a shop item via a URL scheme or starting an item countdown.
+2. Fixed a possible crash when the purchase-limit scope dropdown opened automatically on returning to the item editor, and improved widget startup stability.
+3. Fixed long-press sometimes not working with expanded subtasks, and subtask controls sometimes misbehaving after dragging a task.
 
 **v1.108.2 (2026/11/18)**
 

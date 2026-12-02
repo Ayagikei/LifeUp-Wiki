@@ -8,7 +8,7 @@
 
 | Platform          | Versi                  | Tanggal Pembaruan           |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.108.2              | 2026/11/18                  |
+| LifeUp-Android    | v1.109.0              | 2026/12/02                  |
 | LifeUp-iOS        | lihat [feature/ulives] | 🎉App alternatif tersedia   |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -19,11 +19,57 @@
 
 ### **LifeUp-Android**
 
-**v1.108.3 (Segera hadir)**
+**v1.109.0 (2026/12/02)**
+
+**✨ Fitur**
+
+1. Menambahkan widget **Tugas (Modern)** berbentuk kartu membulat di layar utama dengan opsi menyembunyikan hadiah. Widget Tugas klasik tetap tersedia.
+2. Tema bersama dan opasitas latar untuk widget Tugas modern, Koin, Atribut, Toko, dan Inventaris.
+3. Putuskan Dropbox atau Google Drive dari Cadangkan/Pulihkan tanpa menghapus cadangan cloud yang ada. Memutus tujuan cadangan otomatis saat ini mematikan cadangan cloud otomatis.
+4. Untuk pengembang: beberapa parameter JSON URL Scheme kini menerima `camelCase` dan `snake_case`. Broadcast penggunaan Item menyertakan `inventory_record_id` jika ada catatan inventaris yang sesuai.
+
+**♻️ Optimasi**
+
+1. Daftar tugas dimuat lebih cepat dan hanya bagian yang berubah yang disegarkan. Ukuran aplikasi juga lebih kecil.
 
 **🐛 Perbaikan**
 
-1. **Memperbaiki kemungkinan macet** saat menggunakan Item Toko lewat URL Scheme atau memulai hitungan mundur item.
+1. Memperbaiki urutan tugas kustom yang berantakan setelah menyeret atau menyalin tugas, atau berpindah daftar.
+2. Memperbaiki beberapa hitungan Semua tugas yang mencakup tugas dari daftar yang diarsipkan. Jika semua daftar reguler diarsipkan, menambah tugas kini meminta Anda membuat atau membatalkan arsip daftar.
+3. Memperbaiki kalender yang kadang menampilkan tugas pada tanggal yang salah setelah layar dibuat ulang.
+
+**v1.108.6 (2026/12/02)**
+
+**🐛 Perbaikan**
+
+1. Memperbaiki kemungkinan aplikasi macet saat cadangan dan penjadwalan pengingat tugas berulang berjalan bersamaan.
+2. Memperbaiki hadiah Item yang kadang tidak digunakan otomatis saat tugas hitungan membayar hadiah secara proporsional terhadap progres.
+3. Memperbaiki suara penyelesaian tugas yang menunggu hingga dialog hadiah ditutup.
+4. Catatan pengalaman dan riwayat tugas kini dibersihkan di latar belakang, dan aplikasi melaporkan hasil aktual.
+
+**v1.108.5 (2026/11/30)**
+
+**🐛 Perbaikan**
+
+1. Memperbaiki pencapaian yang kadang tidak terbuka pada penyelesaian pertama tugas tim.
+2. Mengembalikan urutan animasi penyelesaian di daftar tugas dan layar detail tugas.
+
+**v1.108.4 (2026/11/29)**
+
+**🐛 Perbaikan**
+
+1. Memperbaiki daftar Perasaan yang tidak disegarkan saat kembali ke tab bawah Perasaan.
+2. Memperbaiki tanggal jatuh tempo yang salah saat tugas berulang tahunan dimulai ulang, dan meningkatkan pengingat tugas harian di beberapa perangkat.
+3. Memperbaiki pemulihan cadangan yang kadang gagal saat dicoba lagi.
+4. Memperbaiki pengaturan penghitungan otomatis yang kadang tidak tersimpan saat membuat tugas, serta meningkatkan stabilitas saat memulai, Tambah cepat, menyukai momen, dan dialog toko.
+
+**v1.108.3 (2026/11/26)**
+
+**🐛 Perbaikan**
+
+1. Memperbaiki kemungkinan macet saat menggunakan item toko lewat URL Scheme atau memulai hitungan mundur item.
+2. Memperbaiki kemungkinan crash saat dropdown cakupan batas pembelian terbuka otomatis saat kembali ke editor item, serta meningkatkan stabilitas startup widget.
+3. Memperbaiki tekan-lama yang kadang tidak berfungsi dengan subtugas yang diperluas, dan kontrol subtugas yang kadang salah setelah menyeret tugas.
 
 **v1.108.2 (2026/11/18)**
 

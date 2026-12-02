@@ -8,7 +8,7 @@
 
 | Plateforme        | Version                | Date de mise à jour         |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.108.2              | 2026/11/18                  |
+| LifeUp-Android    | v1.109.0              | 2026/12/02                  |
 | LifeUp-iOS        | voir [feature/ulives] | 🎉App alternative disponible |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -19,11 +19,57 @@
 
 ### **LifeUp-Android**
 
-**v1.108.3 (À venir)**
+**v1.109.0 (2026/12/02)**
+
+**✨ Fonctionnalités**
+
+1. Ajout du widget d'écran d'accueil **Tâches (Moderne)** en carte arrondie, avec une option pour masquer les Récompenses. Le widget Tâches classique reste disponible.
+2. Vous pouvez définir un thème et une opacité d’arrière-plan communs aux widgets Tâches (Moderne), Pièces, Attributs, Boutique et Inventaire.
+3. Déconnectez Dropbox ou Google Drive depuis Sauvegarde/Restauration sans supprimer les sauvegardes cloud existantes. Si vous déconnectez la destination de sauvegarde automatique actuelle, les sauvegardes cloud automatiques sont désactivées.
+4. Pour les développeurs : certains paramètres JSON d'URL scheme acceptent désormais `camelCase` et `snake_case`. Les diffusions lors de l'utilisation d'un Objet incluent `inventory_record_id` lorsqu'un enregistrement d'inventaire correspondant est disponible.
+
+**♻️ Optimisation**
+
+1. Les listes de tâches se chargent plus vite et ne rafraîchissent que les parties modifiées. L'application est aussi plus légère.
 
 **🐛 Corrections**
 
-1. **Corrigé des blocages possibles** lors de l'utilisation d'un article de la boutique via un URL scheme ou au démarrage d'un compte à rebours d'article.
+1. Corrigé le fait que l'ordre personnalisé des tâches se mélangeait après avoir fait glisser ou copier des tâches, ou en changeant de liste.
+2. Corrigé le fait que certains décomptes de « Toutes les tâches » incluaient des tâches de listes archivées. Si toutes les listes régulières sont archivées, l'ajout d'une tâche vous invite à créer une liste ou à désarchiver une liste.
+3. Corrigé le fait que le calendrier affichait parfois des tâches pour la mauvaise date après recréation de l'écran.
+
+**v1.108.6 (2026/12/02)**
+
+**🐛 Corrections**
+
+1. Corrigé le fait que l'application pouvait se figer lorsqu'une sauvegarde s'exécutait en même temps que la planification des rappels de tâches répétées.
+2. Corrigé le fait que les Objets de Récompense n'étaient parfois pas utilisés automatiquement lorsqu'une tâche à compteur versait des Récompenses proportionnellement à l'avancement.
+3. Corrigé le fait que les sons de fin de tâche attendaient la fermeture du dialogue de Récompense.
+4. Les enregistrements d'expérience et l'historique des tâches sont maintenant effacés en arrière-plan, et l'application signale le résultat réel.
+
+**v1.108.5 (2026/11/30)**
+
+**🐛 Corrections**
+
+1. Corrigé le fait qu'un Succès ne se débloquait parfois pas lors de la première finalisation d'une tâche d'équipe.
+2. Rétabli l'ordre des animations de finalisation dans la liste des tâches et sur l'écran de détails de la tâche.
+
+**v1.108.4 (2026/11/29)**
+
+**🐛 Corrections**
+
+1. Corrigé le fait que la liste Émotions ne se rafraîchissait pas en revenant à son onglet du bas.
+2. Corrigé des dates d'échéance incorrectes lors du redémarrage de tâches répétées annuelles, et amélioré les rappels de tâches quotidiennes sur certains appareils.
+3. Corrigé le fait que les restaurations de sauvegarde échouaient parfois lors d'une nouvelle tentative.
+4. Corrigé le fait que les paramètres de comptage automatique n'étaient parfois pas enregistrés à la création d'une tâche ; meilleure stabilité au démarrage, dans l'ajout rapide, en aimant un Moment et dans les dialogues de la Boutique.
+
+**v1.108.3 (2026/11/26)**
+
+**🐛 Corrections**
+
+1. Corrigé des blocages possibles lors de l'utilisation d'un article de la Boutique via un URL scheme ou au démarrage d'un compte à rebours d'article.
+2. Corrigé un plantage possible lorsque la liste déroulante de portée de limite d'achat s'ouvrait automatiquement en revenant à l'éditeur d'article ; stabilité au démarrage des widgets améliorée.
+3. Corrigé le fait qu'un appui long ne fonctionnait parfois pas avec des sous-tâches dépliées, et que les contrôles de sous-tâches se comportaient parfois mal après avoir fait glisser une tâche.
 
 **v1.108.2 (2026/11/18)**
 

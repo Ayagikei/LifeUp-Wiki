@@ -8,7 +8,7 @@
 
 | Piattaforma       | Versione               | Data aggiornamento          |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.108.2              | 2026/11/18                  |
+| LifeUp-Android    | v1.109.0              | 2026/12/02                  |
 | LifeUp-iOS        | consulta [feature/ulives] | 🎉App alternativa disponibile |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -19,11 +19,57 @@
 
 ### **LifeUp-Android**
 
-**v1.108.3 (In arrivo)**
+**v1.109.0 (2026/12/02)**
+
+**✨ Funzionalità**
+
+1. Aggiunto il widget home **Compiti (Moderno)** con scheda arrotondata e opzione per nascondere le ricompense. Il widget Compiti classico resta disponibile.
+2. Puoi impostare un tema e un’opacità dello sfondo comuni per i widget Compiti (Moderno), Monete, Attributi, Negozio e Inventario.
+3. Disconnetti Dropbox o Google Drive da Backup/Ripristino senza eliminare le copie cloud esistenti. Se disconnetti la destinazione attuale del backup automatico, i backup cloud automatici vengono disattivati.
+4. Per gli sviluppatori: alcuni parametri JSON dell'URL scheme accettano ora sia `camelCase` che `snake_case`. I broadcast all'uso di un Oggetto includono `inventory_record_id` quando è disponibile un record di inventario corrispondente.
+
+**♻️ Ottimizzazione**
+
+1. Gli elenchi attività si caricano più velocemente e aggiornano solo le parti modificate. L'app è anche più leggera.
 
 **🐛 Correzioni**
 
-1. **Corretti possibili blocchi** quando si usa un articolo del negozio tramite URL scheme o si avvia un conto alla rovescia di un articolo.
+1. Corretto l'ordine personalizzato delle attività che si mescolava dopo aver trascinato o copiato attività, o cambiato elenco.
+2. Corretto il fatto che alcuni conteggi in «Tutte le attività» includevano attività di elenchi archiviati. Se tutti gli elenchi regolari sono archiviati, aggiungere un'attività ora invita a crearne uno o a ripristinarne uno dall'archivio.
+3. Corretto il fatto che il calendario mostrava a volte attività per la data sbagliata dopo la ricreazione della schermata.
+
+**v1.108.6 (2026/12/02)**
+
+**🐛 Correzioni**
+
+1. Corretto il possibile blocco dell'app quando un backup era in corso insieme alla pianificazione dei promemoria per attività ripetute.
+2. Corretto il fatto che gli Oggetti ricompensa a volte non venivano usati automaticamente quando un'attività a conteggio pagava ricompense in proporzione al progresso.
+3. Corretto il fatto che i suoni di completamento attività attendevano la chiusura della finestra di ricompensa.
+4. I record esperienza e la cronologia attività vengono ora cancellati in background e l'app riporta il risultato effettivo.
+
+**v1.108.5 (2026/11/30)**
+
+**🐛 Correzioni**
+
+1. Corretto il fatto che un Obiettivo a volte non si sbloccava al primo completamento di un Compito di squadra.
+2. Ripristinato l'ordine delle animazioni di completamento nell'elenco attività e nella schermata dettagli attività.
+
+**v1.108.4 (2026/11/29)**
+
+**🐛 Correzioni**
+
+1. Corretto il fatto che l'elenco Sensazioni non si aggiornava tornando alla relativa scheda inferiore.
+2. Corrette scadenze errate al riavvio di attività ripetute annuali e migliorati i promemoria delle attività giornaliere su alcuni dispositivi.
+3. Corretto il fatto che i ripristini da backup a volte fallivano al nuovo tentativo.
+4. Corretto il fatto che le impostazioni di conteggio automatico a volte non venivano salvate creando un'attività; migliorata la stabilità all'avvio, in Quick Add, mettendo Mi piace a un Momento e nei dialoghi del Negozio.
+
+**v1.108.3 (2026/11/26)**
+
+**🐛 Correzioni**
+
+1. Corretti possibili blocchi usando un Oggetto del Negozio tramite URL scheme o avviando un conto alla rovescia di un Oggetto.
+2. Corretto un possibile crash quando il menu a discesa dell'ambito limite d'acquisto si apriva automaticamente tornando all'editor Oggetto; migliorata la stabilità all'avvio dei widget.
+3. Corretto il fatto che la pressione prolungata a volte non funzionava con sotto-attività espanse e che i controlli delle sotto-attività a volte si comportavano male dopo aver trascinato un'attività.
 
 **v1.108.2 (2026/11/18)**
 

@@ -8,7 +8,7 @@
 
 | Plattform          | Version                | Aktualisierungsdatum                 |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.108.2              | 2026/11/18                  |
+| LifeUp-Android    | v1.109.0              | 2026/12/02                  |
 | LifeUp-iOS        | check [feature/ulives] | 🎉Alternative App verfügbar |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -19,11 +19,57 @@
 
 ### **LifeUp-Android**
 
-**v1.108.3 (Demnächst)**
+**v1.109.0 (2026/12/02)**
+
+**✨ Funktionen**
+
+1. Neues Startbildschirm-Widget **Aufgaben (Modern)** im abgerundeten Kartenstil mit Option, Belohnungen auszublenden. Das klassische Aufgaben-Widget bleibt verfügbar.
+2. Für die Widgets Aufgaben (Modern), Münzen, Attribute, Shop und Inventar kannst du ein gemeinsames Design und die Deckkraft des Hintergrunds einstellen.
+3. Dropbox oder Google Drive unter Sichern/Wiederherstellen trennen, ohne vorhandene Cloud-Backups zu löschen. Wenn du das aktuelle Ziel für automatische Backups trennst, werden automatische Cloud-Backups ausgeschaltet.
+4. Für Entwickler: Einige JSON-Parameter im URL-Scheme akzeptieren jetzt sowohl `camelCase` als auch `snake_case`. Broadcasts bei Gegenstandsnutzung enthalten `inventory_record_id`, wenn ein passender Inventareintrag vorliegt.
+
+**♻️ Optimierung**
+
+1. Aufgabenlisten laden schneller und aktualisieren nur geänderte Teile. Die App ist außerdem kleiner.
 
 **🐛 Fehlerbehebungen**
 
-1. **Mögliche Einfrierungen behoben** beim Verwenden eines Shop-Gegenstands per URL-Scheme oder beim Start eines Gegenstands-Countdowns.
+1. Behoben, dass die benutzerdefinierte Aufgabenreihenfolge nach Ziehen oder Kopieren von Aufgaben bzw. beim Wechseln der Liste durcheinandergeriet.
+2. Behoben, dass einige Zählungen unter „Alle Aufgaben“ Aufgaben aus archivierten Listen einschlossen. Wenn alle regulären Listen archiviert sind, wirst du beim Anlegen einer Aufgabe aufgefordert, eine Liste zu erstellen oder die Archivierung aufzuheben.
+3. Behoben, dass der Kalender nach dem Neuerstellen des Bildschirms manchmal Aufgaben für das falsche Datum anzeigte.
+
+**v1.108.6 (2026/12/02)**
+
+**🐛 Fehlerbehebungen**
+
+1. Behoben, dass die App einfrieren konnte, wenn gleichzeitig ein Backup lief und Erinnerungen für wiederkehrende Aufgaben geplant wurden.
+2. Behoben, dass Belohnungsgegenstände bei zählerbasierten Aufgaben mit anteiliger Fortschrittsauszahlung manchmal nicht automatisch verwendet wurden.
+3. Behoben, dass Abschlusstöne für Aufgaben erst nach Schließen des Belohnungsdialogs abgespielt wurden.
+4. Erfahrungseinträge und Aufgabenverlauf werden jetzt im Hintergrund gelöscht, und die App meldet das tatsächliche Ergebnis.
+
+**v1.108.5 (2026/11/30)**
+
+**🐛 Fehlerbehebungen**
+
+1. Behoben, dass ein Erfolg beim ersten Abschluss einer Teamaufgabe manchmal nicht freigeschaltet wurde.
+2. Die Reihenfolge der Abschlussanimationen in der Aufgabenliste und auf dem Aufgabendetailbildschirm wiederhergestellt.
+
+**v1.108.4 (2026/11/29)**
+
+**🐛 Fehlerbehebungen**
+
+1. Behoben, dass die Gefühle-Liste beim Zurückwechseln zum unteren Tab nicht aktualisiert wurde.
+2. Behoben, dass Fälligkeitsdaten bei jährlich wiederkehrenden Aufgaben nach einem Neustart falsch sein konnten; tägliche Aufgabenerinnerungen auf einigen Geräten verbessert.
+3. Behoben, dass Backup-Wiederherstellungen beim erneuten Versuch manchmal fehlschlugen.
+4. Behoben, dass Einstellungen für automatisches Zählen beim Erstellen einer Aufgabe manchmal nicht gespeichert wurden; Stabilität beim Start, in Quick Add, beim Liken eines Moments und in Shop-Dialogen verbessert.
+
+**v1.108.3 (2026/11/26)**
+
+**🐛 Fehlerbehebungen**
+
+1. Behoben, dass die App bei der Verwendung eines Shop-Gegenstands per URL-Scheme oder beim Starten eines Gegenstands-Countdowns hängen bleiben konnte.
+2. Behoben, dass ein Absturz möglich war, wenn beim Zurückkehren zum Gegenstands-Editor das Dropdown „Kauflimit-Bereich“ automatisch geöffnet wurde; Startstabilität von Widgets verbessert.
+3. Behoben, dass langes Drücken bei ausgeklappten Unteraufgaben manchmal nicht funktionierte und Steuerungen für Unteraufgaben nach dem Ziehen einer Aufgabe sich manchmal falsch verhielten.
 
 **v1.108.2 (2026/11/18)**
 

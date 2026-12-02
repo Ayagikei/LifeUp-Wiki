@@ -8,7 +8,7 @@
 
 | Plataforma        | Versão                | Data de atualização         |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.108.2              | 2026/11/18                  |
+| LifeUp-Android    | v1.109.0              | 2026/12/02                  |
 | LifeUp-iOS        | consulte [feature/ulives] | 🎉App alternativo disponível |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -19,11 +19,57 @@
 
 ### **LifeUp-Android**
 
-**v1.108.3 (Em breve)**
+**v1.109.0 (2026/12/02)**
+
+**✨ Recursos**
+
+1. Adicionado o widget da tela inicial **Tarefas (Moderno)** em cartão arredondado, com opção de ocultar recompensas. O widget clássico de Tarefas continua disponível.
+2. Você pode definir um tema e uma opacidade de fundo em comum para os widgets Tarefas (Moderno), Moedas, Atributos, Loja e Inventário.
+3. Desconecte o Dropbox ou o Google Drive em Backup / Restauração sem apagar backups na nuvem existentes. Se você desconectar o destino atual do backup automático, os backups automáticos na nuvem são desativados.
+4. Para desenvolvedores: alguns parâmetros JSON do URL scheme agora aceitam `camelCase` e `snake_case`. Transmissões de uso de Item incluem `inventory_record_id` quando há um registro de inventário correspondente.
+
+**♻️ Otimização**
+
+1. As listas de tarefas carregam mais rápido e atualizam apenas as partes que mudaram. O app também ficou menor.
 
 **🐛 Correções**
 
-1. **Corrigidas possíveis travadas** ao usar um item da loja por URL scheme ou ao iniciar a contagem regressiva de um item.
+1. Corrigida a ordem personalizada de tarefas que se embaralhava depois de arrastar ou copiar tarefas, ou ao alternar listas.
+2. Corrigido o fato de algumas contagens em «Todas as tarefas» incluírem tarefas de listas arquivadas. Se todas as listas regulares estiverem arquivadas, ao adicionar uma tarefa o app pede para criar uma lista ou desarquivar uma lista.
+3. Corrigido o fato de o calendário às vezes mostrar tarefas na data errada depois que a tela era recriada.
+
+**v1.108.6 (2026/12/02)**
+
+**🐛 Correções**
+
+1. Corrigido o app poder travar quando um backup rodava ao mesmo tempo que o agendamento de lembretes de tarefas repetidas.
+2. Corrigido itens de recompensa às vezes não serem usados automaticamente quando uma tarefa por contagem pagava recompensas proporcionalmente ao progresso.
+3. Corrigido sons de conclusão de tarefa esperarem o diálogo de recompensa fechar.
+4. Registros de experiência e histórico de tarefas agora são limpos em segundo plano, e o app informa o resultado real.
+
+**v1.108.5 (2026/11/30)**
+
+**🐛 Correções**
+
+1. Corrigida uma Conquista às vezes não desbloquear na primeira conclusão de uma tarefa de equipe.
+2. Restaurada a ordem das animações de conclusão na lista de tarefas e na tela de detalhes da tarefa.
+
+**v1.108.4 (2026/11/29)**
+
+**🐛 Correções**
+
+1. Corrigida a lista de Sentimentos não atualizar ao voltar para a aba inferior correspondente.
+2. Corrigidas datas de vencimento incorretas ao reiniciar tarefas repetidas anuais e melhorados lembretes de tarefas diárias em alguns dispositivos.
+3. Corrigidas restaurações de backup às vezes falharem em uma nova tentativa.
+4. Corrigidas configurações de contagem automática às vezes não serem salvas ao criar uma tarefa; melhorada a estabilidade na inicialização, no Quick Add, ao curtir um Moment e nos diálogos da Loja.
+
+**v1.108.3 (2026/11/26)**
+
+**🐛 Correções**
+
+1. Corrigidas possíveis travadas ao usar um Item da Loja via URL scheme ou ao iniciar a contagem regressiva de um Item.
+2. Corrigida uma possível falha quando o menu suspenso de escopo de limite de compra abria automaticamente ao voltar ao editor de Item; melhorada a estabilidade de inicialização dos widgets.
+3. Corrigido o toque longo às vezes não funcionar com subtarefas expandidas e controles de subtarefas se comportarem de forma incorreta depois de arrastar uma tarefa.
 
 **v1.108.2 (2026/11/18)**
 
