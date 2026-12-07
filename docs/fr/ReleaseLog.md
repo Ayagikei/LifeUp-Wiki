@@ -8,7 +8,7 @@
 
 | Plateforme        | Version                | Date de mise à jour         |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.2              | 2026/12/03                  |
+| LifeUp-Android    | v1.109.3              | 2026/12/07                  |
 | LifeUp-iOS        | voir [feature/ulives] | 🎉App alternative disponible |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,17 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.3 (2026/12/07)**
+
+**✨ Fonctionnalités**
+
+1. Nouvel interrupteur dans les paramètres des tâches pour masquer l'importance, la difficulté et le « Calcul automatique » des récompenses, afin d'alléger l'interface.
+
+**♻️ Optimisation**
+
+1. Paramètres par défaut des nouvelles tâches améliorés : récompenses par défaut distinctes pour les tâches et les sous-tâches (objets par défaut et EXP des sous-tâches inclus) et options de délai de grâce plus claires.
+2. Synthèse améliorée : touchez n'importe quel matériau dans la fenêtre de synthèse pour acheter la quantité manquante (préremplie) ou passer directement à une sous-recette, et touchez le produit pour voir ses détails.
 
 **v1.109.2 (2026/12/03)**
 

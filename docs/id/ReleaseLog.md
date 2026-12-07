@@ -8,7 +8,7 @@
 
 | Platform          | Versi                  | Tanggal Pembaruan           |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.2              | 2026/12/03                  |
+| LifeUp-Android    | v1.109.3              | 2026/12/07                  |
 | LifeUp-iOS        | lihat [feature/ulives] | 🎉App alternatif tersedia   |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,17 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.3 (2026/12/07)**
+
+**✨ Fitur**
+
+1. Menambahkan pengaturan tugas untuk menyembunyikan kepentingan, kesulitan, dan «Penghitungan Otomatis» hadiah agar formulir tugas lebih ringkas.
+
+**♻️ Optimasi**
+
+1. Pengaturan default tugas baru disempurnakan: hadiah default tugas dan subtugas dipisahkan (termasuk item default dan EXP subtugas), dengan opsi waktu tenggang keterlambatan yang lebih jelas.
+2. Alur sintesis disempurnakan: ketuk bahan apa pun di dialog sintesis untuk langsung membeli jumlah yang kurang (otomatis terisi) atau beralih ke sub-resep di tempat, lalu ketuk hasil untuk melihat detail item.
 
 **v1.109.2 (2026/12/03)**
 
