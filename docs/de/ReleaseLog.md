@@ -8,7 +8,7 @@
 
 | Plattform          | Version                | Aktualisierungsdatum                 |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.0              | 2026/12/02                  |
+| LifeUp-Android    | v1.109.2              | 2026/12/03                  |
 | LifeUp-iOS        | check [feature/ulives] | 🎉Alternative App verfügbar |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,14 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.2 (2026/12/03)**
+
+**🐛 Fehlerbehebungen**
+
+1. Behoben, dass die App auf einigen Geräten beim Start abstürzte, weil die Einstellungen des Navigationslayouts ungültig waren.
+2. Behoben, dass Aktionsschaltflächen auf Backup-Erinnerungen und ähnlichen Warn-Bottom-Sheets bei großer Systemschriftgröße abgeschnitten und nicht antippbar waren.
+3. Behoben, dass automatische Dropbox-Backups nach Ablauf der Autorisierung immer wieder erneut versucht wurden.
 
 **v1.109.0 (2026/12/02)**
 

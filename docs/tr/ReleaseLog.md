@@ -8,7 +8,7 @@
 
 | Platform          | Sürüm                  | Güncelleme Tarihi           |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.0              | 2026/12/02                  |
+| LifeUp-Android    | v1.109.2              | 2026/12/03                  |
 | LifeUp-iOS        | check [feature/ulives] | 🎉Alternatif uygulama mevcut |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,14 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.2 (2026/12/03)**
+
+**🐛 Düzeltmeler**
+
+1. Bazı cihazlarda geçersiz gezinme düzeni ayarları nedeniyle başlangıçta oluşan çökme düzeltildi.
+2. Büyük sistem yazı tipi boyutlarında, yedekleme hatırlatmaları ve benzeri uyarı alt sayfalarındaki eylem düğmelerinin kırpılıp tıklanamaması düzeltildi.
+3. Yetkilendirme süresi dolduktan sonra Dropbox otomatik yedeklemesinin tekrar tekrar denenmesi düzeltildi.
 
 **v1.109.0 (2026/12/02)**
 
