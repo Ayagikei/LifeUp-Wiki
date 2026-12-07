@@ -8,7 +8,7 @@
 
 | Plataforma        | Versión                | Fecha de actualización      |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.0              | 2026/12/02                  |
+| LifeUp-Android    | v1.109.2              | 2026/12/03                  |
 | LifeUp-iOS        | consulta [feature/ulives] | 🎉App alternativa disponible |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,14 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.2 (2026/12/03)**
+
+**🐛 Correcciones**
+
+1. Se corrigió un cierre inesperado al iniciar en algunos dispositivos, causado por ajustes de diseño de navegación no válidos.
+2. Se corrigió que los botones de acción de los recordatorios de copia de seguridad y de hojas inferiores de advertencia similares se recortaban y no se podían pulsar con un tamaño de fuente del sistema grande.
+3. Se corrigió que las copias de seguridad automáticas de Dropbox se reintentaban una y otra vez después de que caducara la autorización.
 
 **v1.109.0 (2026/12/02)**
 

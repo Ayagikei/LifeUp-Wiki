@@ -8,7 +8,7 @@
 
 | Platform          | Versi                  | Tanggal Pembaruan           |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.0              | 2026/12/02                  |
+| LifeUp-Android    | v1.109.2              | 2026/12/03                  |
 | LifeUp-iOS        | lihat [feature/ulives] | 🎉App alternatif tersedia   |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,14 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.2 (2026/12/03)**
+
+**🐛 Perbaikan**
+
+1. Memperbaiki crash saat startup di beberapa perangkat yang disebabkan oleh pengaturan tata letak navigasi yang tidak valid.
+2. Memperbaiki tombol tindakan pada pengingat cadangan dan bottom sheet peringatan serupa yang terpotong dan tidak dapat diketuk saat ukuran font sistem besar.
+3. Memperbaiki cadangan otomatis Dropbox yang terus mencoba ulang setelah otorisasi kedaluwarsa.
 
 **v1.109.0 (2026/12/02)**
 
