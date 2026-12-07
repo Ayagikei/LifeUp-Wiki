@@ -8,7 +8,7 @@
 
 | Piattaforma       | Versione               | Data aggiornamento          |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.2              | 2026/12/03                  |
+| LifeUp-Android    | v1.109.3              | 2026/12/07                  |
 | LifeUp-iOS        | consulta [feature/ulives] | 🎉App alternativa disponibile |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,17 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.3 (2026/12/07)**
+
+**✨ Funzionalità**
+
+1. Aggiunta nelle impostazioni delle attività l'opzione per nascondere importanza, difficoltà e «Calcolo automatico» delle ricompense, per un'interfaccia più pulita.
+
+**♻️ Ottimizzazione**
+
+1. Migliorate le impostazioni predefinite delle nuove attività: ricompense separate per attività e sotto-attività (inclusi oggetti predefiniti ed EXP delle sotto-attività) e opzioni più chiare per il periodo di tolleranza.
+2. Sintesi migliorata: tocca qualsiasi materiale nella finestra di sintesi per acquistare la quantità mancante (precompilata) o passare direttamente a una sottoricetta, e tocca il risultato per vedere i dettagli dell'oggetto.
 
 **v1.109.2 (2026/12/03)**
 

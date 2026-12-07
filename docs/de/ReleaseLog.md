@@ -8,7 +8,7 @@
 
 | Plattform          | Version                | Aktualisierungsdatum                 |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.2              | 2026/12/03                  |
+| LifeUp-Android    | v1.109.3              | 2026/12/07                  |
 | LifeUp-iOS        | check [feature/ulives] | 🎉Alternative App verfügbar |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,17 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.3 (2026/12/07)**
+
+**✨ Funktionen**
+
+1. Neue Aufgaben-Einstellung zum Ausblenden von Wichtigkeit, Schwierigkeit und „Automatisch berechnen“, damit das Aufgabenformular aufgeräumter ist.
+
+**♻️ Optimierung**
+
+1. Standardeinstellungen für neue Aufgaben verbessert: getrennte Standardbelohnungen für Aufgaben und Unteraufgaben (einschließlich Standard-Gegenstände und Unteraufgaben-EP) sowie klarere Optionen für die Kulanzzeit bei Überfälligkeit.
+2. Herstellungsablauf verbessert: Tippe im Synthese-Dialog auf ein beliebiges Material, um die fehlende Menge direkt zu kaufen (die Fehlmenge wird vorausgefüllt) oder direkt zum Unterrezept zu wechseln, und tippe auf das Ergebnis, um die Artikeldetails zu sehen.
 
 **v1.109.2 (2026/12/03)**
 

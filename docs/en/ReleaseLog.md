@@ -8,7 +8,7 @@
 
 | Platform          | Version                | Update Date                 |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.2              | 2026/12/03                  |
+| LifeUp-Android    | v1.109.3              | 2026/12/07                  |
 | LifeUp-iOS        | check [feature/ulives] | 🎉Alternative app available |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,17 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.3 (2026/12/07)**
+
+**✨ Features**
+
+1. Added a task setting to hide Importance and Difficulty, and reward Auto Calculate, for a cleaner task form.
+
+**♻️ Optimization**
+
+1. Improved default settings for new tasks: set separate default rewards for tasks and subtasks (including default items and default subtask experience), and clarified the overdue grace-time description and options.
+2. Improved synthesis: when confirming a synthesis, tap any material to buy the shortage directly (the missing amount is prefilled) or step through sub-recipes to fill the gap, and tap the output to view item details.
 
 **v1.109.2 (2026/12/03)**
 

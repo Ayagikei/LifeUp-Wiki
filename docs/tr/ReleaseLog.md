@@ -8,7 +8,7 @@
 
 | Platform          | Sürüm                  | Güncelleme Tarihi           |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.2              | 2026/12/03                  |
+| LifeUp-Android    | v1.109.3              | 2026/12/07                  |
 | LifeUp-iOS        | check [feature/ulives] | 🎉Alternatif uygulama mevcut |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,17 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.3 (2026/12/07)**
+
+**✨ Özellikler**
+
+1. Daha sade bir arayüz için görev ayarlarına önem, zorluk ve ödül «Otomatik Hesapla» seçeneğini birlikte gizleyen anahtar eklendi.
+
+**♻️ İyileştirme**
+
+1. Yeni Görev varsayılan ayarları geliştirildi: görev ve alt görev varsayılan ödülleri (varsayılan eşyalar ve alt görev EXP dahil) ayrıldı, gecikme ek süresi seçenekleri netleştirildi.
+2. Sentez akışı geliştirildi: sentez penceresinde herhangi bir malzemeye dokunarak eksik miktarı doğrudan satın alabilir (eksik adet otomatik dolu) veya aynı pencerede alt tarife geçebilirsiniz; çıktıya dokunarak öğe ayrıntılarını görebilirsiniz.
 
 **v1.109.2 (2026/12/03)**
 
