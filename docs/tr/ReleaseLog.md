@@ -8,7 +8,7 @@
 
 | Platform          | Sürüm                  | Güncelleme Tarihi           |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.2              | 2026/12/03                  |
+| LifeUp-Android    | v1.109.4              | 2026/12/10                  |
 | LifeUp-iOS        | check [feature/ulives] | 🎉Alternatif uygulama mevcut |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,32 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.4 (2026/12/10)**
+
+**🐛 Düzeltmeler**
+
+1. Sıradan yerel sınırsız tekrarlayan görevlerde bugünkü tamamlamalar artık istenen sırada geri alınabilir (Ebbinghaus planları hariç). Geri alındıktan sonra Geçmiş, Takvim ve Görev ayrıntıları yenilenir.
+2. Süresi geçmiş görev hatırlatıcıları artık çoğalmıyor, diğer diyaloglarla çakışmıyor ve aynı gruptaki görevleri bölmüyor.
+3. Ara sıra görülen yerel yedekleme hataları düzeltildi.
+4. Başarım ödülü diyaloğu, widget sabitleme/yenileme ve kırpma için görsel seçme daha kararlı.
+
+**v1.109.3 (2026/12/07)**
+
+**✨ Özellikler**
+
+1. Yeni görev varsayılanları yeniden düzenlendi: görevler ve alt görevler için ayrı varsayılan ödüller (varsayılan Eşya ödülleri ve alt görev EXP dahil). Yalnızca tarihli son tarihler için gecikme toleransı daha kolay ayarlanır.
+2. Yeni görev ayarı **Önem ve zorluğu gizle**, önem, zorluk ve Jeton/EXP ödüllerinin otomatik hesaplanmasını gizler.
+
+**♻️ İyileştirme**
+
+1. Sentez onayında bir malzemeye dokunarak eksik miktarları önceden doldurulmuş şekilde satın alabilir veya üretebilir, iç içe tarifler arasında geçerek eksik malzemeleri yapabilirsiniz; çıktıya dokunarak Eşya ayrıntılarını açın.
+
+**🐛 Düzeltmeler**
+
+1. Görev şablonları artık ceza çarpanını ve Eşya otomatik kullanım ayarlarını geri yükler.
+2. Tekrarlayan görev istatistikleri seçilen tarih ölçütünü hatırlar.
+3. Birçok dildeki yanlış EXP çevirileri düzeltildi.
 
 **v1.109.2 (2026/12/03)**
 

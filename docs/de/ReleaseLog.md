@@ -8,7 +8,7 @@
 
 | Plattform          | Version                | Aktualisierungsdatum                 |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.2              | 2026/12/03                  |
+| LifeUp-Android    | v1.109.4              | 2026/12/10                  |
 | LifeUp-iOS        | check [feature/ulives] | 🎉Alternative App verfügbar |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,32 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.4 (2026/12/10)**
+
+**🐛 Fehlerbehebungen**
+
+1. Bei gewöhnlichen lokalen endlosen Wiederholungsaufgaben können die heutigen Erledigungen jetzt in beliebiger Reihenfolge rückgängig gemacht werden (Ebbinghaus-Pläne ausgenommen). Verlauf, Kalender und Aufgabendetails werden danach aktualisiert.
+2. Erinnerungen für überfällige Aufgaben duplizieren sich nicht mehr, überlappen keine anderen Dialoge und teilen Aufgaben aus derselben Charge nicht mehr auf.
+3. Gelegentliche Fehler bei lokalen Backups behoben.
+4. Stabilere Erfolgsbelohnungsdialoge, Widget-Anheften/-Aktualisieren und Bildauswahl beim Zuschneiden.
+
+**v1.109.3 (2026/12/07)**
+
+**✨ Funktionen**
+
+1. Standardwerte für neue Aufgaben neu geordnet: getrennte Standardbelohnungen für Aufgaben und Unteraufgaben, einschließlich Standard-Gegenstandsbelohnungen und Unteraufgaben-EXP. Kulanz nach Fristablauf lässt sich bei rein datumsbasierten Fristen leichter einstellen.
+2. Die neue Aufgabeneinstellung **Wichtigkeit und Schwierigkeit ausblenden** blendet Wichtigkeit, Schwierigkeit und die automatische Münzen-/EXP-Belohnungsberechnung aus.
+
+**♻️ Optimierung**
+
+1. In der Synthesebestätigung kannst du ein Material antippen, um es mit vorausgefüllten Fehlmengen zu kaufen oder herzustellen, oder verschachtelte Rezepte durchwechseln, um fehlende Materialien herzustellen; tippe auf das Ergebnis, um die Gegenstandsdetails zu öffnen.
+
+**🐛 Fehlerbehebungen**
+
+1. Aufgabenvorlagen stellen den Strafmultiplikator und die Einstellungen zur automatischen Gegenstandsnutzung wieder her.
+2. Statistiken für Wiederholungsaufgaben merken sich die gewählte Datumsbasis.
+3. Falsche EXP-Übersetzungen in mehreren Sprachen korrigiert.
 
 **v1.109.2 (2026/12/03)**
 

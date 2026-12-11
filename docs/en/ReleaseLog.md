@@ -8,7 +8,7 @@
 
 | Platform          | Version                | Update Date                 |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.2              | 2026/12/03                  |
+| LifeUp-Android    | v1.109.4              | 2026/12/10                  |
 | LifeUp-iOS        | check [feature/ulives] | 🎉Alternative app available |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,32 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.4 (2026/12/10)**
+
+**🐛 Bug Fixes**
+
+1. You can now undo today’s completions in any order for local tasks that repeat indefinitely (except Ebbinghaus review tasks). History, Calendar, and Task Details update after each undo.
+2. Fixed overdue-task reminders that could appear more than once, overlap other dialogs, or split one batch of tasks across multiple reminders.
+3. Fixed occasional local backup failures.
+4. Improved reliability when opening achievement reward dialogs, pinning or refreshing widgets, and selecting images to crop.
+
+**v1.109.3 (2026/12/07)**
+
+**✨ Features**
+
+1. Set separate default rewards for new tasks and subtasks, including default item rewards and subtask EXP. It’s also easier to set a grace period for tasks with a due date but no specific time.
+2. The new **Hide importance and difficulty** setting also hides **Auto Calculate** for Coin and EXP rewards to simplify the task editor.
+
+**♻️ Optimization**
+
+1. When confirming a recipe, tap an ingredient to buy or craft it. The app suggests how many to buy or how many times to craft based on what’s missing. You can work through nested recipes to get the ingredients you need, or tap the result to see its item details.
+
+**🐛 Bug Fixes**
+
+1. Task templates now restore the penalty multiplier and item auto-use settings.
+2. Statistics for recurring tasks now remember which date to use.
+3. Corrected EXP mistranslations in several languages.
 
 **v1.109.2 (2026/12/03)**
 

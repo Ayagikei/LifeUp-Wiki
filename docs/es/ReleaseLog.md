@@ -8,7 +8,7 @@
 
 | Plataforma        | Versión                | Fecha de actualización      |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.2              | 2026/12/03                  |
+| LifeUp-Android    | v1.109.4              | 2026/12/10                  |
 | LifeUp-iOS        | consulta [feature/ulives] | 🎉App alternativa disponible |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,32 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.4 (2026/12/10)**
+
+**🐛 Correcciones**
+
+1. Las tareas locales ilimitadas ordinarias ahora permiten deshacer las finalizaciones de hoy en cualquier orden (excepto los planes de repaso de Ebbinghaus). Historial, Calendario y Detalles de la tarea se actualizan tras deshacer.
+2. Los recordatorios de tareas vencidas ya no se duplican, superponen otros diálogos ni dividen tareas del mismo lote.
+3. Corregidos fallos ocasionales de copia de seguridad local.
+4. Mayor estabilidad del diálogo de recompensa de logros, del anclaje/actualización de widgets y de la elección de imágenes al recortar.
+
+**v1.109.3 (2026/12/07)**
+
+**✨ Funciones**
+
+1. Valores predeterminados de tarea nueva reorganizados: recompensas predeterminadas separadas para tareas y subtareas, incluidas recompensas de Objeto predeterminadas y EXP de subtarea. Más fácil configurar la gracia por vencimiento para plazos solo con fecha.
+2. La nueva opción **Ocultar importancia y dificultad** oculta importancia, dificultad y el cálculo automático de recompensas en Monedas/EXP.
+
+**♻️ Optimización**
+
+1. En la confirmación de Síntesis, toca un material para comprarlo o fabricarlo con las cantidades faltantes ya rellenadas, o cambia entre recetas anidadas para crear los materiales que faltan; toca el resultado para abrir los detalles del Objeto.
+
+**🐛 Correcciones**
+
+1. Las plantillas de tarea ahora restauran el multiplicador de penalización y la configuración de uso automático de Objetos.
+2. Las estadísticas de tareas repetidas ahora recuerdan el criterio de fecha seleccionado.
+3. Corregidas traducciones incorrectas de EXP en varios idiomas.
 
 **v1.109.2 (2026/12/03)**
 

@@ -8,7 +8,7 @@
 
 | Plataforma        | Versão                | Data de atualização         |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.2              | 2026/12/03                  |
+| LifeUp-Android    | v1.109.4              | 2026/12/10                  |
 | LifeUp-iOS        | consulte [feature/ulives] | 🎉App alternativo disponível |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,32 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.4 (2026/12/10)**
+
+**🐛 Correções**
+
+1. Tarefas locais ilimitadas comuns agora permitem desfazer as conclusões de hoje em qualquer ordem (planos de Ebbinghaus excluídos). Histórico, Calendário e Detalhes da tarefa são atualizados após desfazer.
+2. Lembretes de tarefas em atraso não duplicam mais, não sobrepõem outros diálogos nem dividem tarefas do mesmo lote.
+3. Corrigidas falhas ocasionais de backup local.
+4. Maior estabilidade do diálogo de recompensa de conquista, da fixação/atualização de widgets e da escolha de imagens para recorte.
+
+**v1.109.3 (2026/12/07)**
+
+**✨ Recursos**
+
+1. Padrões de nova tarefa reorganizados: recompensas padrão separadas para tarefas e subtarefas, incluindo recompensas de Item padrão e EXP de subtarefa. Mais fácil configurar a tolerância de atraso para prazos só com data.
+2. A nova configuração **Ocultar importância e dificuldade** oculta importância, dificuldade e o cálculo automático de recompensas em Moedas/EXP.
+
+**♻️ Otimização**
+
+1. Na confirmação de Síntese, toque um material para comprá-lo ou fabricá-lo com as quantidades em falta pré-preenchidas, ou alterne entre receitas aninhadas para criar os materiais que faltam; toque o resultado para abrir os detalhes do Item.
+
+**🐛 Correções**
+
+1. Modelos de tarefa agora restauram o multiplicador de penalidade e as configurações de uso automático de Itens.
+2. Estatísticas de tarefas repetidas agora lembram o critério de data selecionado.
+3. Corrigidas traduções incorretas de EXP em vários idiomas.
 
 **v1.109.2 (2026/12/03)**
 

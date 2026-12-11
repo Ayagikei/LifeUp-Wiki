@@ -8,7 +8,7 @@
 
 | Piattaforma       | Versione               | Data aggiornamento          |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.2              | 2026/12/03                  |
+| LifeUp-Android    | v1.109.4              | 2026/12/10                  |
 | LifeUp-iOS        | consulta [feature/ulives] | 🎉App alternativa disponibile |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,32 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.4 (2026/12/10)**
+
+**🐛 Correzioni**
+
+1. Le attività locali illimitate ordinarie consentono ora di annullare i completamenti di oggi in qualsiasi ordine (piani Ebbinghaus esclusi). Cronologia, Calendario e Dettagli attività si aggiornano dopo l’annullamento.
+2. I promemoria per attività scadute non si duplicano più, non si sovrappongono ad altre finestre e non dividono più le attività dello stesso lotto.
+3. Corretti occasionali errori di backup locale.
+4. Maggiore stabilità della finestra di ricompensa obiettivo, dell’aggancio/aggiornamento dei widget e della scelta delle immagini per il ritaglio.
+
+**v1.109.3 (2026/12/07)**
+
+**✨ Funzionalità**
+
+1. Valori predefiniti per le nuove attività riorganizzati: ricompense predefinite separate per attività e sottoattività, incluse ricompense Oggetto predefinite ed EXP delle sottoattività. Più semplice configurare la tolleranza per scadenze solo con data.
+2. La nuova impostazione **Nascondi importanza e difficoltà** nasconde importanza, difficoltà e il calcolo automatico delle ricompense in Monete/EXP.
+
+**♻️ Ottimizzazione**
+
+1. Nella conferma di Sintesi, tocca un materiale per acquistarlo o crearlo con le quantità mancanti già inserite, oppure passa tra ricette annidate per creare i materiali mancanti; tocca l’output per aprire i dettagli dell’Oggetto.
+
+**🐛 Correzioni**
+
+1. I modelli di attività ripristinano il moltiplicatore di penalità e le impostazioni di uso automatico degli Oggetti.
+2. Le statistiche delle attività ripetute memorizzano il criterio di data selezionato.
+3. Corrette traduzioni errate dell’EXP in diverse lingue.
 
 **v1.109.2 (2026/12/03)**
 

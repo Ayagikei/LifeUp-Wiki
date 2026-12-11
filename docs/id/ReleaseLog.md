@@ -8,7 +8,7 @@
 
 | Platform          | Versi                  | Tanggal Pembaruan           |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.2              | 2026/12/03                  |
+| LifeUp-Android    | v1.109.4              | 2026/12/10                  |
 | LifeUp-iOS        | lihat [feature/ulives] | 🎉App alternatif tersedia   |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,32 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.4 (2026/12/10)**
+
+**🐛 Perbaikan**
+
+1. Tugas berulang tanpa batas lokal biasa kini bisa membatalkan penyelesaian hari ini dalam urutan apa pun (kecuali jadwal Ebbinghaus). Riwayat, Kalender, dan Detail Tugas diperbarui setelah pembatalan.
+2. Pengingat tugas terlambat tidak lagi duplikat, tumpang tindih dialog lain, atau memecah tugas dari batch yang sama.
+3. Memperbaiki kegagalan cadangan lokal yang kadang terjadi.
+4. Stabilitas dialog hadiah pencapaian, penempelan/penyegaran widget, dan pemilihan gambar untuk memotong ditingkatkan.
+
+**v1.109.3 (2026/12/07)**
+
+**✨ Fitur**
+
+1. Default tugas baru dirapikan: hadiah default terpisah untuk tugas dan subtugas, termasuk hadiah Item default dan EXP subtugas. Lebih mudah mengatur masa tenggang terlambat untuk tenggat hanya tanggal.
+2. Pengaturan tugas baru **Sembunyikan kepentingan dan kesulitan** menyembunyikan kepentingan, kesulitan, dan perhitungan otomatis hadiah Koin/EXP.
+
+**♻️ Optimasi**
+
+1. Di konfirmasi Sintesis, ketuk bahan untuk membeli atau membuatnya dengan jumlah kekurangan yang sudah diisi, atau beralih antar resep bersarang untuk membuat bahan yang kurang; ketuk hasil untuk membuka detail Item.
+
+**🐛 Perbaikan**
+
+1. Template tugas kini memulihkan pengali penalti dan pengaturan penggunaan otomatis Item.
+2. Statistik tugas berulang kini mengingat basis tanggal yang dipilih.
+3. Memperbaiki terjemahan EXP yang salah di beberapa bahasa.
 
 **v1.109.2 (2026/12/03)**
 

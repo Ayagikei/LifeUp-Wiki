@@ -8,7 +8,7 @@
 
 | Plateforme        | Version                | Date de mise à jour         |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.2              | 2026/12/03                  |
+| LifeUp-Android    | v1.109.4              | 2026/12/10                  |
 | LifeUp-iOS        | voir [feature/ulives] | 🎉App alternative disponible |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,32 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.4 (2026/12/10)**
+
+**🐛 Corrections**
+
+1. Les tâches locales illimitées ordinaires permettent désormais d’annuler les accomplissements du jour dans n’importe quel ordre (plans Ebbinghaus exclus). Historique, Calendrier et Détails de la tâche se rafraîchissent après l’annulation.
+2. Les rappels de tâches en retard ne se dupliquent plus, ne chevauchent plus d’autres dialogues et ne divisent plus les tâches d’un même lot.
+3. Correction de défaillances occasionnelles de sauvegarde locale.
+4. Stabilité améliorée de la boîte de dialogue de récompense de succès, de l’épinglage/actualisation des widgets et du choix d’images pour le recadrage.
+
+**v1.109.3 (2026/12/07)**
+
+**✨ Fonctionnalités**
+
+1. Valeurs par défaut des nouvelles tâches réorganisées : récompenses par défaut séparées pour les tâches et sous-tâches, y compris récompenses d’Objet par défaut et EXP des sous-tâches. Délai de grâce après échéance plus simple à configurer pour les échéances à la date seule.
+2. Le nouveau réglage **Masquer importance et difficulté** masque l’importance, la difficulté et le calcul automatique des récompenses en Pièces/EXP.
+
+**♻️ Optimisation**
+
+1. Dans la confirmation de Synthèse, touchez un matériau pour l’acheter ou le fabriquer avec les quantités manquantes préremplies, ou parcourez les recettes imbriquées pour créer les matériaux manquants ; touchez le résultat pour ouvrir les détails de l’Objet.
+
+**🐛 Corrections**
+
+1. Les modèles de tâche restaurent désormais le multiplicateur de pénalité et les réglages d’utilisation automatique des Objets.
+2. Les statistiques des tâches répétées mémorisent le critère de date sélectionné.
+3. Corrections de traductions incorrectes de l’EXP dans plusieurs langues.
 
 **v1.109.2 (2026/12/03)**
 
