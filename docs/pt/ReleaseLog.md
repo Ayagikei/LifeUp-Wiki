@@ -8,7 +8,7 @@
 
 | Plataforma        | Versão                | Data de atualização         |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.4              | 2026/12/10                  |
+| LifeUp-Android    | v1.109.5              | 2026/12/14                  |
 | LifeUp-iOS        | consulte [feature/ulives] | 🎉App alternativo disponível |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,18 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.5 (2026/12/14)**
+
+**♻️ Otimização**
+
+1. Ao reiniciar uma tarefa pelo Histórico, se já existir uma instância ativa (por exemplo, em uma lista arquivada, congelada ou ainda não iniciada), o app agora evita criar uma duplicata, exibe a lista e o status atual, e permite tocar em **Ver detalhes** para abri-la.
+
+**🐛 Correções**
+
+1. A verificação da restauração de backup e a extração de cor de tema dinâmico a partir de uma imagem foram movidas para o segundo plano, e verificações redundantes na inicialização foram reduzidas, diminuindo o risco de travamentos ou ANRs.
+2. Corrigidos travamentos em versões mais antigas do Android ao concluir tarefas ou subtarefas, processar conquistas, verificar o armazenamento de backup ou excluir modelos de tarefa.
+3. Corrigidos problemas ocasionais de estabilidade ao abrir o diálogo de seleção de itens da loja ou ao ler nomes de arquivos externos.
 
 **v1.109.4 (2026/12/10)**
 

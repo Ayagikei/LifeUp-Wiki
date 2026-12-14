@@ -8,7 +8,7 @@
 
 | Platform          | Version                | Update Date                 |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.4              | 2026/12/10                  |
+| LifeUp-Android    | v1.109.5              | 2026/12/14                  |
 | LifeUp-iOS        | check [feature/ulives] | 🎉Alternative app available |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,18 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.5 (2026/12/14)**
+
+**♻️ Optimization**
+
+1. When restarting a task from History, if an active instance already exists (for example, in an archived list, frozen, or not yet started), the app now prevents creating a duplicate, shows its list and current status, and lets you tap **View Details** to open it.
+
+**🐛 Bug Fixes**
+
+1. Moved backup restore verification and extracting a dynamic theme color from an image to the background and reduced redundant checks on startup, lowering the risk of freezes or ANRs.
+2. Fixed crashes on older Android versions when completing tasks or subtasks, processing achievements, checking backup storage, or deleting task templates.
+3. Fixed occasional stability issues when opening the shop item selector dialog or reading external file names.
 
 **v1.109.4 (2026/12/10)**
 

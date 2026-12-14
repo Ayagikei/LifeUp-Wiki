@@ -8,7 +8,7 @@
 
 | Plattform          | Version                | Aktualisierungsdatum                 |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.4              | 2026/12/10                  |
+| LifeUp-Android    | v1.109.5              | 2026/12/14                  |
 | LifeUp-iOS        | check [feature/ulives] | 🎉Alternative App verfügbar |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,18 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.5 (2026/12/14)**
+
+**♻️ Optimierung**
+
+1. Beim Neustarten einer Aufgabe aus dem Verlauf verhindert die App nun das Erstellen eines Duplikats, wenn bereits eine aktive Instanz existiert (z. B. in einer archivierten Liste, eingefroren oder noch nicht gestartet), zeigt Liste und aktuellen Status an und lässt dich über **Details anzeigen** direkt dorthin wechseln.
+
+**🐛 Fehlerbehebungen**
+
+1. Die Prüfung beim Wiederherstellen von Backups sowie das Extrahieren einer dynamischen Designfarbe aus einem Bild wurden in den Hintergrund verlagert und doppelte Prüfungen beim Start reduziert, um das Risiko von Einfrieren oder ANRs zu verringern.
+2. Abstürze auf älteren Android-Versionen beim Abschließen von Aufgaben oder Unteraufgaben, beim Verarbeiten von Erfolgen, beim Prüfen des Backup-Speichers oder beim Löschen von Aufgabenvorlagen behoben.
+3. Gelegentliche Stabilitätsprobleme beim Öffnen des Shop-Gegenstandsauswahldialogs oder beim Lesen externer Dateinamen behoben.
 
 **v1.109.4 (2026/12/10)**
 

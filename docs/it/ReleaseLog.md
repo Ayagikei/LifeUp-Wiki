@@ -8,7 +8,7 @@
 
 | Piattaforma       | Versione               | Data aggiornamento          |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.4              | 2026/12/10                  |
+| LifeUp-Android    | v1.109.5              | 2026/12/14                  |
 | LifeUp-iOS        | consulta [feature/ulives] | 🎉App alternativa disponibile |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,18 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.5 (2026/12/14)**
+
+**♻️ Ottimizzazione**
+
+1. Quando riavvii un’attività dalla Cronologia, se esiste già un’istanza attiva (ad esempio in un elenco archiviato, congelata o non ancora iniziata), l’app ora impedisce di creare un duplicato, mostra il relativo elenco e lo stato attuale e ti permette di toccare **Visualizza dettagli** per aprirla.
+
+**🐛 Correzioni**
+
+1. La verifica del ripristino del backup e l’estrazione di un colore di tema dinamico da un’immagine sono state spostate in background e i controlli ridondanti all’avvio sono stati ridotti, diminuendo il rischio di blocchi o ANR.
+2. Corretti arresti anomali su versioni meno recenti di Android durante il completamento di attività o sottoattività, l’elaborazione degli obiettivi, il controllo dello spazio di backup o l’eliminazione di modelli di attività.
+3. Corretti problemi occasionali di stabilità all’apertura del selettore di oggetti del negozio o durante la lettura dei nomi di file esterni.
 
 **v1.109.4 (2026/12/10)**
 

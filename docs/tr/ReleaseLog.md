@@ -8,7 +8,7 @@
 
 | Platform          | Sürüm                  | Güncelleme Tarihi           |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.4              | 2026/12/10                  |
+| LifeUp-Android    | v1.109.5              | 2026/12/14                  |
 | LifeUp-iOS        | check [feature/ulives] | 🎉Alternatif uygulama mevcut |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,18 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.5 (2026/12/14)**
+
+**♻️ İyileştirme**
+
+1. Geçmiş’ten bir görevi yeniden başlatırken zaten etkin bir örneği varsa (örneğin arşivlenmiş bir listede, dondurulmuş veya henüz başlamamışsa), uygulama artık kopya oluşturmayı engeller, listesini ve mevcut durumunu gösterir ve **Ayrıntıları Görüntüle** seçeneğine dokunarak açmanıza olanak tanır.
+
+**🐛 Düzeltmeler**
+
+1. Yedek geri yükleme doğrulaması ve bir görselden dinamik tema rengi çıkarma işlemi arka plana taşındı, başlangıçtaki gereksiz kontroller azaltılarak donma veya ANR riski düşürüldü.
+2. Eski Android sürümlerinde görev veya alt görev tamamlarken, başarımları işlerken, yedek depolamasını kontrol ederken ya da görev şablonlarını silerken oluşabilen çökmeler düzeltildi.
+3. Mağaza eşya seçim penceresi açılırken veya harici dosya adları okunurken ara sıra yaşanan kararlılık sorunları düzeltildi.
 
 **v1.109.4 (2026/12/10)**
 

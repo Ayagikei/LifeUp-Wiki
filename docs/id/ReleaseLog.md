@@ -8,7 +8,7 @@
 
 | Platform          | Versi                  | Tanggal Pembaruan           |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.4              | 2026/12/10                  |
+| LifeUp-Android    | v1.109.5              | 2026/12/14                  |
 | LifeUp-iOS        | lihat [feature/ulives] | 🎉App alternatif tersedia   |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,18 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.5 (2026/12/14)**
+
+**♻️ Optimasi**
+
+1. Saat memulai ulang tugas dari Riwayat, jika sudah ada tugas yang sedang aktif (misalnya di daftar yang diarsipkan, dibekukan, atau belum dimulai), aplikasi kini mencegah pembuatan duplikat, menampilkan daftar dan statusnya saat ini, serta memungkinkan Anda mengetuk **Lihat Detail** untuk membukanya.
+
+**🐛 Perbaikan**
+
+1. Memindahkan verifikasi pemulihan cadangan dan ekstraksi warna tema dinamis dari gambar ke latar belakang serta mengurangi pemeriksaan berulang saat mulai, sehingga menurunkan risiko macet atau ANR.
+2. Memperbaiki crash pada versi Android lama saat menyelesaikan tugas atau subtugas, memproses pencapaian, memeriksa penyimpanan cadangan, atau menghapus template tugas.
+3. Memperbaiki masalah stabilitas yang kadang terjadi saat membuka dialog pemilihan item toko atau saat membaca nama file eksternal.
 
 **v1.109.4 (2026/12/10)**
 
