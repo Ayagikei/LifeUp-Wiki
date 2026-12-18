@@ -2520,7 +2520,7 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 | -------- | -------------- | ----------------- |
 | 授權 Content Provider（`query` 且 `key=item` / `key=task`） | JSON 字串 `[{type,info}]`，與 `item` 寫入相同 | JSON 字串 `{"url","alpha","enableOutline","useLightRemarkTextColor"}`；僅**當前任務自訂背景**，不含全域/歷史背景 |
 | Cloud `GET /items`、`GET /tasks` 的 `data` 元素 | 結構化陣列/物件（非嵌套字串） | 同上 |
-| 缺失 / `null` | **不可用**（舊端或未匯出），≠ 空列表 | 可選；缺失表示無任務級自訂背景 |
+| 欄位缺失或為 `null` | **無法取得**（舊版或未匯出），不等於空清單 | 舊版或匯出限制可能導致無法取得 `background`；**不能**據此判定任務沒有自訂背景 |
 | `[]`（僅 effects） | 無使用效果 | — |
 
 **圖示與背景 URL**
