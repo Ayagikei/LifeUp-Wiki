@@ -3,15 +3,15 @@
 <p align="center">¡Crea posibilidades infinitas!</p>
 
 > [!NOTE]
-> Estamos desplegando **LifeUp v1.106.0** y **LifeUp Cloud v3.0.0** de forma gradual. Los plazos de revisión varían según la plataforma, por lo que esta documentación puede actualizarse antes de que las apps estén ampliamente disponibles; la fecha real de lanzamiento puede ser posterior a la que aparece aquí.
+> **LifeUp v1.109.6** y los cambios de lectura en Cloud 3.0.8 / MCP 0.1.8 están **en desarrollo** (documento 2026-12-18). Los plazos de revisión y despliegue varían; esta página no implica que la App esté publicada por completo.
 
 ?> En la versión v1.90, `LifeUp` ha abierto diversas interfaces funcionales, y se da la bienvenida a cualquier integración con aplicaciones externas. <br/>También ofrece el efecto «URL» para los objetos de la Tienda, y los usuarios pueden usar directamente los objetos para llamar a aplicaciones externas o a la interfaz de `LifeUp`. <br/>Estas funciones pueden dar a tu `LifeUp` posibilidades ilimitadas, pero también requieren un poco de comprensión y capacidad práctica.
 
-**Última actualización: 2026/10/30**
+**Última actualización: 2026/12/18**
 
-Los parámetros y definiciones de la API en este documento se basan en la versión **v1.107.3**.
+Los parámetros y definiciones de la API en este documento se basan en la versión **v1.109.6 (in development)**.
 
-Asegúrate de que tu aplicación esté actualizada a **v1.107.3** antes de usar la API más reciente.
+Asegúrate de que tu aplicación esté actualizada a **v1.109.6 (in development)** antes de usar la API más reciente.
 
 La actualización se despliega gradualmente a través de Google Play; si aún no la has recibido, ten paciencia, llegará pronto.
 
@@ -1142,7 +1142,8 @@ Por ejemplo, filtrar por id de Objeto producto 1: `lifeup://api/goto?page=synthe
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | item_id  | Number  | ID de Objeto        | 1000    | ID del Objeto creado   |
 
-!> El parámetro effects anula disable_use. Si estableces effects para indicar un Objeto no usable, se ignorará disable_use.
+> [!NOTE]
+> En una sola solicitud `item`, si se envían `disable_use` y `effects`, **`disable_use=true` tiene prioridad** y fuerza no utilizable. En `add_item`, evita expresar la desactivación dos veces.
 
 <br/>
 
@@ -2307,6 +2308,27 @@ El campo `subTasks` es un array JSON; cada elemento contiene los siguientes camp
 - `items`: Lista de Recompensas de Objetos
 - `order`: Orden
 - `autoUseItem`: Si usar el Objeto automáticamente
+
+> [!NOTE]
+> Las tablas anteriores describen `query` de **URL Scheme Activity** y **extras de broadcast**; **no** incluyen `effects` ni `background`, para evitar filtrar URL de imágenes locales. Las lecturas con Content Provider autorizado, Cloud y MCP con `detail=true` se describen más abajo.
+
+### Lecturas autorizadas: `effects` y fondo de tarea :id=authorized-read-effects-background
+
+Requiere App **v1.109.6+** y Cloud/SDK actualizados.
+
+**`effects` (objeto):** Content Provider autorizado (`query`, `key=item`) y Cloud `GET /items` devuelven `[{type,info}]` (cadena JSON en Provider; array en Cloud). Ausente/`null` = **no disponible** (no es `[]`). `[]` = sin efectos de uso. Omitir al escribir = conservar; array explícito reemplaza. `disable_use=true` prevalece.
+
+**`background` (tarea):** Solo `query` `key=task` autorizado y `/tasks` (no `/history`); fondo personalizado de la tarea. Clave ausente = no exportado/desconocido; **no** prueba que la App no tenga fondo.
+
+**`schemeFrequency`:** En lecturas autorizadas de tarea y `/tasks` (recurrencia de escritura; Ebbinghaus `-3`; `frequency` legado puede seguir en `1`).
+
+**Imágenes:** `content://` local vía Cloud `GET /files/{encodeURIComponent(uri)}`. `Authorization` solo a Cloud. No reescribir `iconUrl`/`backgroundUrl` (MCP `detail=true`) ni URIs leídas en `item`/`edit_task`.
+
+**Privacidad:** Las URL leídas (p. ej. en `info` de efectos) pueden llevar parámetros privados; no compartir ni obtener automáticamente en contextos no confiables.
+
+**Edición:** recompensas con `amount` (lectura `itemCount`); IDs de ítem inexistentes y conjuntos inválidos rechazados; arrays vacíos explícitos limpian. Metas de conteo: `target_times` entero positivo.
+
+
 
 <br/>
 

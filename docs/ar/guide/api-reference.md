@@ -2,6 +2,8 @@
 
 يوثّق هذا المرجع معاملات طلبات LifeUp Cloud ونماذج استجابة HTTP كاملة. ابدأ بدليل [LifeUp Cloud](/guide/api_cloud) للتثبيت والأذونات والاتصال. تتطلب مسارات السجلات الأحدث LifeUp **1.106.0+** وLifeUp Cloud **3.0.0+**؛ استخدم `/info` لمعرفة الإصدارات المثبتة. يصف المرجع عقود المصدر الحالية ولا يثبت إتاحة إصدار معين.
 
+`effects`, `background`, `schemeFrequency`: **LifeUp 1.109.6+ / Cloud 3.0.8+**. `iconUrl`, `backgroundUrl`: **@lifeup/mcp 0.1.8+** (`detail=true`).
+
 ## فهرس الواجهات :id=interface-index
 
 | المورد | الطرق والمسارات | المعاملات والنموذج |
@@ -69,12 +71,12 @@
 
 عند ضبط رمز Cloud أرسل قيمته الخام المطابقة في `Authorization` دون `Bearer`. يقبل الخادم أيضًا معامل `token`، بما فيه عملاء WebSocket الذين لا يضبطون ترويسة. الرمز الغائب أو الخاطئ يعيد HTTP `401` و`code=401` في الجسم. يشمل الفحص صفحة البداية والموارد والجسر والملفات والنسخ والأحداث.
 
-تضيف قراءات موارد JSON الناجحة `ETag` قويًا بـ SHA-256 و`Cache-Control: private, no-cache`. يشمل ذلك المهام/السجل والعناصر/الفئات والمهارات/المجموعات والإنجازات/الشروط والمشاعر والتصنيع/الفئات والسجلات والمستويات والإحصاءات والمعلومات والعملات؛ ولا يشمل جسر الاستدعاء أو نقل الملفات والنسخ أو بث/استطلاع الأحداث.
+تضيف قراءات موارد JSON الناجحة — واستجابات `GET /files/{url}` حتى 4 MiB — `ETag` قويًا بـ SHA-256 و`Cache-Control: private, no-cache`. يشمل ذلك المهام/السجل والعناصر/الفئات والمهارات/المجموعات والإنجازات/الشروط والمشاعر والتصنيع/الفئات والسجلات والمستويات والإحصاءات والمعلومات والعملات وتنزيلات الملفات المضمّنة (`<= 4 MiB`)؛ ولا يشمل جسر الاستدعاء أو التنزيل المتدفق للملفات الأكبر من 4 MiB أو رفع الملفات أو تصدير/استيراد النسخ أو بث/استطلاع الأحداث.
 
 | ترويسة الطلب | السلوك الحالي للاستجابة |
 | --- | --- |
 | `If-Match` | الإصدار غير المطابق يفشل بـ HTTP `412`؛ يُقيّم قبل `If-None-Match`. |
-| `If-None-Match` | الإصدار المطابق يعيد HTTP `304` دون جسم JSON؛ أعد استخدام التمثيل الناجح المخزّن. |
+| `If-None-Match` | الإصدار المطابق يعيد HTTP `304` دون جسم استجابة؛ أعد استخدام التمثيل الناجح المخزّن. |
 
 لا تحتوي أغلفة الأخطاء ترويسة إصدار المورد. القراءة الشرطية تخص طلب مورد واحد وليست لقطة أو معاملة عبر صفحات أو مسارات.
 
@@ -114,8 +116,10 @@
 
 ## اختلافات MCP :id=mcp-differences
 
-تستخدم أدوات القوائم في MCP القيمة الافتراضية `limit=20`، وتقيّدها إلى `1..100`، وتقيّد `offset` بحيث لا يقل عن `0`. ترسل معاملات الصفحات إلى الموارد التي يرقّمها الخادم مثل السجل/سجلات المعاملات، لكنها تجلب مصفوفات HTTP كاملة وتقتطعها محليًا لموارد مثل المهام. تنتمي `items` و`count` و`hasMore` و`total` الاختياري إلى غلاف MCP. كما يزيل `detail=false` حقولًا من كل سجل؛ استخدم `detail=true` عند الحاجة إلى نموذج HTTP الكامل. للمهام، يستدعي `smartListType` الاختياري (`daily`، `weekly`، `monthly`) `GET /smart_lists/{type}/tasks` ولا يجتمع مع `categoryId`.
+تستخدم أدوات القوائم في MCP القيمة الافتراضية `limit=20`، وتقيّدها إلى `1..100`، وتقيّد `offset` بحيث لا يقل عن `0`. عند طلب حد خارج `1..100` ما زالت تُعاد الصفحة بعد التقييد مع إضافة `limitCapped: true` و`requestedLimit` على غلاف MCP. ترسل معاملات الصفحات إلى الموارد التي يرقّمها الخادم مثل السجل/سجلات المعاملات، لكنها تجلب مصفوفات HTTP كاملة وتقتطعها محليًا لموارد مثل المهام. تنتمي `items` و`count` و`hasMore` و`total` الاختياري إلى غلاف MCP. كما يزيل `detail=false` حقولًا من كل سجل؛ استخدم `detail=true` عند الحاجة إلى نموذج HTTP الكامل. للمهام، يستدعي `smartListType` الاختياري (`daily`، `weekly`، `monthly`) `GET /smart_lists/{type}/tasks` ولا يجتمع مع `categoryId`. قراءات المهام المختصرة (`detail` ليس true) تضيف `withSubTasks=false` على `/tasks` و`/tasks/{id}` و`/smart_lists/{type}/tasks` كي يتخطى Cloud جلب المهام الفرعية؛ `detail=true` يحذف هذا المعامل. النص الكامل للمهمة الفرعية هو `todo` وليس `name`. يرسل MCP `X-LifeUp-Concurrency: limited` في طلبات HTTP إلى Cloud. HTTP 503 مع code 10003 في الجسم يعني أن الطلب لم يُبدأ؛ انتظر وأعد المحاولة بدلًا من التكرار المفرط.
 
+
+مع **LifeUp v1.109.6+** وMCP محدّث، قد يضيف `detail=true` **`iconUrl`** و**`backgroundUrl`** للعرض فقط؛ ليست حقول HTTP JSON ولا تُنسخ إلى `item`/`edit_task`. اعرض `content://` المحلي عبر Cloud `GET /files/{encodeURIComponent(uri)}`. انظر [القراءة المصرّح بها](/guide/api?id=authorized-read-effects-background).
 ## المصادر ونطاق الإصدارات :id=api-common-sources
 
 تصف هذه المراجع SDK العام الحالي وسلوك مزوّد LifeUp المقابل. تستخدم الأمثلة بيانات مختلقة. روابط المصدر مراجع للتنفيذ، وليست إثباتًا بأن إصدارًا مثبتًا بعينه يحتوي جميع الحقول: [مسارات HTTP](https://github.com/Ayagikei/LifeUp-SDK/blob/main/http/src/main/java/net/lifeupapp/lifeup/http/service/KtorService.kt)، [غلاف HTTP](https://github.com/Ayagikei/LifeUp-SDK/blob/main/http/src/main/java/net/lifeupapp/lifeup/http/vo/HttpResponse.kt)، [ربط استعلامات MCP](https://github.com/Ayagikei/LifeUp-SDK/blob/main/mcp/src/query.ts). استعلامات مهام القوائم الذكية (`GET /smart_lists/{type}/tasks`) تطابق عقد مزوّد LifeUp **1.107.4** في المصدر اعتبارًا من **2026-11-02**؛ إصدارات App أقدم بلا ذلك URI تفشل كمسارات ContentProvider غير معروفة أخرى — تحقق من `/info` قبل الاعتماد عليها.
@@ -142,6 +146,7 @@
 | `deadline` | integer | وقت الاستحقاق بالمللي ثانية؛ القيمة البديلة في SDK عند الغياب `0`. |
 | `remindTime` | integer | وقت التذكير بالمللي ثانية؛ القيمة البديلة في SDK عند الغياب `0`. |
 | `frequency` | integer | رمز التكرار؛ `0` لمرة واحدة، `1` يوميًا، `-1` بلا حد. تصف [إجراءات المهام](/guide/api) أوضاع التكرار الأخرى. القيمة البديلة في SDK هي `0`. |
+| `schemeFrequency` | عدد صحيح أو مُحذَف | **v1.109.6+**، **`/tasks` فقط** (لا `/history`). تكرار لكتابة URL Scheme، بما فيه `-3` (إبينغهاوس). يُحذَف عند غياب العمود. يُفضَّل على `frequency` عند تغيير التكرار. |
 | `weekdays` | string | اختيار أيام الأسبوع، مثل `1,3,5` (الاثنين `1`، الأحد `7`)؛ فارغ عند عدم توفيره، وقيمة نائبة فارغة ثابتة في السجل. |
 | `importance` | integer أو `null` | مستوى الأهمية `1`–`4` (تصاعدي)؛ يطابق درجة استعجال المهمة في App (`taskUrgencyDegree`). يظهر في `GET /tasks` و`GET /tasks/{categoryId}` عندما يعرض ContentProvider قائمة المهام العمود؛ عمود مفقود أو NULL يُفسَّر SDK كـ `null`. ContentProvider السجل لا يُرجع هذا العمود، لذا `/history` يستخدم `null` هنا دون أن يعني أن App لا تخزّن الاستعجال في السجل. |
 | `difficulty` | integer أو `null` | مستوى الصعوبة `1`–`4` (تصاعدي)؛ يطابق درجة صعوبة المهمة في App (`taskDifficultyDegree`). نفس سلوك ContentProvider لـ `/tasks` مقابل `/history` مثل `importance`. |
@@ -160,6 +165,12 @@
 | `subTasks` | `SubTask[]` | المهام الفرعية المتداخلة؛ مصفوفة فارغة إذا لم تتوفر. |
 | `countProgress` | `TaskCountProgress` أو `null` | لقطة لتقدم العدّ عند توفرها؛ قد تظهر في كلا العرضين. |
 | `repeatEndCondition` | `TaskRepeatEndCondition` أو `null` | قاعدة إنهاء التكرار في `/tasks`؛ دائمًا `null` في `/history`. |
+| `background` | `TaskBackground` أو مُحذَف | **v1.109.6+**، **`/tasks` فقط**. خلفية مخصّصة للمهمة (ليست عامة/تاريخ). يُحذَف عند عدم التصدير؛ الغياب لا يثبت عدم وجود خلفية في App. `/history` لا يتضمن المفتاح. |
+
+> [!NOTE]
+> **حقول اختيارية v1.109.6+:** في مسلسلات قديمة قد يكون `effects` JSON `null` (غير متاح) أو `[]` (بلا تأثيرات). يُحذَف `background` و`schemeFrequency` عند عدم التصدير؛ غياب `background` لا يثبت عدم وجود خلفية في App. `/history` دون تغيير.
+
+
 
 
 > [!NOTE]
@@ -195,13 +206,24 @@
 {"itemId":7,"itemCount":1}
 ```
 
+### TaskBackground :id=model-task-background
+
+على **`/tasks` فقط** (القائمة الحالية)، وليس `/history`.
+
+| الحقل | نوع JSON | المعنى |
+| --- | --- | --- |
+| `url` | string | عنوان URI عند التصدير؛ المحلي عبر Cloud `/files/`؛ ليس معامل كتابة — راجع [إجراءات API](/guide/api). |
+| `alpha` | number | الشفافية `[0, 1]`. |
+| `enableOutline` | boolean | حدود النص. |
+| `useLightRemarkTextColor` | boolean | نص ملاحظة فاتح. |
+
 ### SubTask :id=subtask
 
 | الحقل | نوع JSON | المعنى / الافتراضي |
 | --- | --- | --- |
 | `id` | integer | معرّف المهمة الفرعية. |
 | `gid` | integer | معرّف مجموعة المهام الفرعية. |
-| `todo` | string | نص المهمة الفرعية. |
+| `todo` | string | نص المهمة الفرعية. لا يوجد حقل `name` في المهمة الفرعية. |
 | `status` | integer | `0` غير مكتملة، `1` مكتملة. |
 | `remindTime` | integer أو `null` | طابع التذكير الزمني بالمللي ثانية؛ `null` إذا لم يتوفر. |
 | `endTime` | integer أو `null` | طابع إكمال المهمة الفرعية الزمني بالمللي ثانية؛ `null` إذا لم يتوفر. |
@@ -509,7 +531,8 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `id` | integer or null | معرّف العنصر. |
 | `name` | string | اسم العنصر. |
 | `desc` | string | الوصف. |
-| `icon` | string | URI لصورة قابلة للقراءة، أو سلسلة فارغة. نزّلها عبر `/files/{url}`. |
+| `icon` | string | Readable image URI (`content://` or remote), or empty. Download local URIs through `/files/{encodeURIComponent(uri)}`. MCP `detail=true` may add `iconUrl` for display only. |
+| `effects` | array or `null` | **v1.109.6+**. Usage effects `[{type,info}]`. `null` or missing key: **unavailable**; `[]`: explicitly no effects. |
 | `categoryId` | integer | معرّف فئة المتجر. |
 | `stockNumber` | integer | المخزون المتاح؛ تُعامل القيمة السالبة كمخزون غير محدود عند حساب `maxPurchaseNumber`. |
 | `ownNumber` | integer | الكمية المملوكة في المخزون. |
@@ -567,7 +590,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 ## المهارات ومجموعاتها :id=get-skills
 
-يعيد `GET /skills` مصفوفة `Skill[]` بلا معاملات أو صفحات. تُستبعد المهارات المخفية/المحذوفة ويُستخدم الترتيب المحفوظ. حقلا `group_id` و`status` في ContentProvider **ليسا** من حقول نموذج HTTP.
+يعيد `GET /skills` مصفوفة `Skill[]` بلا معاملات أو صفحات. تُستبعد المهارات المخفية/المحذوفة ويُستخدم الترتيب المحفوظ. **v1.109.6+** يعرض أيضًا `groupId` و`status`؛ الموفر القديم يحذف العمودين → HTTP `null` (غير معروف، وليس `0`).
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"name":"Strength","desc":"","icon":"","order":0,"color":-65536,"exp":150,"level":2,"untilNextLevelExp":50,"currentLevelExp":50,"type":1}]}
@@ -588,6 +611,9 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `untilNextLevelExp` | integer | EXP المتبقي للمستوى التالي. |
 | `currentLevelExp` | integer | EXP المكتسب منذ بداية المستوى الحالي. |
 | `type` | integer | 0 مخصصة؛ 1 القوة؛ 2 التعلم؛ 3 الجاذبية؛ 4 التحمل؛ 5 الحيوية؛ 6 الإبداع. |
+| `groupId` | integer or `null` | Skill group ID (`group_id`); `null` when the provider column is missing. |
+| `status` | integer or `null` | `0` normal, `1` hidden (`query` / `query_skill` semantics on the provider); `null` when unavailable on `/skills`. |
+
 
 ### GET /skill_groups :id=get-skill-groups
 
@@ -945,7 +971,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 ### GET /files/{url} :id=files-get
 
-رمّز URI القابل للقراءة كاملًا كجزء مسار واحد. يقرأ بايتات عبر محلّل محتوى Android، مثل الأيقونات ومرفقات المشاعر والنسخ المصدّرة والملفات المرفوعة. النتيجة تدفق بايتات لا غلاف نجاح JSON، ولا يُحدد اسم ملف أو MIME. التدفق الفارغ/غير المقروء لا يتحول إلى نتيجة «غير موجود» منظمة؛ الاستثناءات تستخدم معالج HTTP 500 العام. المعامل المطابق الفارغ يعيد خطأ (`url is required`).
+رمّز URI القابل للقراءة كاملًا كجزء مسار واحد. يقرأ بايتات عبر محلّل محتوى Android، مثل الأيقونات ومرفقات المشاعر والنسخ المصدّرة والملفات المرفوعة. يفتح المسار التدفق ويفحصه قبل إرسال ترويسات HTTP 200. الاستجابات الناجحة تُعيد بايتات ملف خامًا لا غلاف JSON، دون اسم ملف (نوع المحتوى يتبع المحلّل عند التوفر). الملفات حتى 4 MiB تُخزَّن مؤقتًا inline مع `Content-Length` ثابت و`ETag` SHA-256 قوي و`Cache-Control: private, no-cache` (يدعم `If-None-Match` → `304` و`If-Match` → `412`)؛ الأكبر يُبثّ على دفعات دون `ETag`. تدفق محلّل مفقود أو null (`FileNotFoundException` أو null) يعيد HTTP `404` مع غلاف JSON خطأ (`code=404`، `File not found`)؛ رفض الإذن (`SecurityException`) يعيد HTTP `403` (`code=403`)؛ أخطاء الفتح/الفحص الأخرى قبل الترويسات تستخدم معالج JSON HTTP `500` العام. المعامل المطابق الفارغ يعيد غلاف JSON خطأ (`url is required`).
 
 ```bash
 curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin

@@ -2,6 +2,8 @@
 
 LifeUp Cloud の要求パラメーターと完全な HTTP 応答モデルを記載します。インストール・権限・接続は [LifeUp Cloud](/guide/api_cloud)から確認してください。新しい記録台帳 API には LifeUp **1.106.0+** と LifeUp Cloud **3.0.0+** が必要です。`/info` で導入済みバージョンを確認できます。本書は現行ソースの契約を説明し、特定リリースの提供状況を保証するものではありません。
 
+`effects`, `background`, `schemeFrequency`: **LifeUp 1.109.6+ / Cloud 3.0.8+**. `iconUrl`, `backgroundUrl`: **@lifeup/mcp 0.1.8+** (`detail=true`).
+
 ## インターフェース一覧 :id=interface-index
 
 | リソース | メソッドとパス | パラメーターとモデル |
@@ -69,12 +71,12 @@ HTTP ステータスと本文の `code` の**両方**を確認してください
 
 Cloud トークン設定時は完全に一致する生の値を `Authorization` に送り、`Bearer` は付けません。サーバーは `token` クエリも受け付けるため、WebSocket ヘッダーを設定できないクライアントも利用できます。欠落・誤りは HTTP `401` と本文 `code=401`。開始ページ、リソース、ブリッジ、ファイル、バックアップ転送、イベントすべてが対象です。
 
-JSON リソースの読み取り成功には強い SHA-256 `ETag` と `Cache-Control: private, no-cache` が付きます。タスク・履歴、アイテム・カテゴリ、属性・グループ、実績・条件、感想、合成・カテゴリ、台帳、レベル、統計、情報、コインが対象です。呼び出しブリッジ、ファイル・バックアップ転送、イベント配信・ポーリングは対象外です。
+JSON リソースの読み取り成功時——4 MiB 以下の `GET /files/{url}` 応答を含む——強い SHA-256 `ETag` と `Cache-Control: private, no-cache` が付きます。タスク・履歴、アイテム・カテゴリ、属性・グループ、実績・条件、感想、合成・カテゴリ、台帳、レベル、統計、情報、コイン、およびインラインのファイル取得（`<= 4 MiB`）が対象です。呼び出しブリッジ、4 MiB 超のストリーミング取得、ファイルアップロード、バックアップのエクスポート/インポート、イベント配信・ポーリングは対象外です。
 
 | 要求ヘッダー | 現在の応答動作 |
 | --- | --- |
 | `If-Match` | バージョン不一致は HTTP `412`。`If-None-Match` より先に評価。 |
-| `If-None-Match` | 一致すれば HTTP `304` で JSON 本文はありません。キャッシュ済みの成功表現を再利用。 |
+| `If-None-Match` | 一致すれば HTTP `304` で応答本文はありません。キャッシュ済みの成功表現を再利用。 |
 
 エラーエンベロープにはリソースバージョンのヘッダーはありません。条件付き読み取りは個々の要求単位で、複数ページやルートをまたぐスナップショット・トランザクションではありません。
 
@@ -114,8 +116,10 @@ JSON リソースの読み取り成功には強い SHA-256 `ETag` と `Cache-Con
 
 ## MCP との違い :id=mcp-differences
 
-MCP リストツールは既定で `limit=20` を使い、`1..100` に制限し、`offset` は 0 以上に調整します。履歴や履歴台帳のようにサーバー側でページ分割されるリソースにはページ指定を渡しますが、タスクのような全件 HTTP 配列は取得後にローカルで分割します。`items`、`count`、`hasMore`、任意の `total` は MCP エンベロープの項目です。`detail=false` では各レコードのフィールドも削られます。HTTP モデル全体が必要な場合は `detail=true` を使ってください。タスクでは任意の `smartListType`（`daily`、`weekly`、`monthly`）が `GET /smart_lists/{type}/tasks` を呼び出し、`categoryId` と同時には指定できません。
+MCP リストツールは既定で `limit=20` を使い、`1..100` に制限し、`offset` は 0 以上に調整します。`1..100` 外の limit 要求でも制限後のページを返し、MCP エンベロープに `limitCapped: true` と `requestedLimit` を付けます。履歴や履歴台帳のようにサーバー側でページ分割されるリソースにはページ指定を渡しますが、タスクのような全件 HTTP 配列は取得後にローカルで分割します。`items`、`count`、`hasMore`、任意の `total` は MCP エンベロープの項目です。`detail=false` では各レコードのフィールドも削られます。HTTP モデル全体が必要な場合は `detail=true` を使ってください。タスクでは任意の `smartListType`（`daily`、`weekly`、`monthly`）が `GET /smart_lists/{type}/tasks` を呼び出し、`categoryId` と同時には指定できません。コンパクトなタスク読み取り（`detail` が true でない）では `/tasks`、`/tasks/{id}`、`/smart_lists/{type}/tasks` に `withSubTasks=false` を付け、Cloud がサブタスク取得を省略できます。`detail=true` ではこのパラメーターを付けません。サブタスクの全文は `todo` であり `name` ではありません。MCP は Cloud への HTTP 要求に `X-LifeUp-Concurrency: limited` を送ります。本文 code が 10003 の HTTP 503 は要求が開始されなかったことを意味します。連打せずバックオフして再試行してください。
 
+
+**LifeUp v1.109.6+** と更新済み MCP では `detail=true` が表示専用の **`iconUrl`**（アイテム）と **`backgroundUrl`**（タスク）を付ける場合があります。HTTP JSON フィールドではなく、`item`/`edit_task` への書き戻し禁止。`icon`/`background.url` の読み取り値は Cloud `GET /files/{encodeURIComponent(uri)}` でローカル `content://` を表示。[許可読み取り](/guide/api?id=authorized-read-effects-background)を参照。
 ## 情報源とバージョン範囲 :id=api-common-sources
 
 このリファレンスは現行の公開 SDK と対応する LifeUp プロバイダーの動作を説明します。例のデータは架空です。ソースリンクは実装の参照先であり、インストール済みの特定バージョンが全フィールドを備えることの証明ではありません。[HTTP ルート](https://github.com/Ayagikei/LifeUp-SDK/blob/main/http/src/main/java/net/lifeupapp/lifeup/http/service/KtorService.kt)、[HTTP ラッパー](https://github.com/Ayagikei/LifeUp-SDK/blob/main/http/src/main/java/net/lifeupapp/lifeup/http/vo/HttpResponse.kt)、[MCP クエリ変換](https://github.com/Ayagikei/LifeUp-SDK/blob/main/mcp/src/query.ts)。タイプ別スマートリスト（`GET /smart_lists/{type}/tasks`）は **2026-11-02** 時点のソースにおける LifeUp **1.107.4** プロバイダー契約に一致します。この URI のない旧 App では他の未知 ContentProvider パスと同様に失敗します。利用前に `/info` で確認してください。
@@ -142,6 +146,7 @@ SDK はシリアライズに同じ `Task` クラスを使います。このペ�
 | `deadline` | integer | 期限 (ミリ秒)。未設定時の SDK 代替値は `0`。 |
 | `remindTime` | integer | リマインダー時刻 (ミリ秒)。未設定時の SDK 代替値は `0`。 |
 | `frequency` | integer | 繰り返しコード。`0` は 1 回、`1` は毎日、`-1` は無制限。ほかの繰り返しモードは[タスクアクション](/guide/api)を参照。SDK の代替値は `0`。 |
+| `schemeFrequency` | 整数または省略 | **v1.109.6+**、**`/tasks` のみ**（`/history` ではない）。URL Scheme 書き込み用の繰り返し（`-3` エビングハウス含む）。Provider が列を出さないときは省略。繰り返し変更は `frequency` より本フィールドを優先。 |
 | `weekdays` | string | 曜日の選択。例: `1,3,5` (月曜 `1`、日曜 `7`)。未指定なら空、履歴では固定の空プレースホルダー。 |
 | `importance` | integer または `null` | 重要度 `1`–`4`（昇順）。App のタスク緊急度（`taskUrgencyDegree`）に対応。`GET /tasks` と `GET /tasks/{categoryId}` でタスク一覧 ContentProvider が列を返す場合に値あり。列が無いか NULL のとき SDK は `null`。履歴 ContentProvider は列を返さないため `/history` では `null`（App が記録を保存していない意味ではない）。 |
 | `difficulty` | integer または `null` | 難易度 `1`–`4`（昇順）。App のタスク難易度（`taskDifficultyDegree`）に対応。`importance` と同じ `/tasks` と `/history` の ContentProvider の違い。 |
@@ -160,6 +165,12 @@ SDK はシリアライズに同じ `Task` クラスを使います。このペ�
 | `subTasks` | `SubTask[]` | ネストしたサブタスク。利用できない場合は空配列。 |
 | `countProgress` | `TaskCountProgress` または `null` | 利用可能な場合の進捗スナップショット。どちらのビューにも現れる場合があります。 |
 | `repeatEndCondition` | `TaskRepeatEndCondition` または `null` | `/tasks` の繰り返し終了規則。`/history` では常に `null`。 |
+| `background` | `TaskBackground` または省略 | **v1.109.6+**、**`/tasks` のみ**。タスク単位のカスタム背景（全体/履歴ではない）。未エクスポート時は省略；欠落は App に背景がない証拠にならない。`/history` には含まれない。 |
+
+> [!NOTE]
+> **v1.109.6+ の任意フィールド：** 旧シリアライザでは `effects` が JSON `null`（利用不可）か `[]`（効果なし）のことがあります。`background` と `schemeFrequency` は未エクスポート時はキーごと省略；`background` 欠落は App に背景がない証拠ではありません。`/history` は変わらず、これらのキーは付きません。
+
+
 
 
 > [!NOTE]
@@ -195,13 +206,24 @@ SDK はシリアライズに同じ `Task` クラスを使います。このペ�
 {"itemId":7,"itemCount":1}
 ```
 
+### TaskBackground :id=model-task-background
+
+**`/tasks` のみ**（現在のタスクリスト）。`/history` にはない。
+
+| フィールド | JSON 型 | 意味 |
+| --- | --- | --- |
+| `url` | string | エクスポート時の画像 URI。ローカルは Cloud `/files/` で表示。[API アクション](/guide/api) の書き込みパラメータを使う（URI の書き戻し不可）。 |
+| `alpha` | number | 不透明度 `[0, 1]`。 |
+| `enableOutline` | boolean | 文字アウトライン。 |
+| `useLightRemarkTextColor` | boolean | 備考を明るい文字色に。 |
+
 ### SubTask :id=subtask
 
 | フィールド | JSON 型 | 意味 / 既定値 |
 | --- | --- | --- |
 | `id` | integer | サブタスク ID。 |
 | `gid` | integer | サブタスクグループ ID。 |
-| `todo` | string | サブタスクのテキスト。 |
+| `todo` | string | サブタスクのテキスト。サブタスクに `name` フィールドはありません。 |
 | `status` | integer | `0` 未完了、`1` 完了。 |
 | `remindTime` | integer または `null` | リマインダー時刻 (ミリ秒)。利用できない場合は `null`。 |
 | `endTime` | integer または `null` | サブタスク完了時刻 (ミリ秒)。利用できない場合は `null`。 |
@@ -509,7 +531,8 @@ EXP の `value` は属性ごとの量です。EXP の `totalValue` を記録間�
 | `id` | integer or null | アイテム ID。 |
 | `name` | string | アイテム名。 |
 | `desc` | string | 説明。 |
-| `icon` | string | 読み取り可能な画像 URI、または空文字列。`/files/{url}` でダウンロードします。 |
+| `icon` | string | 読み取り可能な画像 URI（`content://` またはリモート）、または空。ローカル URI は `/files/{encodeURIComponent(uri)}`。MCP `detail=true` で `iconUrl`（表示のみ）。 |
+| `effects` | array or `null` | **v1.109.6+**. Usage effects `[{type,info}]`. `null` or missing key: **unavailable** (old provider or effects could not be exported); `[]`: explicitly no effects. |
 | `categoryId` | integer | ショップカテゴリ ID。 |
 | `stockNumber` | integer | 在庫数。`maxPurchaseNumber` の計算では負数を無制限として扱います。 |
 | `ownNumber` | integer | 所持数。 |
@@ -567,7 +590,7 @@ EXP の `value` は属性ごとの量です。EXP の `totalValue` を記録間�
 
 ## 属性と属性グループ :id=get-skills
 
-`GET /skills` は `Skill[]` を返し、パラメーターやページネーションはありません。非表示・削除済み属性を除外し、保存された順序を使います。ContentProvider の `group_id` と `status` は HTTP モデルのフィールドに**含まれません**。
+`GET /skills` は `Skill[]` を返し、パラメーターやページネーションはありません。非表示・削除済み属性を除外し、保存された順序を使います。**v1.109.6+** から Provider の `groupId` / `status` を返します。旧 Provider は列を出さず HTTP は `null`（不明、`0` ではない）。
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"name":"Strength","desc":"","icon":"","order":0,"color":-65536,"exp":150,"level":2,"untilNextLevelExp":50,"currentLevelExp":50,"type":1}]}
@@ -588,6 +611,9 @@ EXP の `value` は属性ごとの量です。EXP の `totalValue` を記録間�
 | `untilNextLevelExp` | integer | 次のレベルまでに必要な EXP。 |
 | `currentLevelExp` | integer | 現在のレベルに到達してから獲得した EXP。 |
 | `type` | integer | 0 ユーザー作成、1 筋力、2 学習、3 魅力、4 持久力、5 活力、6 創造性。 |
+| `groupId` | integer or `null` | Skill group ID (`group_id`); `null` when the provider column is missing. |
+| `status` | integer or `null` | `0` normal, `1` hidden (`query` / `query_skill` semantics on the provider); `null` when unavailable on `/skills`. |
+
 
 ### GET /skill_groups :id=get-skill-groups
 
@@ -945,7 +971,7 @@ Bundle 変換では Int・Long・Double・String・Boolean とネストした Bu
 
 ### GET /files/{url} :id=files-get
 
-読み取り可能な URI 全体を 1 つのパス要素として URL エンコードします。Android のコンテンツリゾルバー経由でアイコン、感想添付、バックアップ、アップロードファイルなどを読みます。応答は JSON 成功エンベロープではなくバイトストリームで、ファイル名や MIME 型は指定しません。空・読み取り不可のストリームを構造化した未検出結果には変換せず、例外は共通 HTTP 500 処理になります。空白の一致パラメーターは `url is required` エラーです。
+読み取り可能な URI 全体を 1 つのパス要素として URL エンコードします。Android のコンテンツリゾルバー経由でアイコン、感想添付、バックアップ、アップロードファイルなどを読みます。HTTP 200 ヘッダー送信前にストリームを開いてプローブします。成功時は JSON エンベロープではなく生のファイルバイトを返し、ファイル名は付けません（利用可能なら内容タイプはリゾルバーに従います）。4 MiB 以下は固定 `Content-Length`、強い SHA-256 `ETag`、`Cache-Control: private, no-cache` でインラインバッファ（`If-None-Match` → `304`、`If-Match` → `412` をサポート）。それより大きいファイルはチャンクストリームで `ETag` なし。リゾルバーストリームが欠落または null（`FileNotFoundException` または null）のときは HTTP `404` と JSON エラー（`code=404`、`File not found`）。権限拒否（`SecurityException`）は HTTP `403`（`code=403`）。ヘッダー前のその他の open/probe エラーは共通 HTTP `500` JSON 処理。空白の一致パラメーターは JSON エラー（`url is required`）です。
 
 ```bash
 curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin

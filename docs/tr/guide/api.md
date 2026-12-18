@@ -3,15 +3,15 @@
 <p align="center">Sonsuz olasılıklar yaratın!</p>
 
 > [!NOTE]
-> **LifeUp v1.106.0** ve **LifeUp Cloud v3.0.0** sürümlerini kademeli olarak yayınlıyoruz. Platform inceleme süreleri değişkenlik gösterdiğinden, bu belge App'ler genel kullanıma sunulmadan önce güncellenmiş olabilir; gerçek yayın tarihi burada gördüğünüzden daha geç olabilir.
+> **LifeUp v1.109.6** ve eşleşen Cloud 3.0.8 / MCP 0.1.8 okuma değişiklikleri **geliştirme aşamasında** (belge 2026-12-18). İnceleme ve yayın zamanlaması değişir; bu sayfa App’in tamamen yayımlandığı anlamına gelmez.
 
 ?> v1.90 sürümünde `LifeUp`, çeşitli işlev arayüzlerini açtı; harici uygulama entegrasyonlarına açıktır. <br/>Mağaza eşyaları için "URL" efektini de sunar; kullanıcılar eşyaları doğrudan harici uygulamaları veya `LifeUp` arayüzünü çağırmak için kullanabilir. <br/>Bu özellikler `LifeUp`'ınıza sınırsız olasılıklar kazandırır; ancak biraz öğrenme, anlama ve uygulama pratiği gerektirir.
 
-**Son güncelleme: 2026/10/30**
+**Son güncelleme: 2026/12/18**
 
-Bu belgedeki API parametreleri ve tanımları **v1.107.3** sürümüne dayanır.
+Bu belgedeki API parametreleri ve tanımları **v1.109.6 (in development)** sürümüne dayanır.
 
-En yeni API'yi kullanmadan önce uygulamanızın **v1.107.3** sürümüne güncellendiğinden emin olun.
+En yeni API'yi kullanmadan önce uygulamanızın **v1.109.6 (in development)** sürümüne güncellendiğinden emin olun.
 
 Güncelleme Google Play üzerinden kademeli olarak yayınlanmaktadır; henüz almadıysanız lütfen bekleyin — yakında gelecektir.
 
@@ -1141,7 +1141,8 @@ Sentez sayfasını bir filtreyle de açabilirsiniz (v1.102.0+):
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | item_id  | Number  | Eşya kimliği        | 1000    | Oluşturulan eşyanın kimliği   |
 
-!> `effects` parametresi `disable_use` değerini geçersiz kılar. Kullanılamaz bir eşyayı belirtmek için `effects` ayarlarsanız `disable_use` yok sayılır.
+> [!NOTE]
+> Tek bir `item` isteğinde `disable_use` ve `effects` birlikte gönderilirse **`disable_use=true` önceliklidir** ve kullanılamaz yapar. `add_item` ile devre dışı bırakmayı iki kez ifade etmeyin.
 
 <br/>
 
@@ -2290,6 +2291,27 @@ Görev sorgulanırken (v1.101.0+):
 - `items`: Eşya Ödül listesi
 - `order`: Sıra
 - `autoUseItem`: Eşyayı otomatik kullanıp kullanmadığı
+
+> [!NOTE]
+> Yukarıdaki tablolar **URL Scheme Activity** `query` ve **yayın extras** değerlerini açıklar; yerel görsel URL’lerinin sızmasını önlemek için `effects` / `background` **yoktur**. Yetkili Content Provider, Cloud ve `detail=true` MCP okumaları aşağıda.
+
+### Yetkili okuma: `effects` ve görev arka planı :id=authorized-read-effects-background
+
+App **v1.109.6+** ve güncel Cloud/SDK gerekir.
+
+**`effects` (öğe):** Yetkili Content Provider (`query`, `key=item`) ve Cloud `GET /items` `[{type,info}]` döner (Provider’da JSON dizisi; Cloud’da dizi). Eksik/`null` = **kullanılamaz** (`[]` değil). `[]` = kullanım efekti yok. Yazımda atlama = koru; açık dizi değiştirir. `disable_use=true` öncelikli.
+
+**`background` (görev):** Yalnızca yetkili `query` `key=task` ve `/tasks` (`/history` değil); göreve özel arka plan. Anahtar yok = dışa aktarılmadı/bilinmiyor — App’te arka plan olmadığının kanıtı **değil**.
+
+**`schemeFrequency`:** Yetkili görev okumaları ve `/tasks` (yazma tekrarı; Ebbinghaus `-3`; eski `frequency` `1` okuyabilir).
+
+**Görseller:** Yerel `content://` Cloud `GET /files/{encodeURIComponent(uri)}` ile. `Authorization` yalnızca Cloud’a. Okunan URI’ler ile `iconUrl`/`backgroundUrl` (MCP `detail=true`) `item`/`edit_task` yazımına **yapıştırılmaz**.
+
+**Gizlilik:** Okunan URL’ler (ör. efekt `info`) özel sorgu parametreleri içerebilir; paylaşmayın veya güvenilmeyen ortamda otomatik çekmeyin.
+
+**Düzenleme:** ödül yazımı `amount` (okuma `itemCount`); olmayan ürün ID’leri ve geçersiz kümeler reddedilir; açık boş diziler temizler. Sayım: pozitif `target_times`.
+
+
 
 <br/>
 

@@ -2,6 +2,8 @@
 
 Gunakan referensi ini untuk parameter permintaan LifeUp Cloud dan model respons HTTP lengkap. Untuk instalasi, otorisasi, dan koneksi, mulai dari [LifeUp Cloud](/guide/api_cloud). Endpoint jurnal terbaru memerlukan LifeUp **1.106.0+** dan LifeUp Cloud **3.0.0+**; gunakan `/info` untuk mengenali versi terpasang. Referensi ini menjelaskan kontrak kode sumber saat ini, bukan bukti ketersediaan rilis tertentu.
 
+`effects`, `background`, `schemeFrequency`: **LifeUp 1.109.6+ / Cloud 3.0.8+**. `iconUrl`, `backgroundUrl`: **@lifeup/mcp 0.1.8+** (`detail=true`).
+
 ## Indeks antarmuka :id=interface-index
 
 | Sumber daya | Metode dan jalur | Parameter dan model |
@@ -69,12 +71,12 @@ Periksa **keduanya**, status HTTP dan `code` dalam badan. Beberapa kegagalan rut
 
 Jika token Cloud dikonfigurasi, kirim nilai mentah persisnya dalam `Authorization`; jangan tambahkan `Bearer`. Server juga menerima parameter kueri `token`, termasuk untuk klien yang tidak dapat mengatur header WebSocket. Token hilang atau salah menghasilkan HTTP `401` dan `code=401` pada badan. Pemeriksaan ini mencakup halaman awal, sumber daya, jembatan, file, transfer cadangan, dan peristiwa.
 
-Pembacaan sumber daya JSON yang berhasil menyertakan `ETag` SHA-256 kuat dan `Cache-Control: private, no-cache`. Ini berlaku pada tugas/riwayat, item/kategori, atribut/grup, pencapaian/kondisi, perasaan, sintesis/kategori, jurnal, level, statistik, info, dan koin. Ini tidak berlaku pada jembatan pemanggilan, transfer file, transfer cadangan, atau aliran/polling peristiwa.
+Pembacaan sumber daya JSON yang berhasil — dan respons `GET /files/{url}` hingga 4 MiB — menyertakan `ETag` SHA-256 kuat dan `Cache-Control: private, no-cache`. Ini berlaku pada tugas/riwayat, item/kategori, atribut/grup, pencapaian/kondisi, perasaan, sintesis/kategori, jurnal, level, statistik, info, koin, dan unduhan file inline (`<= 4 MiB`). Ini tidak berlaku pada jembatan pemanggilan, unduhan file streaming lebih dari 4 MiB, unggahan file, ekspor/impor cadangan, atau aliran/polling peristiwa.
 
 | Header permintaan | Perilaku respons saat ini |
 | --- | --- |
 | `If-Match` | Versi tidak cocok gagal dengan HTTP `412`; dievaluasi sebelum `If-None-Match`. |
-| `If-None-Match` | Versi cocok mengembalikan HTTP `304`, tanpa badan JSON untuk diparsing. Gunakan kembali representasi berhasil yang di-cache. |
+| `If-None-Match` | Versi cocok mengembalikan HTTP `304`, tanpa badan respons. Gunakan kembali representasi berhasil yang di-cache. |
 
 Pembungkus kesalahan tidak memiliki header versi sumber daya. Pembacaan bersyarat berlaku per permintaan sumber daya, bukan snapshot atau transaksi lintas halaman atau rute.
 
@@ -114,8 +116,10 @@ Pada SDK HTTP saat ini, batas tanggal diteruskan hanya jika **keduanya** dapat d
 
 ## Perbedaan MCP :id=mcp-differences
 
-Alat daftar MCP memakai nilai bawaan `limit=20`, membatasinya ke `1..100`, dan membatasi `offset` agar setidaknya `0`. Alat ini mengirim paginasi ke sumber daya yang dipaginasi server seperti riwayat/jurnal, tetapi mengambil seluruh larik HTTP dan memotongnya secara lokal untuk sumber daya seperti tugas. `items`, `count`, `hasMore`, dan `total` opsionalnya termasuk pembungkus MCP. `detail=false` juga menghapus kolom dari setiap rekaman; gunakan `detail=true` saat memerlukan model HTTP lengkap. Untuk tugas, `smartListType` opsional (`daily`, `weekly`, `monthly`) memanggil `GET /smart_lists/{type}/tasks` dan saling eksklusif dengan `categoryId`.
+Alat daftar MCP memakai nilai bawaan `limit=20`, membatasinya ke `1..100`, dan membatasi `offset` agar setidaknya `0`. Limit yang diminta di luar `1..100` tetap mengembalikan halaman terbatas dan menambahkan `limitCapped: true` serta `requestedLimit` pada pembungkus MCP. Alat ini mengirim paginasi ke sumber daya yang dipaginasi server seperti riwayat/jurnal, tetapi mengambil seluruh larik HTTP dan memotongnya secara lokal untuk sumber daya seperti tugas. `items`, `count`, `hasMore`, dan `total` opsionalnya termasuk pembungkus MCP. `detail=false` juga menghapus kolom dari setiap rekaman; gunakan `detail=true` saat memerlukan model HTTP lengkap. Untuk tugas, `smartListType` opsional (`daily`, `weekly`, `monthly`) memanggil `GET /smart_lists/{type}/tasks` dan saling eksklusif dengan `categoryId`. Pembacaan tugas ringkas (`detail` bukan true) menambahkan `withSubTasks=false` pada `/tasks`, `/tasks/{id}`, dan `/smart_lists/{type}/tasks` agar Cloud dapat melewati pengambilan subtugas; `detail=true` mengabaikan parameter itu. Teks subtugas lengkap adalah `todo`, bukan `name`. MCP mengirim `X-LifeUp-Concurrency: limited` pada permintaan HTTP Cloud. HTTP 503 dengan code 10003 pada badan berarti permintaan tidak dimulai; tunggu dan coba lagi, jangan membanjiri.
 
+
+Pada **LifeUp v1.109.6+** dengan MCP terbaru, `detail=true` dapat menambah **`iconUrl`** / **`backgroundUrl`** hanya untuk tampilan; bukan field HTTP JSON—jangan salin ke tulis `item`/`edit_task`. `content://` lokal lewat Cloud `GET /files/{encodeURIComponent(uri)}`. Lihat [bacaan resmi](/guide/api?id=authorized-read-effects-background).
 ## Sumber dan cakupan versi :id=api-common-sources
 
 Referensi ini menjelaskan SDK publik saat ini dan perilaku penyedia LifeUp yang terkait. Contoh memakai data rekaan. Tautan sumber adalah referensi implementasi, bukan bukti bahwa versi tertentu yang terpasang memuat semua kolom: [rute HTTP](https://github.com/Ayagikei/LifeUp-SDK/blob/main/http/src/main/java/net/lifeupapp/lifeup/http/service/KtorService.kt), [pembungkus HTTP](https://github.com/Ayagikei/LifeUp-SDK/blob/main/http/src/main/java/net/lifeupapp/lifeup/http/vo/HttpResponse.kt), [pemetaan kueri MCP](https://github.com/Ayagikei/LifeUp-SDK/blob/main/mcp/src/query.ts). Kueri tugas daftar pintar (`GET /smart_lists/{type}/tasks`) sesuai kontrak penyedia LifeUp **1.107.4** di sumber per **2026-11-02**; build App lama tanpa URI itu gagal seperti jalur ContentProvider tidak dikenal lainnya — periksa `/info` sebelum mengandalkannya.
@@ -143,6 +147,7 @@ Semua kolom di bawah muncul dalam objek HTTP saat ini. Nilai penyedia yang tidak
 | `deadline` | integer | Tenggat dalam milidetik; nilai pengganti SDK `0` jika tidak ada. |
 | `remindTime` | integer | Waktu pengingat dalam milidetik; nilai pengganti SDK `0` jika tidak ada. |
 | `frequency` | integer | Kode pengulangan; `0` sekali, `1` harian, `-1` tanpa batas. Mode pengulangan lain dijelaskan dalam [tindakan tugas](/guide/api). Nilai pengganti SDK `0`. |
+| `schemeFrequency` | bilangan bulat atau dihilangkan | **v1.109.6+**, **hanya `/tasks`** (bukan `/history`). Pengulangan tulis URL Scheme, termasuk `-3` (Ebbinghaus). Dihilangkan jika provider tidak mengekspor kolom. Utamakan daripada `frequency` saat mengubah pengulangan. |
 | `weekdays` | string | Pilihan hari, misalnya `1,3,5` (Senin `1`, Minggu `7`); kosong jika tidak diberikan, dan selalu menjadi placeholder kosong pada riwayat. |
 | `importance` | integer atau `null` | Tingkat kepentingan `1`–`4` (meningkat); sesuai derajat urgensi tugas App (`taskUrgencyDegree`). Ada di `GET /tasks` dan `GET /tasks/{categoryId}` bila ContentProvider daftar tugas mengekspos kolom; kolom hilang atau NULL di-parse SDK sebagai `null`. ContentProvider riwayat tidak mengembalikan kolom ini, jadi `/history` memakai `null` di sini tanpa berarti App tidak menyimpan urgensi pada rekaman. |
 | `difficulty` | integer atau `null` | Tingkat kesulitan `1`–`4` (meningkat); sesuai derajat kesulitan tugas App (`taskDifficultyDegree`). Perilaku ContentProvider `/tasks` versus `/history` sama seperti `importance`. |
@@ -161,6 +166,12 @@ Semua kolom di bawah muncul dalam objek HTTP saat ini. Nilai penyedia yang tidak
 | `subTasks` | `SubTask[]` | Subtugas bertingkat; larik kosong jika tidak tersedia. |
 | `countProgress` | `TaskCountProgress` atau `null` | Snapshot progres hitungan jika tersedia; dapat muncul pada kedua tampilan. |
 | `repeatEndCondition` | `TaskRepeatEndCondition` atau `null` | Aturan akhir pengulangan pada `/tasks`; selalu `null` pada `/history`. |
+| `background` | `TaskBackground` atau dihilangkan | **v1.109.6+**, **hanya `/tasks`**. Latar khusus tugas (bukan global/riwayat). Dihilangkan jika tidak diekspor; hilang bukan bukti App tanpa latar. `/history` tidak menyertakan kunci. |
+
+> [!NOTE]
+> **Bidang opsional v1.109.6+:** pada serializer lama, `effects` bisa JSON `null` (tidak tersedia) atau `[]` (tanpa efek). `background` dan `schemeFrequency` dihilangkan jika tidak diekspor; hilangnya `background` bukan bukti App tanpa latar. `/history` tidak berubah.
+
+
 
 
 > [!NOTE]
@@ -196,13 +207,24 @@ Waktu tersimpan dapat diedit. Jika rekaman yang telah berakhir tidak memiliki ta
 {"itemId":7,"itemCount":1}
 ```
 
+### TaskBackground :id=model-task-background
+
+Hanya pada **`/tasks`** (daftar saat ini), bukan `/history`.
+
+| Field | Tipe JSON | Arti |
+| --- | --- | --- |
+| `url` | string | URI gambar yang diekspor; lokal lewat Cloud `/files/`; bukan parameter tulis — lihat [aksi API](/guide/api). |
+| `alpha` | number | Opasitas `[0, 1]`. |
+| `enableOutline` | boolean | Garis tepi teks. |
+| `useLightRemarkTextColor` | boolean | Teks catatan terang. |
+
 ### SubTask :id=subtask
 
 | Kolom | Tipe JSON | Arti / bawaan |
 | --- | --- | --- |
 | `id` | integer | ID subtugas. |
 | `gid` | integer | ID kelompok subtugas. |
-| `todo` | string | Teks subtugas. |
+| `todo` | string | Teks subtugas. Subtugas tidak memiliki kolom `name`. |
 | `status` | integer | `0` belum selesai, `1` selesai. |
 | `remindTime` | integer atau `null` | Stempel waktu pengingat dalam milidetik; `null` jika tidak tersedia. |
 | `endTime` | integer atau `null` | Stempel waktu penyelesaian subtugas dalam milidetik; `null` jika tidak tersedia. |
@@ -512,7 +534,8 @@ Untuk satu hari kalender, hitung `dayStart` dan `nextDayStart` lokal, lalu minta
 | `id` | bilangan bulat atau null | ID item. |
 | `name` | string | Nama item. |
 | `desc` | string | Deskripsi. |
-| `icon` | string | URI gambar yang dapat dibaca, atau string kosong. Unduh melalui `/files/{url}`. |
+| `icon` | string | Readable image URI (`content://` or remote), or empty. Download local URIs through `/files/{encodeURIComponent(uri)}`. MCP `detail=true` may add `iconUrl` for display only. |
+| `effects` | array or `null` | **v1.109.6+**. Usage effects `[{type,info}]`. `null` or missing key: **unavailable** (old provider or effects could not be exported); `[]`: explicitly no effects. |
 | `categoryId` | integer | ID kategori toko. |
 | `stockNumber` | integer | Stok tersedia; stok negatif dianggap tak terbatas saat menghitung `maxPurchaseNumber`. |
 | `ownNumber` | integer | Jumlah yang dimiliki dalam inventaris. |
@@ -570,7 +593,7 @@ Mengembalikan `TaskCategory[]`, termasuk kategori semua dan kategori arsip. Daft
 
 ## Atribut dan grup atribut :id=get-skills
 
-`GET /skills` mengembalikan `Skill[]`, tanpa parameter atau paginasi. Atribut tersembunyi/dihapus dikecualikan dan urutan tersimpan digunakan. `group_id` dan `status` dari ContentProvider dasar **bukan** kolom model HTTP.
+`GET /skills` mengembalikan `Skill[]`, tanpa parameter atau paginasi. Atribut tersembunyi/dihapus dikecualikan dan urutan tersimpan digunakan. **v1.109.6+** juga mengekspos `groupId` dan `status`; provider lama mengabaikan kolom → HTTP `null` (tidak tersedia, bukan `0`).
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"name":"Strength","desc":"","icon":"","order":0,"color":-65536,"exp":150,"level":2,"untilNextLevelExp":50,"currentLevelExp":50,"type":1}]}
@@ -591,6 +614,9 @@ Mengembalikan `TaskCategory[]`, termasuk kategori semua dan kategori arsip. Daft
 | `untilNextLevelExp` | integer | EXP tersisa menuju level berikutnya. |
 | `currentLevelExp` | integer | EXP yang diperoleh sejak level saat ini dimulai. |
 | `type` | integer | 0 pengguna; 1 kekuatan; 2 pembelajaran; 3 pesona; 4 ketahanan; 5 vitalitas; 6 kreativitas. |
+| `groupId` | integer or `null` | Skill group ID (`group_id`); `null` when the provider column is missing. |
+| `status` | integer or `null` | `0` normal, `1` hidden (`query` / `query_skill` semantics on the provider); `null` when unavailable on `/skills`. |
+
 
 ### GET /skill_groups :id=get-skill-groups
 
@@ -948,7 +974,7 @@ Penangan metode LifeUp saat ini menambahkan `api_result` (boolean) pada panggila
 
 ### GET /files/{url} :id=files-get
 
-Kodekan URI lengkap yang dapat dibaca sebagai satu segmen jalur. Ini membaca byte melalui content resolver Android, biasanya untuk ikon, lampiran perasaan, ekspor cadangan, atau file unggahan. Hasilnya aliran byte, bukan pembungkus JSON sukses. Rute tidak menentukan nama file atau tipe MIME. Aliran resolver kosong/tidak terbaca tidak dikonversi menjadi hasil tidak ditemukan terstruktur; kegagalan yang dilempar menggunakan penangan HTTP 500 global. Parameter cocok yang kosong menghasilkan pembungkus kesalahan (`url is required`).
+Kodekan URI lengkap yang dapat dibaca sebagai satu segmen jalur. Ini membaca byte melalui content resolver Android, biasanya untuk ikon, lampiran perasaan, ekspor cadangan, atau file unggahan. Rute membuka dan mem-probe aliran sebelum mengirim header HTTP 200. Respons berhasil mengembalikan byte file mentah, bukan pembungkus JSON, tanpa nama file (tipe konten mengikuti resolver jika tersedia). File hingga 4 MiB di-buffer inline dengan `Content-Length` tetap, `ETag` SHA-256 kuat, dan `Cache-Control: private, no-cache` (mendukung `If-None-Match` → `304` dan `If-Match` → `412`); file lebih besar distream berchunk tanpa `ETag`. Aliran resolver hilang atau null (`FileNotFoundException` atau null) mengembalikan HTTP `404` dengan pembungkus JSON kesalahan (`code=404`, `File not found`); penolakan izin (`SecurityException`) mengembalikan HTTP `403` (`code=403`); kesalahan open/probe lain sebelum header memakai penangan JSON HTTP `500` global. Parameter cocok yang kosong mengembalikan pembungkus JSON kesalahan (`url is required`).
 
 ```bash
 curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin

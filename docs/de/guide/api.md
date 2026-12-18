@@ -3,15 +3,15 @@
 <p align="center">Unendliche Möglichkeiten erschaffen!</p>
 
 > [!NOTE]
-> Wir rollen **LifeUp v1.106.0** und **LifeUp Cloud v3.0.0** schrittweise aus. Da sich die Prüfzeiten je Plattform unterscheiden, kann diese Dokumentation aktualisiert werden, bevor die Apps breit verfügbar sind; das tatsächliche Veröffentlichungsdatum kann später liegen als hier angegeben.
+> **LifeUp v1.109.6** und passende Cloud 3.0.8 / MCP 0.1.8-Leseänderungen sind **in Entwicklung** (Dokumentdatum 2026-12-18). Prüf- und Rollout-Zeiten variieren; diese Seite bedeutet nicht, dass die App vollständig veröffentlicht ist.
 
 ?> Ab Version v1.90 hat `LifeUp` verschiedene Funktionsschnittstellen geöffnet; Integrationen mit externen Anwendungen sind willkommen. <br/>Außerdem gibt es den „URL“-Effekt für Shop-Gegenstände: Nutzer können Gegenstände direkt verwenden, um externe Apps oder Schnittstellen von `LifeUp` aufzurufen. <br/>Diese Funktionen eröffnen deinem `LifeUp` unbegrenzte Möglichkeiten — erfordern aber etwas Lernaufwand und praktisches Ausprobieren.
 
-**Zuletzt aktualisiert: 2026/10/30**
+**Zuletzt aktualisiert: 2026/12/18**
 
-Die API-Parameter und Definitionen in diesem Dokument basieren auf Version **v1.107.3**.
+Die API-Parameter und Definitionen in diesem Dokument basieren auf Version **v1.109.6 (in development)**.
 
-Stelle sicher, dass deine App auf **v1.107.3** aktualisiert ist, bevor du die neueste API nutzt.
+Stelle sicher, dass deine App auf **v1.109.6 (in development)** aktualisiert ist, bevor du die neueste API nutzt.
 
 Das Update wird schrittweise über Google Play ausgerollt. Wenn du es noch nicht erhalten hast, warte bitte — es kommt bald.
 
@@ -1141,7 +1141,8 @@ Beispiel, nach Produkt-Gegenstands-ID 1 filtern: `lifeup://api/goto?page=synthes
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | item_id  | Number  | Gegenstands-ID        | 1000    | ID des erstellten Gegenstands   |
 
-!> Der Parameter `effects` überschreibt `disable_use`. Wird `effects` so gesetzt, dass der Gegenstand nicht nutzbar ist, wird `disable_use` ignoriert.
+> [!NOTE]
+> In einer `item`-Anfrage gilt bei gleichzeitigem `disable_use` und `effects`: **`disable_use=true` hat Vorrang** und erzwingt „nicht nutzbar“. Bei `add_item` Deaktivierung nicht doppelt angeben.
 
 <br/>
 
@@ -2306,6 +2307,27 @@ Das Feld `subTasks` ist ein JSON-Array; jedes Element enthält folgende Felder:
 - `items`: Gegenstands-Belohnungsliste
 - `order`: Reihenfolge
 - `autoUseItem`: Gegenstand automatisch verwenden
+
+> [!NOTE]
+> Die Tabellen oben beschreiben **URL Scheme Activity**-`query` und **Broadcast-Extras**; sie enthalten **keine** `effects` oder `background`, um lokale Bild-URLs nicht preiszugeben. Autorisierte Content-Provider-Lesevorgänge, Cloud und MCP mit `detail=true` siehe unten.
+
+### Autorisierte Lesevorgänge: `effects` und Aufgaben-`background` :id=authorized-read-effects-background
+
+Erfordert App **v1.109.6+** und aktuelles Cloud/SDK.
+
+**`effects` (Item):** Autorisierter Content Provider (`query`, `key=item`) und Cloud `GET /items` liefern `[{type,info}]` (JSON-String bzw. Array). Fehlend/`null` = **nicht verfügbar** (nicht `[]`). `[]` = keine Nutzungseffekte. Weglassen beim Schreiben = unverändert; explizites Array ersetzt. `disable_use=true` hat Vorrang.
+
+**`background` (Aufgabe):** Nur autorisierter `query` `key=task` und `/tasks` (nicht `/history`); nur aufgabenspezifisch. Fehlender Schlüssel = nicht exportiert/unbekannt — **kein** Beweis für „kein Hintergrund in der App“.
+
+**`schemeFrequency`:** Auf autorisierten Task-Lesevorgängen und `/tasks` (Schreib-Wiederholung; Ebbinghaus `-3`; Legacy-`frequency` kann `1` lesen).
+
+**Bilder:** Lokale `content://` über Cloud `GET /files/{encodeURIComponent(uri)}` anzeigen. `Authorization` nur an Cloud. Gelesene URIs sowie `iconUrl`/`backgroundUrl` (MCP `detail=true`) **nicht** in `item`/`edit_task` zurückschreiben.
+
+**Privatsphäre:** Gelesene Effekt-/Hintergrund-URLs können geheime Parameter enthalten — nicht teilen oder automatisch abrufen.
+
+**Bearbeitung:** Belohnungen mit `amount` (Lesen: `itemCount`); unbekannte Item-IDs und ungültige Mengen abgelehnt; leere Arrays leeren Sammlungen. Zählziele: positives `target_times`.
+
+
 
 <br/>
 
