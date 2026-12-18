@@ -3,15 +3,15 @@
 <p align="center">Crie possibilidades infinitas!</p>
 
 > [!NOTE]
-> Estamos liberando **LifeUp v1.106.0** e **LifeUp Cloud v3.0.0** gradualmente. Os prazos de revisão variam conforme a plataforma, então esta documentação pode ser atualizada antes que os apps estejam amplamente disponíveis; a data real de lançamento pode ser posterior à indicada aqui.
+> **LifeUp v1.109.6** e as alterações de leitura no Cloud 3.0.8 / MCP 0.1.8 estão **em desenvolvimento** (documento 2026-12-18). Os prazos de revisão e lançamento variam; esta página não significa que o App já foi totalmente publicado.
 
 ?> Na versão v1.90, o `LifeUp` abriu diversas interfaces funcionais, e qualquer integração com aplicativos externos é bem-vinda. <br/>Também oferece o efeito «URL» para itens da Loja, e os usuários podem usar os itens diretamente para chamar aplicativos externos ou a interface do `LifeUp`. <br/>Esses recursos podem dar ao seu `LifeUp` possibilidades ilimitadas, mas também exigem um pouco de compreensão e prática.
 
-**Última atualização: 2026/10/30**
+**Última atualização: 2026/12/18**
 
-Os parâmetros e definições da API neste documento são baseados na versão **v1.107.3**.
+Os parâmetros e definições da API neste documento são baseados na versão **v1.109.6 (in development)**.
 
-Certifique-se de que seu aplicativo foi atualizado para **v1.107.3** antes de usar a API mais recente.
+Certifique-se de que seu aplicativo foi atualizado para **v1.109.6 (in development)** antes de usar a API mais recente.
 
 A atualização está sendo liberada gradualmente pelo Google Play; se você ainda não recebeu, aguarde — ela chegará em breve.
 
@@ -1142,7 +1142,8 @@ Por exemplo, filtrar pelo id do Item produto 1: `lifeup://api/goto?page=synthesi
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | item_id  | Number  | ID do Item        | 1000    | ID do Item criado   |
 
-!> O parâmetro effects substitui disable_use. Se você definir effects para indicar um Item não utilizável, disable_use será ignorado.
+> [!NOTE]
+> Num único pedido `item`, se `disable_use` e `effects` forem enviados, **`disable_use=true` prevalece** e força não utilizável. Em `add_item`, evite desativar duas vezes.
 
 <br/>
 
@@ -1177,8 +1178,8 @@ Por exemplo, filtrar pelo id do Item produto 1: `lifeup://api/goto?page=synthesi
 | disable_use      | Desabilitar uso         | true or false        | false     | Não       | Padrão é false              |
 | action_text      | Texto do botão de uso     | any text             | Use       | Não       |                                |
 | title_color_string| Cor do título        | color string         | #66CCFF   | Não       | # deve ser escapado como %23<br/>Valor vazio restaura o padrão |
-| effects          | Efeitos de uso         | JSON text            | Ver [Item Effects Structure](#4-item-effects-structure) | Não | Define efeitos de uso do Item |
-| purchase_limit   | Regras de restrição   | JSON text            | Ver [Purchase Limit Structure](#3-purchase-limit-structure) | Não | Passe `null` para limpar todas as restrições |
+| effects          | Efeitos de uso         | JSON text            | Ver [Item Effects Structure](#4-item-effects-structure) | Não | **Omitir** mantém; `[]` limpa; não vazio substitui a lista inteira. Inválido/desconhecido → `invalid_parameter` |
+| purchase_limit   | Regras de restrição   | JSON text            | Ver [Purchase Limit Structure](#3-purchase-limit-structure) | Não | `null` ou `[]` explícitos limpam; JSON corrompido ou sem regra válida não limpa mais silenciosamente—`invalid_parameter` |
 | limit_scope      | Escopo de restrição   | purchase / use / both | purchase | Não | Só atualiza quando este campo é informado; é limpo automaticamente quando `purchase_limit` fica vazio |
 | category_id      | ID da categoria         | number >= 0          | 1         | Não       | 0 para a categoria padrão         |
 | order            | Ordem de exibição       | integer              | 1         | Não       | Posição na categoria           |
@@ -2307,6 +2308,27 @@ O campo `subTasks` é um array JSON; cada elemento contém os seguintes campos:
 - `items`: Lista de Recompensas de Itens
 - `order`: Ordem
 - `autoUseItem`: Usar Item automaticamente
+
+> [!NOTE]
+> As tabelas acima descrevem `query` de **URL Scheme Activity** e **extras de broadcast**; **não** incluem `effects` nem `background`, para evitar vazar URLs de imagens locais. Leituras com Content Provider autorizado, Cloud e MCP com `detail=true` estão na seção abaixo.
+
+### Leituras autorizadas: `effects` e fundo da tarefa :id=authorized-read-effects-background
+
+Requer App **v1.109.6+** e Cloud/SDK atualizados.
+
+**`effects` (item):** Content Provider autorizado (`query`, `key=item`) e Cloud `GET /items` retornam `[{type,info}]` (string JSON no Provider; array no Cloud). Ausente/`null` = **indisponível** (não é `[]`). `[]` = sem efeitos de uso. Omitir na gravação = manter; array explícito substitui. `disable_use=true` prevalece.
+
+**`background` (tarefa):** Apenas `query` `key=task` autorizado e `/tasks` (não `/history`); fundo personalizado da tarefa. Chave ausente = não exportado/desconhecido — **não** prova ausência de fundo no App.
+
+**`schemeFrequency`:** Leituras autorizadas de tarefa e `/tasks` (recorrência de escrita; Ebbinghaus `-3`; `frequency` legado pode ler `1`).
+
+**Imagens:** `content://` local via Cloud `GET /files/{encodeURIComponent(uri)}`. `Authorization` só para Cloud. Não recopiar `iconUrl`/`backgroundUrl` (MCP `detail=true`) nem URIs lidas em `item`/`edit_task`.
+
+**Privacidade:** URLs lidas (ex. em `info` de efeitos) podem ter parâmetros privados; não compartilhe nem busque automaticamente em contextos não confiáveis.
+
+**Edição:** recompensas com `amount` (leitura `itemCount`); IDs inexistentes e conjuntos inválidos rejeitados; arrays vazios explícitos limpam. Contagem: `target_times` inteiro positivo.
+
+
 
 <br/>
 

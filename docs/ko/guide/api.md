@@ -3,17 +3,15 @@
 <p align="center">무한한 가능성을 만들어 보세요! </p>
 
 > [!NOTE]
-> 현재 **LifeUp v1.106.0**과 **LifeUp Cloud v3.0.0**을 순차 배포 중입니다. 플랫폼 심사 일정은 지역·스토어에 따라 달라, 문서가 App이 널리 제공되기 전에 먼저 업데이트될 수 있습니다. 여기에 표시된 날짜보다 실제 출시일이 늦어질 수 있습니다.
+> **LifeUp v1.109.6** 및 대응 Cloud 3.0.8 / MCP 0.1.8 읽기 변경은 **개발 중**입니다(문서 날짜 2026-12-18). 심사·단계 배포 시점은 지역마다 다르며, 본 페이지가 App 전체 출시를 뜻하지는 않습니다.
 
 ?> v1.90 버전부터 `LifeUp`은 다양한 기능 인터페이스를 공개했으며, 외부 App 연동을 환영합니다. <br/>상점 아이템의 "URL" 효과도 제공되어, 사용자가 아이템을 사용해 외부 App 또는 `LifeUp` 인터페이스를 직접 호출할 수 있습니다. <br/>이 기능으로 `LifeUp`의 가능성을 크게 넓힐 수 있지만, 약간의 학습과 직접 실습이 필요합니다.
 
-**최종 업데이트: 2026/10/30**
+**최종 업데이트: 2026/12/18**
 
-이 문서의 API 매개변수와 정의는 **v1.107.3** 버전을 기준으로 합니다.
+이 문서의 API 매개변수와 정의는 **v1.109.6(개발 중)** 을 기준으로 합니다.
 
-최신 API를 사용하기 전에 App이 **v1.107.3**으로 업데이트되었는지 확인하세요.
-
-업데이트는 Google Play를 통해 순차적으로 배포되며, 아직 받지 못했다면 조금만 기다려 주세요.
+최신 계약을 쓰기 전에 App을 해당 빌드로 업데이트하세요. 아직 받지 못했다면 회원 베타 채널을 이용해 보세요.
 
 > [!TIP]
 > **AI와 MCP — 이 인터페이스를 쓰는 가장 강력한 방법.** LifeUp은 공식 [MCP 서버와 Skills](/guide/api_mcp.md)를 제공합니다(LifeUp Cloud 필요). Cursor, Claude Desktop, Codex 또는 아무 MCP 클라이언트에 설치하면 에이전트가 LAN을 통해 휴대폰에 연결해 자연어로 데이터를 다룹니다: 오늘 백로그 정렬, 통계 분석, 속성 레벨에 맞춘 작업 설계, 또는 한 번의 프롬프트로 완전한 테마 게이미피케이션 구성 — 코딩 불필요. MCP는 열려 있으므로 자체 클라이언트(직접 만든 웹 버전 등)도 만들 수 있습니다. 시작하려면 **[MCP & Skills](/guide/api_mcp.md)** 를 참고하세요.
@@ -1141,7 +1139,8 @@ id 확인 방법: [Labs] 페이지에서 "Developer Mode"를 연 뒤 "Task Detai
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | item_id  | Number  | Item ID        | 1000    | 생성된 아이템 ID   |
 
-!> `effects` 매개변수는 `disable_use`를 덮어씁니다. 사용 불가 아이템을 나타내도록 `effects`를 설정하면 `disable_use`는 무시됩니다.
+> [!NOTE]
+> 하나의 `item` 요청에 `disable_use`와 `effects`를 함께 보내면 **`disable_use=true`가 우선**하여 사용 불가가 됩니다. `add_item`에서는 비활성화를 중복 표현하지 마세요.
 
 <br/>
 
@@ -1176,8 +1175,8 @@ id 확인 방법: [Labs] 페이지에서 "Developer Mode"를 연 뒤 "Task Detai
 | disable_use      | Disable use         | true or false        | false     | 아니오       | 기본값 false              |
 | action_text      | Use button text     | any text             | Use       | 아니오       |                                |
 | title_color_string| Title color        | color string         | #66CCFF   | 아니오       | #는 %23으로 이스케이프 필요<br/>빈 값은 기본값 복원 |
-| effects          | Use effects         | JSON text            | [아이템 효과 구조](#4-item-effects-structure) 참고 | 아니오 | 아이템 사용 효과 설정 |
-| purchase_limit   | Restriction rules   | JSON text            | [구매 제한 구조](#3-purchase-limit-structure) 참고 | 아니오 | `null` 전달 시 모든 제한 해제 |
+| effects          | Use effects         | JSON text            | [아이템 효과 구조](#4-item-effects-structure) 참고 | 아니오 | **생략** 시 유지; `[]`로 비움; 비어 있지 않으면 전체 교체. 잘못된/알 수 없는 항목은 `invalid_parameter`(부분 교체 없음) |
+| purchase_limit   | Restriction rules   | JSON text            | [구매 제한 구조](#3-purchase-limit-structure) 참고 | 아니오 | 명시적 `null` 또는 `[]`로 비움; 손상 JSON 또는 유효 규칙 없음은 조용히 비우지 않고 `invalid_parameter` |
 | limit_scope      | Restriction scope   | purchase / use / both | purchase | 아니오 | 이 필드를 제공할 때만 갱신; `purchase_limit`가 비면 자동 해제 |
 | category_id      | Category ID         | number >= 0          | 1         | 아니오       | 0은 기본 카테고리         |
 | order            | Display order       | integer              | 1         | 아니오       | 카테고리 내 표시 순서           |
@@ -2290,6 +2289,27 @@ item_id_list 조회 시:
 - `items`: 아이템 보상 목록
 - `order`: 순서
 - `autoUseItem`: 아이템 자동 사용 여부
+
+> [!NOTE]
+> 위 표는 **URL Scheme Activity** `query`와 **브로드캐스트 extras** 반환값이며, 로컬 이미지 URL 유출을 막기 위해 `effects`·`background`는 **포함하지 않습니다**. 허용된 Content Provider, Cloud, `detail=true` MCP 읽기는 아래 절을 참고하세요.
+
+### 허용 읽기: `effects` 및 작업 `background` :id=authorized-read-effects-background
+
+App **v1.109.6+** 및 갱신된 Cloud/SDK가 필요합니다.
+
+**`effects`(아이템):** 허용 Content Provider(`query`, `key=item`)와 Cloud `GET /items`는 `[{type,info}]`(Provider는 JSON 문자열, Cloud는 배열). 누락/`null`은 **사용 불가**(`[]` 아님). `[]`는 사용 효과 없음. 쓰기에서 생략 시 유지, 명시 배열은 교체. `disable_use=true` 우선.
+
+**`background`(작업):** 허용 `query` `key=task`와 `/tasks`만(`/history` 제외). 작업 단위 사용자 배경만. 키 누락은 미내보내기/미상이며 App에 배경이 없다는 뜻이 아님.
+
+**`schemeFrequency`:** 허용 작업 읽기와 `/tasks`에 포함(쓰기 반복; 에빙하우스 `-3`; 호환상 `frequency`가 `1`일 수 있음).
+
+**이미지·URL:** 로컬 `content://`는 Cloud `GET /files/{encodeURIComponent(uri)}`로 표시. `Authorization`은 Cloud에만. `iconUrl`/`backgroundUrl`(MCP `detail=true`) 및 읽은 URI를 `item`/`edit_task` 쓰기에 넣지 않음.
+
+**개인정보:** 효과 `info` 등 URL에 비공개 쿼리가 있을 수 있음. 공유·신뢰할 수 없는 환경 자동 요청 금지.
+
+**편집:** 보상 쓰기 `amount`(읽기 `itemCount`). 없는 상품 ID·잘못된 조건/스킬 집합 거부. 명시 빈 배열로 집합 비움. 카운트형 `target_times`는 양의 정수.
+
+
 
 <br/>
 

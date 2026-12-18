@@ -2,6 +2,8 @@
 
 本参考集中说明云人升的请求参数和完整 HTTP 响应模型。安装、授权和连接步骤见[云人升介绍](/guide/api_cloud)。新增流水接口需要人升 **1.106.0+** 和云人升 **3.0.0+**，可通过 `/info` 确认已安装版本。本参考描述当前源码契约，不代表某个版本已在所有渠道发布。
 
+`effects`, `background`, `schemeFrequency`: **LifeUp 1.109.6+ / Cloud 3.0.8+**. `iconUrl`, `backgroundUrl`: **@lifeup/mcp 0.1.8+** (`detail=true`).
+
 ## 接口索引 :id=interface-index
 
 | 资源 | 方法与路径 | 参数与模型 |
@@ -69,12 +71,12 @@ HTTP JSON 共用 `HttpResponse<T>` 包装：
 
 配置了云人升令牌时，将其原始值放入 `Authorization`，不添加 `Bearer`。服务也接受查询参数 `token`，适用于无法设置 WebSocket 请求头的客户端等情况。缺少或错误令牌会返回 HTTP `401` 和正文 `code=401`。入口页、资源、调用桥接、文件、备份和事件均受此检查约束。
 
-成功的 JSON 资源读取会返回强 SHA-256 `ETag` 和 `Cache-Control: private, no-cache`。适用于任务/历史、商品/分类、属性/分组、成就/条件、感想、合成/分类、流水、等级、统计、应用信息和金币资源；不适用于调用桥接、文件传输、备份传输、事件流或事件轮询。
+成功的 JSON 资源读取——以及不超过 4 MiB 的 `GET /files/{url}` 响应——会附带强 SHA-256 `ETag` 和 `Cache-Control: private, no-cache`。适用于任务/历史、商品/分类、属性/分组、成就/条件、感想、合成/分类、流水、等级、统计、应用信息和金币资源，以及内联文件下载（`<= 4 MiB`）；不适用于调用桥接、大于 4 MiB 的流式文件下载、文件上传、备份导入/导出、事件流或事件轮询。
 
 | 请求头 | 当前响应行为 |
 | --- | --- |
 | `If-Match` | 版本不匹配时返回 HTTP `412`；先于 `If-None-Match` 判断。 |
-| `If-None-Match` | 版本匹配时返回 HTTP `304`，没有可解析的 JSON 正文，应复用已缓存的成功结果。 |
+| `If-None-Match` | 版本匹配时返回 HTTP `304`，没有响应正文，应复用已缓存的成功结果。 |
 
 错误封装不包含资源版本头。条件读取以单次资源请求为单位，不构成跨页或跨接口的快照/事务。
 
@@ -114,7 +116,9 @@ HTTP JSON 共用 `HttpResponse<T>` 包装：
 
 ## MCP 的区别 :id=mcp-differences
 
-MCP 列表工具默认 `limit=20`，将其限制在 `1..100`，并将 `offset` 限制为至少 `0`。历史、流水等资源由服务端分页；任务等资源则先读取完整 HTTP 数组，再在客户端截取。`items`、`count`、`hasMore` 和可选 `total` 属于 MCP 包装。`detail=false` 还会移除每条记录中的部分字段；需要完整 HTTP 模型时使用 `detail=true`。任务列表可选 `smartListType`（`daily`、`weekly`、`monthly`）对应 `GET /smart_lists/{type}/tasks`，与 `categoryId` 互斥。
+MCP 列表工具默认 `limit=20`，将其限制在 `1..100`，并将 `offset` 限制为至少 `0`。请求的限制超出 `1..100` 时仍返回限制后的分页，并在 MCP 封装上附加 `limitCapped: true` 与 `requestedLimit`。历史、流水等资源由服务端分页；任务等资源则先读取完整 HTTP 数组，再在客户端截取。`items`、`count`、`hasMore` 和可选 `total` 属于 MCP 包装。`detail=false` 还会移除每条记录中的部分字段；需要完整 HTTP 模型时使用 `detail=true`。任务列表可选 `smartListType`（`daily`、`weekly`、`monthly`）对应 `GET /smart_lists/{type}/tasks`，与 `categoryId` 互斥。精简任务读取（`detail` 不为 true）会在 `/tasks`、`/tasks/{id}` 和 `/smart_lists/{type}/tasks` 上附加 `withSubTasks=false`，以便 Cloud 跳过子任务拉取；`detail=true` 则不传该参数。子任务完整文本字段为 `todo`，不是 `name`。MCP 向 Cloud HTTP 请求发送 `X-LifeUp-Concurrency: limited`。HTTP 503 且正文 code 为 10003 表示请求未启动；应退避后重试，不要连续重试。
+
+在 **人升 v1.109.6+** 且 MCP 客户端已更新时，`detail=true` 可能附加仅用于展示的 **`iconUrl`**（商品）与 **`backgroundUrl`**（任务）。它们不是 HTTP JSON 字段，**不得**原样写入 `item` / `edit_task`。授权读数可能返回 `icon` / `background.url`；本地 `content://` 经 Cloud `GET /files/{encodeURIComponent(uri)}` 展示。见[授权读数](/guide/api?id=authorized-read-effects-background)。
 
 ## 来源与版本范围 :id=api-common-sources
 
@@ -142,7 +146,8 @@ SDK 使用同一个序列化 `Task` 类提供两种视图。本页用 `Task` 表
 | `startTime` | 整数 | 配置的开始时间，单位为毫秒；SDK 回退值为 `0`。 |
 | `deadline` | 整数 | 截止时间，单位为毫秒；缺失时 SDK 回退值为 `0`。 |
 | `remindTime` | 整数 | 提醒时间，单位为毫秒；缺失时 SDK 回退值为 `0`。 |
-| `frequency` | 整数 | 重复代码；`0` 为单次，`1` 为每天，`-1` 为无限。其他重复模式见[任务动作](/guide/api)。SDK 回退值为 `0`。 |
+| `frequency` | 整数 | 为兼容保留的重复代码；`0` 单次，`1` 每天，`-1` 无限。其他模式见[任务动作](/guide/api)。艾宾浩斯任务此处可能仍为 `1`，而 `schemeFrequency` 为 `-3`。SDK 回退 `0`。 |
+| `schemeFrequency` | 整数或省略 | **v1.109.6+**，**仅 `/tasks`**（不含 `/history`）。与 URL Scheme 写入一致的重复频率，含 `-3`（艾宾浩斯）。Provider 未导出该列时省略。修改重复规则时优先使用此字段。 |
 | `weekdays` | 字符串 | 选择的星期，如 `1,3,5`（周一为 `1`，周日为 `7`）；未提供时为空，历史视图固定为空占位值。 |
 | `importance` | 整数或 `null` | 重要程度，取值 `1`–`4`（数值越大越重要），对应 App 的任务紧急度（`taskUrgencyDegree`）。在 `GET /tasks` 与 `GET /tasks/{categoryId}` 中，当任务列表 Provider 提供该列时有值；列缺失或为 NULL 时 SDK 解析为 `null`。历史 Provider 不返回该列，故 `/history` 此处为 `null`，并不表示 App 未保存该紧急度。 |
 | `difficulty` | 整数或 `null` | 困难程度，取值 `1`–`4`（数值越大越难），对应 App 的任务难度（`taskDifficultyDegree`）。与 `importance` 相同的 `/tasks` 与 `/history` Provider 行为。 |
@@ -161,6 +166,10 @@ SDK 使用同一个序列化 `Task` 类提供两种视图。本页用 `Task` 表
 | `subTasks` | `SubTask[]` | 嵌套子任务；不可用时为空数组。 |
 | `countProgress` | `TaskCountProgress` 或 `null` | 可用时的计数进度快照；两种视图均可能包含。 |
 | `repeatEndCondition` | `TaskRepeatEndCondition` 或 `null` | `/tasks` 中的重复结束规则；`/history` 中始终为 `null`。 |
+| `background` | `TaskBackground` 或省略 | **v1.109.6+**，**仅 `/tasks`**。当前任务自定义背景（非全局/历史）。未导出时省略；缺失**不能**证明 App 内无任务背景（旧端或无法导出）。`/history` 不含此键。 |
+
+> [!NOTE]
+> **v1.109.6+ 可选字段：** 旧端上 `effects` 可能为 JSON `null`（不可用）而非 `[]`（无效果）。`background`、`schemeFrequency` 未导出时整键省略；缺少 `background` **不能**证明 App 内无任务背景。`/history` 不变，不增加 `background` / `schemeFrequency`。
 
 > [!NOTE]
 > 新增 `isFrozen` 字段不会改变现有列表成员或默认筛选；可根据字段在客户端自行过滤。该字段需要已更新的 LifeUp Provider 与 Cloud SDK，单靠 MCP 无法提供。Cloud 更新后，MCP 任务/历史记录在 `detail=true` 时会包含 `isFrozen`；未更新的 MCP 精简白名单可能仍省略该列。
@@ -195,13 +204,24 @@ SDK 使用同一个序列化 `Task` 类提供两种视图。本页用 `Task` 表
 {"itemId":7,"itemCount":1}
 ```
 
+### TaskBackground :id=model-task-background
+
+仅用于 **`/tasks`**（当前任务列表），不用于 `/history`。
+
+| 字段 | JSON 类型 | 含义 |
+| --- | --- | --- |
+| `url` | 字符串 | 导出时的图片 URI（`content://` 或远程 `https://`）。展示时本地 URI 走 Cloud `/files/`；**非**写入参数，背景写入见 [API 动作](/guide/api)。 |
+| `alpha` | 数字 | 透明度 `[0, 1]`。 |
+| `enableOutline` | 布尔值 | 是否启用文字轮廓。 |
+| `useLightRemarkTextColor` | 布尔值 | 备注是否使用浅色文字。 |
+
 ### SubTask :id=subtask
 
 | 字段 | JSON 类型 | 含义 / 默认值 |
 | --- | --- | --- |
 | `id` | 整数 | 子任务 ID。 |
 | `gid` | 整数 | 子任务组 ID。 |
-| `todo` | 字符串 | 子任务文本。 |
+| `todo` | 字符串 | 子任务文本。子任务没有 `name` 字段。 |
 | `status` | 整数 | `0` 未完成，`1` 已完成。 |
 | `remindTime` | 整数或 `null` | 提醒时间戳，单位为毫秒；不可用时为 `null`。 |
 | `endTime` | 整数或 `null` | 子任务完成时间戳，单位为毫秒；不可用时为 `null`。 |
@@ -511,7 +531,8 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `id` | 整数或 null | 商品 ID。 |
 | `name` | 字符串 | 商品名称。 |
 | `desc` | 字符串 | 描述。 |
-| `icon` | 字符串 | 可读取的图片 URI，或空字符串。通过 `/files/{url}` 下载。 |
+| `icon` | 字符串 | 可读取的图片 URI（`content://` 或远程），或空。本地 URI 经 `/files/{encodeURIComponent(uri)}` 下载。MCP `detail=true` 可附加展示用 `iconUrl`。 |
+| `effects` | 数组或 `null` | **v1.109.6+**。使用效果 `[{type,info}]`。`null` 或缺键：**不可用**（旧 Provider 或无法导出）；`[]`：明确无效果。 |
 | `categoryId` | 整数 | 商店分类 ID。 |
 | `stockNumber` | 整数 | 可售库存；计算 `maxPurchaseNumber` 时，负库存表示不限量。 |
 | `ownNumber` | 整数 | 仓库中拥有的数量。 |
@@ -569,7 +590,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 ## 属性与属性分组 :id=get-skills
 
-`GET /skills` 返回 `Skill[]`，无参数，不分页。排除隐藏/删除的属性，使用保存的排序。底层 ContentProvider 中的 `group_id`、`status` **不是** HTTP 模型字段。
+`GET /skills` 返回 `Skill[]`，无参数，不分页。排除隐藏/删除的属性，使用保存的排序。**v1.109.6+** 另含 Provider 的 `groupId`、`status`；旧 Provider 无对应列时 HTTP 为 `null`（未知，不等于 `0`）。
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"name":"Strength","desc":"","icon":"","order":0,"color":-65536,"exp":150,"level":2,"untilNextLevelExp":50,"currentLevelExp":50,"type":1}]}
@@ -590,6 +611,8 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `untilNextLevelExp` | 整数 | 距下一级还需的经验。 |
 | `currentLevelExp` | 整数 | 从当前等级起点已获得的经验。 |
 | `type` | 整数 | 0 自定义；1 力量；2 学识；3 魅力；4 耐力；5 活力；6 创造力。 |
+| `groupId` | 整数或 `null` | 属性分组 ID（`group_id`）；Provider 无列时为 `null`。 |
+| `status` | 整数或 `null` | `0` 正常，`1` 隐藏（与 Provider 上 `query` / `query_skill` 语义一致）；`/skills` 不可用时为 `null`。 |
 
 ### GET /skill_groups :id=get-skill-groups
 
@@ -947,7 +970,7 @@ Bundle 转换保留 Int/Long/Double/String/Boolean 值和嵌套 Bundle。数组�
 
 ### GET /files/{url} :id=files-get
 
-将完整的可读取 URI 编码为单个路径片段。接口通过 Android 内容解析器读取字节，通常用于图标、感想附件、导出备份或上传文件。成功结果是字节流，不是 JSON 封装；接口没有指定文件名或 MIME 类型。解析器返回空/不可读的流时，不会转换为结构化的“未找到”结果；抛出的错误由全局 HTTP 500 处理。匹配到空参数时返回错误封装（`url is required`）。
+将完整的可读取 URI 编码为单个路径片段。接口通过 Android 内容解析器读取字节，通常用于图标、感想附件、导出备份或上传文件。路由在发送 HTTP 200 头之前会先打开并探测流。成功响应返回原始文件字节而非 JSON 封装，不指定文件名（内容类型在可用时由解析器决定）。不超过 4 MiB 的文件会内联缓冲，并附带固定 `Content-Length`、强 SHA-256 `ETag` 和 `Cache-Control: private, no-cache`（支持 `If-None-Match` → `304` 与 `If-Match` → `412`）；更大文件以分块流式传输且不带 `ETag`。解析器流缺失或为 null（`FileNotFoundException` 或 null）时返回 HTTP `404` 及 JSON 错误封装（`code=404`，`File not found`）；权限拒绝（`SecurityException`）返回 HTTP `403`（`code=403`）；发送头之前的其它打开/探测错误由全局 HTTP `500` JSON 处理。匹配到空参数时返回 JSON 错误封装（`url is required`）。
 
 ```bash
 curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin

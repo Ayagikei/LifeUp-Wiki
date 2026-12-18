@@ -3,15 +3,15 @@
 <p align="center">Ciptakan kemungkinan tanpa batas! </p>
 
 > [!NOTE]
-> Kami sedang meluncurkan **LifeUp v1.106.0** dan **LifeUp Cloud v3.0.0** secara bertahap. Karena jadwal tinjauan platform bervariasi, dokumentasi ini mungkin diperbarui sebelum App tersedia secara luas; tanggal rilis aktual bisa lebih lambat dari yang tampil di sini.
+> **LifeUp v1.109.6** dan perubahan baca Cloud 3.0.8 / MCP 0.1.8 sedang **dalam pengembangan** (dokumen 2026-12-18). Jadwal tinjauan dan rollout bervariasi; halaman ini bukan berarti App sudah dirilis penuh.
 
 ?> Pada versi v1.90, `LifeUp` telah membuka berbagai antarmuka fungsional, dan integrasi aplikasi eksternal apa pun disambut baik. <br/>App ini juga menyediakan efek "URL" untuk Item Toko, sehingga pengguna dapat langsung menggunakan komoditas untuk memanggil aplikasi eksternal atau antarmuka `LifeUp`. <br/>Fitur-fitur ini memberi `LifeUp` Anda kemungkinan tanpa batas, tetapi juga memerlukan sedikit pemahaman belajar dan kemampuan praktik.
 
-**Terakhir diperbarui: 2026/10/30**
+**Terakhir diperbarui: 2026/12/18**
 
-Parameter dan definisi API dalam dokumen ini berdasarkan versi **v1.107.3**.
+Parameter dan definisi API dalam dokumen ini berdasarkan versi **v1.109.6 (in development)**.
 
-Pastikan aplikasi Anda telah diperbarui ke **v1.107.3** sebelum menggunakan API terbaru.
+Pastikan aplikasi Anda telah diperbarui ke **v1.109.6 (in development)** sebelum menggunakan API terbaru.
 
 Pembaruan dirilis secara bertahap melalui Google Play; jika Anda belum menerimanya, harap bersabar — pembaruan akan segera tiba.
 
@@ -1141,7 +1141,8 @@ Contoh, filter berdasarkan product item id 1: `lifeup://api/goto?page=synthesis&
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | item_id  | Number  | ID Item        | 1000    | ID Item yang dibuat   |
 
-!> Parameter effects akan menimpa disable_use. Jika Anda set effects untuk menandai Item tidak dapat digunakan, disable_use diabaikan.
+> [!NOTE]
+> Pada satu permintaan `item`, jika `disable_use` dan `effects` dikirim bersamaan, **`disable_use=true` yang menang** dan memaksa tidak dapat digunakan. Pada `add_item`, hindari menonaktifkan dua kali.
 
 <br/>
 
@@ -2306,6 +2307,27 @@ Field `subTasks` adalah array JSON, setiap elemen berisi field berikut:
 - `items`: Daftar Hadiah Item
 - `order`: Urutan
 - `autoUseItem`: Apakah otomatis menggunakan Item
+
+> [!NOTE]
+> Tabel di atas menjelaskan `query` **URL Scheme Activity** dan **extras broadcast**; **tidak** menyertakan `effects` atau `background`, agar URL gambar lokal tidak bocor. Pembacaan Content Provider resmi, Cloud, dan MCP dengan `detail=true` ada di bawah.
+
+### Bacaan resmi: `effects` dan latar tugas :id=authorized-read-effects-background
+
+Memerlukan App **v1.109.6+** dan Cloud/SDK terbaru.
+
+**`effects` (item):** Content Provider resmi (`query`, `key=item`) dan Cloud `GET /items` mengembalikan `[{type,info}]` (string JSON di Provider; array di Cloud). Hilang/`null` = **tidak tersedia** (bukan `[]`). `[]` = tanpa efek pakai. Lewati saat tulis = pertahankan; array eksplisit mengganti. `disable_use=true` menang.
+
+**`background` (tugas):** Hanya `query` `key=task` resmi dan `/tasks` (bukan `/history`); latar khusus tugas. Kunci hilang = tidak diekspor/tidak diketahui — **bukan** bukti App tanpa latar.
+
+**`schemeFrequency`:** Pada bacaan tugas resmi dan `/tasks` (pengulangan tulis; Ebbinghaus `-3`; `frequency` lama bisa `1`).
+
+**Gambar:** `content://` lokal lewat Cloud `GET /files/{encodeURIComponent(uri)}`. `Authorization` hanya ke Cloud. Jangan tempel URI bacaan atau `iconUrl`/`backgroundUrl` (MCP `detail=true`) ke tulis `item`/`edit_task`.
+
+**Privasi:** URL yang dibaca (mis. di `info` efek) bisa berisi parameter pribadi; jangan dibagikan atau diambil otomatis di lingkungan tidak tepercaya.
+
+**Edit:** hadiah `amount` (baca `itemCount`); ID item tidak ada dan kumpulan tidak valid ditolak; array kosong eksplisit mengosongkan. Hitungan: `target_times` bilangan bulat positif.
+
+
 
 <br/>
 

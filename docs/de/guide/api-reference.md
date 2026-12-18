@@ -2,6 +2,8 @@
 
 Diese Referenz beschreibt LifeUp-Cloud-Anfrageparameter und vollständige HTTP-Antwortmodelle. Installation, Autorisierung und Verbindung erklärt [LifeUp Cloud](/guide/api_cloud). Neuere Journal-Endpunkte erfordern LifeUp **1.106.0+** und LifeUp Cloud **3.0.0+**; ermittle die installierten Versionen mit `/info`. Beschrieben werden aktuelle Quellcode-Verträge, nicht die Verfügbarkeit in einer bestimmten Veröffentlichung.
 
+`effects`, `background`, `schemeFrequency`: **LifeUp 1.109.6+ / Cloud 3.0.8+**. `iconUrl`, `backgroundUrl`: **@lifeup/mcp 0.1.8+** (`detail=true`).
+
 ## Schnittstellenindex :id=interface-index
 
 | Ressource | Methoden und Pfade | Parameter und Modell |
@@ -69,12 +71,12 @@ Prüfe **sowohl** den HTTP-Status als auch `code` im Antwortkörper. Manche Rout
 
 Wenn ein Cloud-Token konfiguriert ist, sende seinen exakten Rohwert in `Authorization`, ohne `Bearer` voranzustellen. Der Server akzeptiert auch den Abfrageparameter `token`, etwa für Clients ohne WebSocket-Header-Unterstützung. Ein fehlendes oder falsches Token ergibt HTTP `401` und `code=401` im Antwortkörper. Geprüft werden Startseite, Ressourcen, Brücke, Dateien, Backup-Übertragung und Ereignisse.
 
-Erfolgreiche JSON-Ressourcenabfragen liefern einen starken SHA-256-`ETag` und `Cache-Control: private, no-cache`. Dies gilt für Aufgaben/Verlauf, Gegenstände/Kategorien, Attribute/Gruppen, Erfolge/Bedingungen, Gefühle, Synthesen/Kategorien, Journale, Stufen, Statistiken, Informationen und Münzen. Ausgenommen sind Aufrufbrücke, Datei- und Backup-Übertragung sowie Ereignisstreams/-abfragen.
+Erfolgreiche JSON-Ressourcenabfragen — und `GET /files/{url}`-Antworten bis 4 MiB — liefern einen starken SHA-256-`ETag` und `Cache-Control: private, no-cache`. Dies gilt für Aufgaben/Verlauf, Gegenstände/Kategorien, Attribute/Gruppen, Erfolge/Bedingungen, Gefühle, Synthesen/Kategorien, Journale, Stufen, Statistiken, Informationen, Münzen und Inline-Dateidownloads (`<= 4 MiB`). Ausgenommen sind Aufrufbrücke, größere gestreamte Dateidownloads (`> 4 MiB`), Datei-Uploads, Backup-Export/-Import sowie Ereignisstreams/-abfragen.
 
 | Anfrageheader | Aktuelles Antwortverhalten |
 | --- | --- |
 | `If-Match` | Eine abweichende Version führt zu HTTP `412`; Auswertung vor `If-None-Match`. |
-| `If-None-Match` | Eine passende Version ergibt HTTP `304` ohne JSON-Antwortkörper. Verwende die erfolgreiche zwischengespeicherte Darstellung. |
+| `If-None-Match` | Eine passende Version ergibt HTTP `304` ohne Antwortkörper. Verwende die erfolgreiche zwischengespeicherte Darstellung. |
 
 Fehlerhüllen enthalten keinen Ressourcenversionsheader. Bedingte Abfragen gelten je Ressourcenanfrage und bilden keinen Snapshot und keine Transaktion über Seiten oder Routen hinweg.
 
@@ -114,8 +116,10 @@ Das aktuelle HTTP-SDK leitet Datumsgrenzen nur weiter, wenn **beide** als Ganzza
 
 ## Unterschiede zu MCP :id=mcp-differences
 
-MCP-Listenwerkzeuge verwenden standardmäßig `limit=20`, begrenzen es auf `1..100` und `offset` auf mindestens `0`. Bei serverseitig paginierten Ressourcen wie Verlauf/Journalen senden sie die Seitennavigation an den Server; bei Aufgaben holen sie vollständige HTTP-Arrays und schneiden sie lokal zu. Ihre Felder `items`, `count`, `hasMore` und optional `total` gehören zur MCP-Hülle. `detail=false` entfernt zudem Felder aus jedem Eintrag; verwende `detail=true`, wenn das vollständige HTTP-Modell benötigt wird. Bei Aufgaben ruft optionales `smartListType` (`daily`, `weekly`, `monthly`) `GET /smart_lists/{type}/tasks` auf und schließt `categoryId` aus.
+MCP-Listenwerkzeuge verwenden standardmäßig `limit=20`, begrenzen es auf `1..100` und `offset` auf mindestens `0`. Ein angefragtes Limit außerhalb `1..100` liefert trotzdem die begrenzte Seite und setzt `limitCapped: true` sowie `requestedLimit` in der MCP-Hülle. Bei serverseitig paginierten Ressourcen wie Verlauf/Journalen senden sie die Seitennavigation an den Server; bei Aufgaben holen sie vollständige HTTP-Arrays und schneiden sie lokal zu. Ihre Felder `items`, `count`, `hasMore` und optional `total` gehören zur MCP-Hülle. `detail=false` entfernt zudem Felder aus jedem Eintrag; verwende `detail=true`, wenn das vollständige HTTP-Modell benötigt wird. Bei Aufgaben ruft optionales `smartListType` (`daily`, `weekly`, `monthly`) `GET /smart_lists/{type}/tasks` auf und schließt `categoryId` aus. Kompakte Aufgabenlesevorgänge (`detail` nicht true) setzen `withSubTasks=false` auf `/tasks`, `/tasks/{id}` und `/smart_lists/{type}/tasks`, damit Cloud Unteraufgabenabrufe überspringen kann; `detail=true` lässt diesen Parameter weg. Der vollständige Unteraufgabentext ist `todo`, nicht `name`. MCP sendet `X-LifeUp-Concurrency: limited` bei Cloud-HTTP-Anfragen. HTTP 503 mit Body-Code 10003 bedeutet, dass die Anfrage nicht gestartet wurde; pausiere und versuche es später erneut, statt zu hammern.
 
+
+Ab **LifeUp v1.109.6+** mit aktualisiertem MCP kann `detail=true` nur zur Anzeige **`iconUrl`** (Items) und **`backgroundUrl`** (Aufgaben) liefern — keine HTTP-JSON-Felder, nicht in `item`/`edit_task` kopieren. `icon`/`background.url` lesen; lokale `content://` über Cloud `GET /files/{encodeURIComponent(uri)}`. Siehe [autorisierte Lesevorgänge](/guide/api?id=authorized-read-effects-background).
 ## Quellen und Versionsumfang :id=api-common-sources
 
 Diese Referenzen beschreiben das aktuelle öffentliche SDK und das entsprechende Verhalten des LifeUp-Providers. Beispiele verwenden erfundene Daten. Quelllinks dienen als Implementierungsreferenzen und beweisen nicht, dass eine bestimmte installierte Version jedes Feld enthält: [HTTP-Routen](https://github.com/Ayagikei/LifeUp-SDK/blob/main/http/src/main/java/net/lifeupapp/lifeup/http/service/KtorService.kt), [HTTP-Hülle](https://github.com/Ayagikei/LifeUp-SDK/blob/main/http/src/main/java/net/lifeupapp/lifeup/http/vo/HttpResponse.kt), [MCP-Abfragezuordnung](https://github.com/Ayagikei/LifeUp-SDK/blob/main/mcp/src/query.ts). Smart-List-Aufgabenabfragen (`GET /smart_lists/{type}/tasks`) entsprechen dem LifeUp-**1.107.4**-Providervertrag im Quellcode Stand **2026-11-02**; ältere App-Builds ohne dieses URI schlagen wie andere unbekannte ContentProvider-Pfade fehl — prüfe `/info`, bevor du dich darauf verlässt.
@@ -142,6 +146,7 @@ Alle folgenden Felder erscheinen im aktuellen HTTP-Objekt. Fehlende Provider-Wer
 | `deadline` | integer | Fälligkeit in Millisekunden; SDK-Ersatzwert `0`, falls nicht vorhanden. |
 | `remindTime` | integer | Erinnerungszeit in Millisekunden; SDK-Ersatzwert `0`, falls nicht vorhanden. |
 | `frequency` | integer | Wiederholungscode; `0` einmalig, `1` täglich, `-1` unbegrenzt. Weitere Modi unter [Aufgabenaktionen](/guide/api). SDK-Ersatzwert `0`. |
+| `schemeFrequency` | Ganzzahl oder weggelassen | **v1.109.6+**, **nur `/tasks`** (nicht `/history`). Wiederholung für URL-Scheme-Schreibvorgänge, inkl. `-3` (Ebbinghaus). Weggelassen, wenn die Spalte fehlt. Beim Ändern der Wiederholung `frequency` nachrangig. |
 | `weekdays` | string | Wochentagsauswahl, z. B. `1,3,5` (Montag `1`, Sonntag `7`); leer, falls nicht angegeben, und im Verlauf ein fester leerer Platzhalter. |
 | `importance` | integer oder `null` | Wichtigkeitsstufe `1`–`4` (aufsteigend); entspricht dem App-Aufgaben-Dringlichkeitsgrad (`taskUrgencyDegree`). In `GET /tasks` und `GET /tasks/{categoryId}` gesetzt, wenn der Aufgabenlisten-ContentProvider die Spalte liefert; fehlende oder NULL-Spalte wird vom SDK als `null` gelesen. Der Historien-ContentProvider liefert die Spalte nicht, daher `/history` hier `null`, ohne dass die App die Dringlichkeit am Datensatz nicht speichert. |
 | `difficulty` | integer oder `null` | Schwierigkeitsstufe `1`–`4` (aufsteigend); entspricht dem App-Aufgaben-Schwierigkeitsgrad (`taskDifficultyDegree`). Gleiches `/tasks`- versus `/history`-ContentProvider-Verhalten wie bei `importance`. |
@@ -160,6 +165,12 @@ Alle folgenden Felder erscheinen im aktuellen HTTP-Objekt. Fehlende Provider-Wer
 | `subTasks` | `SubTask[]` | Verschachtelte Teilaufgaben; leeres Array, falls nicht verfügbar. |
 | `countProgress` | `TaskCountProgress` oder `null` | Momentaufnahme des Zählfortschritts, falls verfügbar; kann in beiden Ansichten erscheinen. |
 | `repeatEndCondition` | `TaskRepeatEndCondition` oder `null` | Wiederholungs-Endregel in `/tasks`; in `/history` immer `null`. |
+| `background` | `TaskBackground` oder weggelassen | **v1.109.6+**, **nur `/tasks`**. Aufgabenspezifischer Hintergrund (nicht global/Verlauf). Weggelassen wenn nicht exportiert; Fehlen beweist keinen fehlenden Hintergrund in der App. `/history` enthält den Schlüssel nicht. |
+
+> [!NOTE]
+> **Optionale Felder ab v1.109.6+:** ältere Serializer: `effects` als JSON `null` (nicht verfügbar) vs. `[]` (keine Effekte). `background` und `schemeFrequency` fehlen ganz, wenn nicht exportiert; fehlendes `background` beweist keinen fehlenden Hintergrund in der App. `/history` bleibt unverändert.
+
+
 
 
 > [!NOTE]
@@ -195,13 +206,24 @@ Gespeicherte Zeiten lassen sich bearbeiten. Fehlt einem beendeten Eintrag das ge
 {"itemId":7,"itemCount":1}
 ```
 
+### TaskBackground :id=model-task-background
+
+Nur bei **`/tasks`** (aktuelle Aufgabenliste), nicht `/history`.
+
+| Feld | JSON-Typ | Bedeutung |
+| --- | --- | --- |
+| `url` | string | Bild-URI bei Export. Lokale URIs über Cloud `/files/` anzeigen; kein Schreibparameter — siehe [API-Aktionen](/guide/api). |
+| `alpha` | number | Deckkraft `[0, 1]`. |
+| `enableOutline` | boolean | Textkontur. |
+| `useLightRemarkTextColor` | boolean | Helle Notizschrift. |
+
 ### SubTask :id=subtask
 
 | Feld | JSON-Typ | Bedeutung / Standard |
 | --- | --- | --- |
 | `id` | integer | Teilaufgaben-ID. |
 | `gid` | integer | Teilaufgabengruppen-ID. |
-| `todo` | string | Text der Teilaufgabe. |
+| `todo` | string | Text der Teilaufgabe. Bei Teilaufgaben gibt es kein Feld `name`. |
 | `status` | integer | `0` unerledigt, `1` erledigt. |
 | `remindTime` | integer oder `null` | Erinnerungszeitstempel in Millisekunden; `null`, falls nicht verfügbar. |
 | `endTime` | integer oder `null` | Abschlusszeitstempel der Teilaufgabe in Millisekunden; `null`, falls nicht verfügbar. |
@@ -509,7 +531,8 @@ Berechne für einen Kalendertag das lokale `dayStart` und `nextDayStart` und for
 | `id` | integer oder null | Gegenstands-ID. |
 | `name` | string | Name des Gegenstands. |
 | `desc` | string | Beschreibung. |
-| `icon` | string | Lesbare Bild-URI oder leere Zeichenfolge. Download über `/files/{url}`. |
+| `icon` | string | Lesbare Bild-URI (`content://` oder remote) oder leer. Lokale URIs nur zur Anzeige über `/files/{encodeURIComponent(uri)}`; gelesene Werte/`iconUrl` nicht in Item-Schreibvorgänge einfügen. |
+| `effects` | array or `null` | **v1.109.6+**. `[{type,info}]`. `null`/fehlend: **nicht verfügbar**; `[]`: keine Effekte. |
 | `categoryId` | integer | ID der Shop-Kategorie. |
 | `stockNumber` | integer | Verfügbarer Bestand; negativer Bestand gilt bei der Berechnung von `maxPurchaseNumber` als unbegrenzt. |
 | `ownNumber` | integer | Eigene Menge im Inventar. |
@@ -567,7 +590,7 @@ Liefert `TaskCategory[]`, einschließlich der Kategorie „Alle“ und archivier
 
 ## Attribute und Attributgruppen :id=get-skills
 
-`GET /skills` liefert `Skill[]`, ohne Parameter oder Seitennavigation. Verborgene/gelöschte Attribute sind ausgeschlossen; die gespeicherte Reihenfolge gilt. `group_id` und `status` des zugrunde liegenden ContentProvider sind **keine** HTTP-Modellfelder.
+`GET /skills` liefert `Skill[]`, ohne Parameter oder Seitennavigation. Verborgene/gelöschte Attribute sind ausgeschlossen; die gespeicherte Reihenfolge gilt. `group_id` und `status` werden ab **v1.109.6+** als `groupId`/`status` mitgeliefert; ältere Provider lassen die Spalten weg → HTTP `null` (unbekannt, nicht `0`).
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"name":"Strength","desc":"","icon":"","order":0,"color":-65536,"exp":150,"level":2,"untilNextLevelExp":50,"currentLevelExp":50,"type":1}]}
@@ -588,6 +611,9 @@ Liefert `TaskCategory[]`, einschließlich der Kategorie „Alle“ und archivier
 | `untilNextLevelExp` | integer | Verbleibende EXP bis zur nächsten Stufe. |
 | `currentLevelExp` | integer | Seit Beginn der aktuellen Stufe erhaltene EXP. |
 | `type` | integer | 0 benutzerdefiniert; 1 Stärke; 2 Lernen; 3 Charme; 4 Ausdauer; 5 Vitalität; 6 Kreativität. |
+| `groupId` | integer or `null` | Skill group ID (`group_id`); `null` when the provider column is missing. |
+| `status` | integer or `null` | `0` normal, `1` hidden (`query` / `query_skill` semantics on the provider); `null` when unavailable on `/skills`. |
+
 
 ### GET /skill_groups :id=get-skill-groups
 
@@ -945,7 +971,7 @@ Der aktuelle LifeUp-Methodenhandler ergänzt abgeschlossene Aufrufe um `api_resu
 
 ### GET /files/{url} :id=files-get
 
-Kodiere die vollständige lesbare URI als ein Pfadsegment. Die Bytes werden über Androids Content Resolver gelesen, typischerweise für Symbole, Gefühlsanhänge, Backup-Exporte oder hochgeladene Dateien. Ergebnis ist ein Bytestrom, keine JSON-Erfolgshülle. Dateiname oder MIME-Typ werden nicht festgelegt. Leere/unlesbare Resolver-Streams werden nicht in ein strukturiertes Nicht-gefunden-Ergebnis umgewandelt; geworfene Fehler behandelt der globale HTTP-500-Handler. Ein leerer erfasster Parameter ergibt eine Fehlerhülle (`url is required`).
+Kodiere die vollständige lesbare URI als ein Pfadsegment. Die Bytes werden über Androids Content Resolver gelesen, typischerweise für Symbole, Gefühlsanhänge, Backup-Exporte oder hochgeladene Dateien. Die Route öffnet und prüft den Stream, bevor HTTP-200-Header gesendet werden. Erfolgreiche Antworten liefern rohe Dateibytes statt einer JSON-Hülle, ohne Dateinamen (der Content-Typ folgt dem Resolver, wenn verfügbar). Dateien bis 4 MiB werden inline mit festem `Content-Length`, starkem SHA-256-`ETag` und `Cache-Control: private, no-cache` gepuffert (unterstützt `If-None-Match` → `304` und `If-Match` → `412`); größere Dateien werden chunked ohne `ETag` gestreamt. Ein fehlender oder null Resolver-Stream (`FileNotFoundException` oder null) ergibt HTTP `404` mit JSON-Fehlerhülle (`code=404`, `File not found`); Berechtigungsverweigerung (`SecurityException`) ergibt HTTP `403` (`code=403`); andere Open-/Probe-Fehler vor den Headern nutzen den globalen HTTP-`500`-JSON-Handler. Ein leerer erfasster Parameter ergibt eine JSON-Fehlerhülle (`url is required`).
 
 ```bash
 curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin
