@@ -19,6 +19,20 @@
 
 ### **LifeUp-Android**
 
+**v1.109.6 (In arrivo)**
+
+**✨ Funzionalità**
+
+1. La finestra delle attività scadute ora consente di espandere e comprimere le sotto-attività, spuntare o annullare le sotto-attività passate prima di confermare e visualizzare separatamente le ricompense in EXP, monete e oggetti di ciascuna sotto-attività.
+2. Quando mantieni scaduta una normale attività locale singola, ora puoi scegliere se conservare una copia nell’elenco attività per continuare a lavorarci (attivo per impostazione predefinita, con una finestra di aiuto che ne spiega il funzionamento), sincronizzando l’avanzamento delle sotto-attività completate e preservando le copie già modificate o completate.
+
+**🐛 Correzioni**
+
+1. Risolto un problema per cui cambiare elenco o completare attività ricorrenti poteva lasciare fuori sincronia i titoli o i conteggi dei widget nella schermata Home, migliorando inoltre l’aggiornamento dei widget, la reattività all’avvio e la stabilità dei broadcast in background su alcuni dispositivi vivo.
+2. Migliorata l’API locale (URL Scheme / ContentProvider) per includere gli effetti di utilizzo degli oggetti e gli sfondi delle attività nelle query autorizzate, evitando che integrazioni esterne sovrascrivano per errore i dati esistenti durante la modifica di attività, oggetti o obiettivi.
+3. Risolto un problema nella schermata delle categorie di obiettivi personalizzate per cui toccare di nuovo un elemento subito dopo essere tornati indietro poteva essere ignorato.
+4. Spostate in background la generazione delle icone Emoji mancanti e la risoluzione dei file per abilità, oggetti del negozio e obiettivi, prevenendo blocchi o ANR durante lo scorrimento degli elenchi, l’apertura delle finestre di dettaglio o l’anteprima delle icone.
+
 **v1.109.5 (2026/12/14)**
 
 **♻️ Ottimizzazione**

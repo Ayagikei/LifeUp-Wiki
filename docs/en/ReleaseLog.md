@@ -19,6 +19,20 @@
 
 ### **LifeUp-Android**
 
+**v1.109.6 (Upcoming)**
+
+**✨ Features**
+
+1. The overdue task dialog now lets you expand and collapse subtasks, check off or undo historical subtasks before confirming, and view each subtask’s EXP, coin, and item rewards separately.
+2. When keeping a regular local one-time task as overdue, you can now toggle whether to keep a copy in your task list to continue working on it (enabled by default, with a help dialog explaining how it works), while syncing completed subtask progress and preserving copies you have already edited or completed.
+
+**🐛 Bug Fixes**
+
+1. Fixed an issue where switching lists or completing recurring tasks could leave home screen widget titles or task counts out of sync, and improved widget refresh, startup responsiveness, and background broadcast stability on some vivo devices.
+2. Improved the local API (URL Scheme / ContentProvider) to include item use effects and task backgrounds on authorized queries, preventing external integrations from accidentally overwriting existing data when editing tasks, items, or achievements.
+3. Fixed an issue on the custom achievement category screen where tapping an item again immediately after returning could be ignored.
+4. Moved missing Emoji icon generation and file resolution for skills, shop items, and achievements to the background, preventing freezes or ANRs while scrolling lists, opening detail dialogs, or previewing icons.
+
 **v1.109.5 (2026/12/14)**
 
 **♻️ Optimization**

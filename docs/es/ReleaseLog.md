@@ -19,6 +19,20 @@
 
 ### **LifeUp-Android**
 
+**v1.109.6 (Próximamente)**
+
+**✨ Funciones**
+
+1. El diálogo de tareas vencidas ahora permite expandir y contraer subtareas, marcar o deshacer subtareas históricas antes de confirmar y ver por separado las recompensas de EXP, monedas y objetos de cada subtarea.
+2. Al mantener como vencida una tarea local única normal, ahora puedes elegir si deseas conservar una copia en tu lista de tareas para seguir trabajándola (activado por defecto, con un diálogo de ayuda que explica su funcionamiento), sincronizando el progreso de las subtareas completadas y protegiendo las copias que ya hayas editado o completado.
+
+**🐛 Correcciones**
+
+1. Corregido un problema por el que cambiar de lista o completar tareas recurrentes podía dejar desincronizados el título o el contador de los widgets de la pantalla de inicio, además de mejorar la actualización de widgets, la fluidez al iniciar y la estabilidad de las transmisiones en segundo plano en algunos dispositivos vivo.
+2. Mejorada la API local (URL Scheme / ContentProvider) para incluir los efectos de uso de objetos y los fondos de tareas en las consultas autorizadas, evitando que integraciones externas sobrescriban por error datos existentes al editar tareas, objetos o logros.
+3. Corregido un problema en la pantalla de categorías personalizadas de logros por el que tocar un elemento justo después de volver podía ignorarse.
+4. Trasladadas a segundo plano la generación de iconos Emoji faltantes y la resolución de archivos para habilidades, objetos de la tienda y logros, evitando bloqueos o ANR al desplazar listas, abrir diálogos de detalles o previsualizar iconos.
+
 **v1.109.5 (2026/12/14)**
 
 **♻️ Optimización**

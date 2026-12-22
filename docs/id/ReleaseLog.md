@@ -19,6 +19,20 @@
 
 ### **LifeUp-Android**
 
+**v1.109.6 (Segera hadir)**
+
+**✨ Fitur**
+
+1. Dialog tugas terlambat kini memungkinkan Anda membuka dan menutup subtugas, mencentang atau membatalkan subtugas riwayat sebelum konfirmasi, serta melihat hadiah EXP, koin, dan item tiap subtugas secara terpisah.
+2. Saat mempertahankan tugas lokal sekali pakai biasa sebagai terlambat, Anda kini dapat memilih apakah akan menyimpan salinannya di daftar tugas untuk terus dikerjakan (aktif secara default, dilengkapi dialog bantuan yang menjelaskan cara kerjanya), sambil menyinkronkan progres subtugas yang selesai dan menjaga salinan yang sudah Anda edit atau selesaikan.
+
+**🐛 Perbaikan**
+
+1. Memperbaiki masalah saat berpindah daftar atau menyelesaikan tugas berulang yang dapat membuat judul atau jumlah tugas pada widget layar beranda tidak sinkron, serta meningkatkan pembaruan widget, responsivitas saat mulai, dan stabilitas siaran latar belakang di beberapa perangkat vivo.
+2. Menyempurnakan API lokal (URL Scheme / ContentProvider) agar menyertakan efek penggunaan item dan latar belakang tugas pada kueri yang diizinkan, mencegah integrasi eksternal menimpa data yang sudah ada secara tidak sengaja saat mengedit tugas, item, atau pencapaian.
+3. Memperbaiki masalah pada layar kategori pencapaian kustom saat mengetuk item lagi segera setelah kembali dapat terabaikan.
+4. Memindahkan pembuatan ikon Emoji yang hilang dan pencarian berkas untuk keahlian, item toko, serta pencapaian ke latar belakang, mencegah macet atau ANR saat menggulir daftar, membuka dialog detail, atau melihat pratinjau ikon.
+
 **v1.109.5 (2026/12/14)**
 
 **♻️ Optimasi**

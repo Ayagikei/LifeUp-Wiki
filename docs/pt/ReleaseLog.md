@@ -19,6 +19,20 @@
 
 ### **LifeUp-Android**
 
+**v1.109.6 (Em breve)**
+
+**✨ Recursos**
+
+1. A janela de tarefas atrasadas agora permite expandir e recolher subtarefas, marcar ou desfazer subtarefas históricas antes de confirmar e ver separadamente as recompensas de EXP, moedas e itens de cada subtarefa.
+2. Ao manter como atrasada uma tarefa local única comum, agora é possível escolher se deseja manter uma cópia na sua lista de tarefas para continuar trabalhando nela (ativado por padrão, com uma caixa de ajuda explicando como funciona), sincronizando o progresso das subtarefas concluídas e preservando cópias que você já editou ou concluiu.
+
+**🐛 Correções**
+
+1. Corrigido um problema em que alternar listas ou concluir tarefas recorrentes podia deixar o título ou a contagem dos widgets da tela inicial dessincronizados, além de melhorar a atualização dos widgets, a resposta na inicialização e a estabilidade de broadcasts em segundo plano em alguns dispositivos vivo.
+2. Aprimorada a API local (URL Scheme / ContentProvider) para incluir efeitos de uso de itens e planos de fundo de tarefas em consultas autorizadas, evitando que integrações externas sobrescrevam acidentalmente dados existentes ao editar tarefas, itens ou conquistas.
+3. Corrigido um problema na tela de categorias de conquistas personalizadas em que tocar novamente em um item logo após voltar podia ser ignorado.
+4. Movidas para segundo plano a geração de ícones Emoji ausentes e a resolução de arquivos para habilidades, itens da loja e conquistas, prevenindo travamentos ou ANRs ao rolar listas, abrir janelas de detalhes ou pré-visualizar ícones.
+
 **v1.109.5 (2026/12/14)**
 
 **♻️ Otimização**

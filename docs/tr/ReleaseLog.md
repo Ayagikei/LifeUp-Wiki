@@ -19,6 +19,20 @@
 
 ### **LifeUp-Android**
 
+**v1.109.6 (Yakında)**
+
+**✨ Özellikler**
+
+1. Gecikmiş görevler penceresi artık alt görevleri genişletip daraltmanıza, onaylamadan önce geçmiş alt görevleri işaretlemenize veya geri almanıza ve her bir alt görevin EXP, altın ve eşya ödüllerini ayrı ayrı görmenize olanak tanır.
+2. Normal bir yerel tek seferlik görevi gecikmiş olarak bırakırken, üzerinde çalışmaya devam etmek için görev listenizde bir kopya tutulup tutulmayacağını artık açıp kapatabilirsiniz (varsayılan olarak açık ve nasıl çalıştığını açıklayan bir yardım penceresiyle birlikte); tamamlanan alt görev ilerlemesi eşitlenir ve halihazırda düzenlediğiniz veya tamamladığınız kopyalar korunur.
+
+**🐛 Düzeltmeler**
+
+1. Liste değiştirildiğinde veya yinelenen görevler tamamlandığında ana ekran widget başlıklarının ya da görev sayılarının senkronizasyon dışına çıkabilmesine yol açan sorun düzeltildi; widget yenileme, başlangıç tepki süresi ve bazı vivo cihazlardaki arka plan yayın kararlılığı iyileştirildi.
+2. Yerel API (URL Scheme / ContentProvider), yetkili sorgularda eşya kullanım efektlerini ve görev arka planlarını da döndürecek şekilde geliştirildi; böylece harici entegrasyonların görevleri, eşyaları veya başarımları düzenlerken mevcut verilerin üzerine yanlışlıkla yazması önlendi.
+3. Özel başarım kategorileri ekranında geri döndükten hemen sonra bir öğeye tekrar dokunulduğunda dokunuşun yok sayılabilmesine neden olan sorun düzeltildi.
+4. Yetenekler, mağaza eşyaları ve başarımlar için eksik Emoji simgelerinin oluşturulması ve dosya çözümlemesi arka plana taşındı; liste kaydırırken, ayrıntı pencerelerini açarken veya simge önizlerken yaşanabilecek donmalar ve ANR’ler önlendi.
+
 **v1.109.5 (2026/12/14)**
 
 **♻️ İyileştirme**
