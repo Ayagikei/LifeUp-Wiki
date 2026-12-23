@@ -19,7 +19,7 @@
 
 ### **LifeUp-Android**
 
-**v1.109.6 (À venir)**
+**v1.109.6 (2026/12/23)**
 
 **✨ Fonctionnalités**
 
