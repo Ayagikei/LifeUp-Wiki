@@ -3,15 +3,15 @@
 <p align="center">Créez des possibilités infinies !</p>
 
 > [!NOTE]
-> Nous déployons progressivement **LifeUp v1.106.0** et **LifeUp Cloud v3.0.0**. Les délais de validation varient selon la plateforme ; cette documentation peut être mise à jour avant que les apps soient largement disponibles, et la date de sortie réelle peut être postérieure à celle indiquée ici.
+> **LifeUp v1.109.6** et les lectures Cloud 3.0.8 / MCP 0.1.8 associées sont **en développement** (document 2026-12-18). Les délais de revue et de déploiement varient ; cette page ne signifie pas que l’App est entièrement publiée.
 
 ?> Dans la version v1.90, `LifeUp` a ouvert diverses interfaces fonctionnelles, et toute intégration avec des applications externes est la bienvenue. <br/>Elle propose aussi l'effet « URL » pour les Objets de la Boutique, et les utilisateurs peuvent utiliser directement les Objets pour appeler des applications externes ou l'interface de `LifeUp`. <br/>Ces fonctionnalités peuvent donner à votre `LifeUp` des possibilités illimitées, mais elles demandent aussi un peu de compréhension et de pratique.
 
-**Dernière mise à jour : 2026/10/30**
+**Dernière mise à jour : 2026/12/18**
 
-Les paramètres et définitions de l'API dans ce document sont basés sur la version **v1.107.3**.
+Les paramètres et définitions de l'API dans ce document sont basés sur la v1.109.6 (in development).
 
-Assurez-vous que votre App a été mise à jour vers **v1.107.3** avant d'utiliser la dernière API.
+Assurez-vous que votre App a été mise à jour vers **v1.109.6 (in development)** avant d'utiliser la dernière API.
 
 La mise à jour se déploie progressivement via Google Play ; si vous ne l'avez pas encore reçue, soyez patient, elle arrivera bientôt.
 
@@ -1143,7 +1143,8 @@ Par exemple, filtrer par l'Objet produit d'ID 1 : `lifeup://api/goto?page=synthe
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | item_id  | Number  | ID de l'Objet        | 1000    | ID de l'Objet créé   |
 
-!> Le paramètre effects remplace disable_use. Si vous définissez effects pour indiquer un Objet inutilisable, disable_use est ignoré.
+> [!NOTE]
+> Sur une requête `item` unique, si `disable_use` et `effects` sont envoyés, **`disable_use=true` l’emporte** et force l’inutilisabilité. Sur `add_item`, évitez de désactiver deux fois.
 
 <br/>
 
@@ -1178,8 +1179,8 @@ Par exemple, filtrer par l'Objet produit d'ID 1 : `lifeup://api/goto?page=synthe
 | disable_use      | Désactiver l'utilisation         | true ou false        | false     | Non       | false par défaut              |
 | action_text      | Texte du bouton d'utilisation     | texte libre             | Use       | Non       |                                |
 | title_color_string| Couleur du titre        | chaîne de couleur         | #66CCFF   | Non       | # doit être échappé en %23<br/>Une valeur vide rétablit la valeur par défaut |
-| effects          | Effets d'utilisation         | texte JSON            | Voir [Structure des effets d'Objet](#4-item-effects-structure) | Non | Définit les effets d'utilisation de l'Objet |
-| purchase_limit   | Règles de restriction   | texte JSON            | Voir [Structure des limites d'achat](#3-purchase-limit-structure) | Non | Passer `null` pour effacer toutes les restrictions |
+| effects          | Effets d'utilisation         | texte JSON            | Voir [Structure des effets d'Objet](#4-item-effects-structure) | Non | **Omettre** conserve ; `[]` efface ; non vide remplace toute la liste. Invalide/inconnu → `invalid_parameter` (pas de remplacement partiel) |
+| purchase_limit   | Règles de restriction   | texte JSON            | Voir [Structure des limites d'achat](#3-purchase-limit-structure) | Non | `null` ou `[]` explicites effacent ; JSON corrompu ou aucune règle valide ne vide plus silencieusement—`invalid_parameter` |
 | limit_scope      | Portée de restriction   | purchase / use / both | purchase | Non | Mis à jour uniquement lorsque ce champ est fourni ; effacé automatiquement lorsque `purchase_limit` devient vide |
 | category_id      | ID de catégorie         | nombre >= 0          | 1         | Non       | 0 pour la catégorie par défaut         |
 | order            | Ordre d'affichage       | entier              | 1         | Non       | Position dans la catégorie           |
@@ -2308,6 +2309,27 @@ Le champ `subTasks` est un tableau JSON ; chaque élément contient les champs s
 - `items` : Liste de Récompenses d'Objets
 - `order` : Ordre
 - `autoUseItem` : Utiliser automatiquement l'Objet
+
+> [!NOTE]
+> Les tableaux ci-dessus décrivent le `query` **URL Scheme Activity** et les **extras de broadcast**. Ils **n’incluent pas** `effects` ni `background`, pour éviter de divulguer des URL d’images locales. Les lectures Content Provider autorisées, Cloud et MCP avec `detail=true` sont ci-dessous.
+
+### Lectures autorisées : `effects` et arrière-plan de tâche :id=authorized-read-effects-background
+
+Nécessite l’App **v1.109.6+** et Cloud/SDK à jour.
+
+**`effects` (objet) :** Content Provider autorisé (`query`, `key=item`) et Cloud `GET /items` renvoient `[{type,info}]` (chaîne JSON côté Provider ; tableau côté Cloud). Absent/`null` = **indisponible** (pas `[]`). `[]` = aucun effet d’utilisation. Omettre à l’écriture = conserver ; tableau explicite remplace. `disable_use=true` prime.
+
+**`background` (tâche) :** Seulement `query` `key=task` autorisé et `/tasks` (pas `/history`) ; fond personnalisé de la tâche. Clé absente = non exporté/inconnu — **pas** la preuve d’absence de fond dans l’App.
+
+**`schemeFrequency` :** Sur les lectures tâche autorisées et `/tasks` (récurrence d’écriture ; Ebbinghaus `-3` ; l’ancien `frequency` peut encore lire `1`).
+
+**Images :** `content://` local via Cloud `GET /files/{encodeURIComponent(uri)}`. `Authorization` uniquement vers Cloud. Ne pas recopier `iconUrl`/`backgroundUrl` (MCP `detail=true`) ni les URI lues dans `item`/`edit_task`.
+
+**Confidentialité :** Les URL lues (p. ex. dans `info` d’effet) peuvent contenir des paramètres privés ; ne pas les partager ni les récupérer automatiquement hors confiance.
+
+**Édition :** récompenses avec `amount` (lecture `itemCount`) ; ID objet inexistants et ensembles invalides refusés ; tableaux vides explicites = collections vidées. Comptage : `target_times` entier strictement positif.
+
+
 
 <br/>
 

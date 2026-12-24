@@ -2,6 +2,8 @@
 
 LifeUp Cloud istek parametreleri ve tam HTTP yanıt modelleri için bu başvuruyu kullanın. Kurulum, yetkilendirme ve bağlantı adımları için [LifeUp Cloud](/guide/api_cloud) ile başlayın. Yeni işlem günlüğü uç noktaları LifeUp **1.106.0+** ve LifeUp Cloud **3.0.0+** gerektirir; yüklü sürümleri `/info` ile belirleyin. Bu başvuru geçerli kaynak kodu sözleşmelerini açıklar; belirli bir sürümde kullanılabilirliği kanıtlamaz.
 
+`effects`, `background`, `schemeFrequency`: **LifeUp 1.109.6+ / Cloud 3.0.8+**. `iconUrl`, `backgroundUrl`: **@lifeup/mcp 0.1.8+** (`detail=true`).
+
 ## Arayüz dizini :id=interface-index
 
 | Kaynak | Yöntemler ve yollar | Parametreler ve model |
@@ -69,12 +71,12 @@ Başarıyla dönen boş liste örneği:
 
 Cloud belirteci yapılandırıldığında tam ham değerini `Authorization` içinde gönderin; başına `Bearer` eklemeyin. Sunucu, WebSocket başlığı ayarlayamayan istemciler için de `token` sorgu parametresini kabul eder. Eksik veya yanlış belirteç HTTP `401` ve gövdede `code=401` üretir. Denetim; açılış sayfası, kaynaklar, köprü, dosyalar, yedek aktarımı ve olayları kapsar.
 
-Başarılı JSON kaynak okumaları güçlü bir SHA-256 `ETag` ve `Cache-Control: private, no-cache` ekler. Bu; görev/geçmiş, eşya/kategori, özellik/grup, başarı/koşul, duygu, sentez/kategori, işlem günlüğü, seviye, istatistik, bilgi ve para kaynaklarına uygulanır. Çağrı köprüsüne, dosya aktarımına, yedek aktarımına veya olay akışları/yoklamasına uygulanmaz.
+Başarılı JSON kaynak okumaları — ve 4 MiB’ye kadar `GET /files/{url}` yanıtları — güçlü bir SHA-256 `ETag` ve `Cache-Control: private, no-cache` ekler. Bu; görev/geçmiş, eşya/kategori, özellik/grup, başarı/koşul, duygu, sentez/kategori, işlem günlüğü, seviye, istatistik, bilgi, para kaynakları ve satır içi dosya indirmelerine (`<= 4 MiB`) uygulanır. Çağrı köprüsüne, 4 MiB’den büyük akışlı dosya indirmelerine, dosya yüklemelerine, yedek dışa/içe aktarmaya veya olay akışları/yoklamasına uygulanmaz.
 
 | İstek başlığı | Geçerli yanıt davranışı |
 | --- | --- |
 | `If-Match` | Eşleşmeyen sürüm HTTP `412` ile başarısız olur; `If-None-Match` öncesinde değerlendirilir. |
-| `If-None-Match` | Eşleşen sürüm, ayrıştırılacak JSON gövdesi olmadan HTTP `304` döndürür. Önbellekteki başarılı gösterimi yeniden kullanın. |
+| `If-None-Match` | Eşleşen sürüm, yanıt gövdesi olmadan HTTP `304` döndürür. Önbellekteki başarılı gösterimi yeniden kullanın. |
 
 Hata zarflarında kaynak sürümü başlığı yoktur. Koşullu okumalar kaynak isteği başınadır; sayfalar veya yollar arasında anlık görüntü ya da işlem oluşturmaz.
 
@@ -114,8 +116,10 @@ Güncel HTTP SDK, tarih sınırlarını yalnızca **ikisi de** tam sayı olarak 
 
 ## MCP farkları :id=mcp-differences
 
-MCP liste araçları varsayılan olarak `limit=20` kullanır, bunu `1..100` aralığıyla sınırlar ve `offset` için en az `0` uygular. Geçmiş/işlem günlükleri gibi sunucuda sayfalanan kaynaklara sayfalama gönderir; görevler gibi kaynaklarda ise tam HTTP dizisini alıp yerel olarak dilimler. `items`, `count`, `hasMore` ve isteğe bağlı `total`, MCP zarfına aittir. `detail=false` ayrıca her kayıttan alanları kaldırır; tam HTTP modeli gerektiğinde `detail=true` kullanın. Görevlerde isteğe bağlı `smartListType` (`daily`, `weekly`, `monthly`) `GET /smart_lists/{type}/tasks` çağrısını yapar ve `categoryId` ile birlikte kullanılamaz.
+MCP liste araçları varsayılan olarak `limit=20` kullanır, bunu `1..100` aralığıyla sınırlar ve `offset` için en az `0` uygular. `1..100` dışında istenen limit yine de sınırlı sayfayı döndürür ve MCP zarfına `limitCapped: true` ile `requestedLimit` ekler. Geçmiş/işlem günlükleri gibi sunucuda sayfalanan kaynaklara sayfalama gönderir; görevler gibi kaynaklarda ise tam HTTP dizisini alıp yerel olarak dilimler. `items`, `count`, `hasMore` ve isteğe bağlı `total`, MCP zarfına aittir. `detail=false` ayrıca her kayıttan alanları kaldırır; tam HTTP modeli gerektiğinde `detail=true` kullanın. Görevlerde isteğe bağlı `smartListType` (`daily`, `weekly`, `monthly`) `GET /smart_lists/{type}/tasks` çağrısını yapar ve `categoryId` ile birlikte kullanılamaz. Kompakt görev okumaları (`detail` true değil) Cloud’un alt görev getirmesini atlayabilmesi için `/tasks`, `/tasks/{id}` ve `/smart_lists/{type}/tasks` üzerinde `withSubTasks=false` ekler; `detail=true` bu parametreyi atlar. Alt görev tam metni `name` değil `todo`’dur. MCP, Cloud HTTP isteklerinde `X-LifeUp-Concurrency: limited` gönderir. Gövde code 10003 olan HTTP 503, isteğin başlatılmadığını gösterir; zorlamak yerine bekleyip yeniden deneyin.
 
+
+**LifeUp v1.109.6+** ve güncel MCP ile `detail=true` yalnızca gösterim için **`iconUrl`** / **`backgroundUrl`** ekleyebilir; HTTP JSON alanı değildir, `item`/`edit_task` yazımına kopyalanmaz. Yerel `content://` Cloud `GET /files/{encodeURIComponent(uri)}` ile. Bkz. [yetkili okuma](/guide/api?id=authorized-read-effects-background).
 ## Kaynaklar ve sürüm kapsamı :id=api-common-sources
 
 Bu başvurular güncel herkese açık SDK'yı ve karşılık gelen LifeUp sağlayıcısının davranışını açıklar. Örneklerde uydurma veriler kullanılır. Kaynak bağlantıları uygulama başvurusudur; yüklü belirli bir sürümün tüm alanları içerdiğinin kanıtı değildir: [HTTP rotaları](https://github.com/Ayagikei/LifeUp-SDK/blob/main/http/src/main/java/net/lifeupapp/lifeup/http/service/KtorService.kt), [HTTP sarmalayıcısı](https://github.com/Ayagikei/LifeUp-SDK/blob/main/http/src/main/java/net/lifeupapp/lifeup/http/vo/HttpResponse.kt), [MCP sorgu eşlemesi](https://github.com/Ayagikei/LifeUp-SDK/blob/main/mcp/src/query.ts). Akıllı liste görev sorguları (`GET /smart_lists/{type}/tasks`), kaynak kodda **2026-11-02** itibarıyla LifeUp **1.107.4** sağlayıcı sözleşmesiyle uyumludur; bu URI olmayan eski App derlemeleri diğer bilinmeyen ContentProvider yolları gibi başarısız olur — güvenmeden önce `/info` ile kontrol edin.
@@ -143,6 +147,7 @@ Aşağıdaki tüm alanlar güncel HTTP nesnesinde bulunur. Eksik sağlayıcı de
 | `deadline` | integer | Milisaniye cinsinden son tarih; yoksa SDK varsayılanı `0`. |
 | `remindTime` | integer | Milisaniye cinsinden hatırlatma zamanı; yoksa SDK varsayılanı `0`. |
 | `frequency` | integer | Yineleme kodu; `0` bir kez, `1` günlük, `-1` sınırsız. Diğer yineleme modları [görev eylemlerinde](/guide/api) açıklanır. SDK varsayılanı `0`. |
+| `schemeFrequency` | tamsayı veya yok | **v1.109.6+**, **yalnızca `/tasks`** (`/history` değil). URL Scheme yazımı tekrarı, `-3` (Ebbinghaus) dahil. Provider sütunu dışa aktarmazsa yok. Tekrarı değiştirirken `frequency` yerine bunu kullanın. |
 | `weekdays` | string | Haftanın günleri seçimi; ör. `1,3,5` (pazartesi `1`, pazar `7`); verilmediğinde boştur ve geçmişte daima sabit boş yer tutucudur. |
 | `importance` | integer veya `null` | Önem düzeyi `1`–`4` (artan); App görev aciliyet derecesine (`taskUrgencyDegree`) karşılık gelir. `GET /tasks` ve `GET /tasks/{categoryId}` üzerinde görev listesi ContentProvider sütunu sağladığında dolu; eksik veya NULL sütun SDK tarafından `null` okunur. Geçmiş ContentProvider bu sütunu döndürmez, bu yüzden `/history` burada `null` kullanır; App'in kayıtta aciliyet saklamadığı anlamına gelmez. |
 | `difficulty` | integer veya `null` | Zorluk düzeyi `1`–`4` (artan); App görev zorluk derecesine (`taskDifficultyDegree`) karşılık gelir. `importance` ile aynı `/tasks` ve `/history` ContentProvider davranışı. |
@@ -161,6 +166,12 @@ Aşağıdaki tüm alanlar güncel HTTP nesnesinde bulunur. Eksik sağlayıcı de
 | `subTasks` | `SubTask[]` | İç içe alt görevler; kullanılamıyorsa boş dizi. |
 | `countProgress` | `TaskCountProgress` or `null` | Varsa sayaç ilerlemesinin anlık görüntüsü; her iki görünümde de bulunabilir. |
 | `repeatEndCondition` | `TaskRepeatEndCondition` or `null` | `/tasks` için yineleme bitiş kuralı; `/history` içinde daima `null`. |
+| `background` | `TaskBackground` veya yok | **v1.109.6+**, **yalnızca `/tasks`**. Göreve özel arka plan (global/geçmiş değil). Dışa aktarılmadıysa yok; yokluk App’te arka plan olmadığını kanıtlamaz. `/history` anahtarı içermez. |
+
+> [!NOTE]
+> **v1.109.6+ isteğe bağlı alanlar:** eski serileştiricilerde `effects` JSON `null` (kullanılamaz) veya `[]` (efekt yok) olabilir. `background` ve `schemeFrequency` dışa aktarılmazsa yoktur; `background` yokluğu App’te arka plan olmadığını kanıtlamaz. `/history` değişmez.
+
+
 
 
 > [!NOTE]
@@ -196,13 +207,24 @@ Kaydedilmiş zamanlar düzenlenebilir. Bitmiş bir kaydın kaydedilmiş bitiş t
 {"itemId":7,"itemCount":1}
 ```
 
+### TaskBackground :id=model-task-background
+
+Yalnızca **`/tasks`** (güncel liste); `/history` değil.
+
+| Alan | JSON türü | Anlam |
+| --- | --- | --- |
+| `url` | string | Dışa aktarılan görsel URI; yerel için Cloud `/files/`; yazım parametresi değil — [API eylemleri](/guide/api). |
+| `alpha` | number | Opaklık `[0, 1]`. |
+| `enableOutline` | boolean | Metin konturu. |
+| `useLightRemarkTextColor` | boolean | Açık not metni. |
+
 ### SubTask :id=subtask
 
 | Alan | JSON türü | Anlamı / varsayılan |
 | --- | --- | --- |
 | `id` | integer | Alt görev kimliği. |
 | `gid` | integer | Alt görev grubu kimliği. |
-| `todo` | string | Alt görev metni. |
+| `todo` | string | Alt görev metni. Alt görevde `name` alanı yoktur. |
 | `status` | integer | `0` tamamlanmamış, `1` tamamlanmış. |
 | `remindTime` | integer or `null` | Milisaniye cinsinden hatırlatma zaman damgası; kullanılamıyorsa `null`. |
 | `endTime` | integer or `null` | Milisaniye cinsinden alt görev tamamlama zaman damgası; kullanılamıyorsa `null`. |
@@ -512,7 +534,8 @@ Bir takvim günü için yerel `dayStart` ve `nextDayStart` hesaplayıp `[dayStar
 | `id` | tamsayı veya null | Eşya ID'si. |
 | `name` | string | Eşya adı. |
 | `desc` | string | Açıklama. |
-| `icon` | string | Okunabilir resim URI'si veya boş dize. `/files/{url}` üzerinden indirin. |
+| `icon` | string | Okunabilir URI (`content://` veya uzak) veya boş. Yerel URI: `/files/{encodeURIComponent(uri)}`. MCP `detail=true` görüntü için `iconUrl` ekleyebilir. |
+| `effects` | array or `null` | **v1.109.6+**. `[{type,info}]` efektler. `null`/yok: **kullanılamaz**; `[]`: efekt yok. |
 | `categoryId` | integer | Mağaza kategorisi ID'si. |
 | `stockNumber` | integer | Mevcut stok; `maxPurchaseNumber` hesaplanırken negatif stok sınırsız kabul edilir. |
 | `ownNumber` | integer | Envanterde sahip olunan miktar. |
@@ -570,7 +593,7 @@ Tümü kategorisi ve arşivlenmiş kategoriler dahil `TaskCategory[]` döndürü
 
 ## Özellikler ve özellik grupları :id=get-skills
 
-`GET /skills`, parametre veya sayfalama olmadan `Skill[]` döndürür. Gizli/silinmiş özellikler dışlanır ve kayıtlı sıra kullanılır. Alttaki ContentProvider'ın `group_id` ve `status` alanları HTTP modelinin alanları **değildir**.
+`GET /skills`, parametre veya sayfalama olmadan `Skill[]` döndürür. Gizli/silinmiş özellikler dışlanır ve kayıtlı sıra kullanılır. Alttaki ContentProvider'ın **v1.109.6+** `groupId` ve `status` döndürür; eski provider sütunları atlar → HTTP `null` (bilinmiyor, `0` değil).
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"name":"Strength","desc":"","icon":"","order":0,"color":-65536,"exp":150,"level":2,"untilNextLevelExp":50,"currentLevelExp":50,"type":1}]}
@@ -591,6 +614,9 @@ Tümü kategorisi ve arşivlenmiş kategoriler dahil `TaskCategory[]` döndürü
 | `untilNextLevelExp` | integer | Sonraki seviyeye kalan EXP. |
 | `currentLevelExp` | integer | Geçerli seviyenin başlangıcından beri kazanılan EXP. |
 | `type` | integer | 0 kullanıcı; 1 güç; 2 öğrenme; 3 çekicilik; 4 dayanıklılık; 5 canlılık; 6 yaratıcılık. |
+| `groupId` | integer or `null` | Skill group ID (`group_id`); `null` when the provider column is missing. |
+| `status` | integer or `null` | `0` normal, `1` hidden (`query` / `query_skill` semantics on the provider); `null` when unavailable on `/skills`. |
+
 
 ### GET /skill_groups :id=get-skill-groups
 
@@ -948,7 +974,7 @@ LifeUp'ın geçerli yöntem işleyicisi tamamlanan çağrılara `api_result` (Bo
 
 ### GET /files/{url} :id=files-get
 
-Okunabilir URI'nin tamamını tek yol parçası olarak URL kodlayın. Genellikle simgeler, duygu ekleri, dışa aktarılan yedekler veya yüklenen dosyalar için Android içerik çözümleyicisi üzerinden bayt okur. Sonuç JSON başarı zarfı değil, bayt akışıdır. Yol dosya adı veya MIME türü belirtmez. Boş/okunamayan çözümleyici akışları yapılandırılmış bulunamadı sonucuna dönüştürülmez; fırlatılan hatalar genel HTTP 500 işleyicisini kullanır. Eşleşen boş parametre hata zarfı üretir (`url is required`).
+Okunabilir URI'nin tamamını tek yol parçası olarak URL kodlayın. Genellikle simgeler, duygu ekleri, dışa aktarılan yedekler veya yüklenen dosyalar için Android içerik çözümleyicisi üzerinden bayt okur. HTTP 200 başlıkları gönderilmeden önce akış açılıp sonda edilir. Başarılı yanıtlar JSON zarfı yerine ham dosya baytları döndürür; dosya adı belirtilmez (içerik türü varsa çözümleyiciye göre). 4 MiB’ye kadar dosyalar sabit `Content-Length`, güçlü SHA-256 `ETag` ve `Cache-Control: private, no-cache` ile satır içi tamponlanır (`If-None-Match` → `304`, `If-Match` → `412` desteklenir); daha büyük dosyalar `ETag` olmadan parçalı akışla iletilir. Eksik veya null çözümleyici akışı (`FileNotFoundException` veya null) HTTP `404` ve JSON hata zarfı (`code=404`, `File not found`) döndürür; izin reddi (`SecurityException`) HTTP `403` (`code=403`); başlıklardan önceki diğer açma/sonda hataları genel HTTP `500` JSON işleyicisini kullanır. Eşleşen boş parametre JSON hata zarfı döndürür (`url is required`).
 
 ```bash
 curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin

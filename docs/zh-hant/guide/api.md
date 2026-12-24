@@ -3,15 +3,15 @@
 <p align="center">動手創造無限可能性！</p>
 
 > [!NOTE]
-> 我們正在釋出《人升》v1.107.3 以及《雲人升》v3.0.0。由於各平臺稽覈時間不一，文件可能已提前更新，App 實際上線時間可能會有所延誤。
+> 《人升》**v1.109.6** 及配套 Cloud 3.0.8 / MCP 0.1.8 讀寫能力**開發中**（文件日期 2026-12-18）。各管道審核與灰度節奏不同，下文不代表 App 已全量上架。
 
 ?> 在 v1.90 版本中，`人升`既開放了多種功能介面，歡迎任意外部應用聯動。<br/>亦提供了商品的“連結”效果，使用者可以直接使用商品來呼叫外部應用或者《人升》的介面。<br/>這可以使你的`人升`獲得無限的可能性，但也需要你有一定的學習理解和動手能力。
 
-**2026/10/30**
+**2026/12/18**
 
-本文的 API 引數和定義基於 v1.107.3 版本編寫。
+本文的 API 引數和定義基於 **v1.109.6（開發中）** 編寫。
 
-使用 API 前，建議將應用升級到 v1.107.3 版本，如果沒法檢測到更新，請切換更新渠道到【會員內測-嚐鮮版】。
+使用最新契約前，請將 App 更新到對應建置；若暫未收到推送，可切換更新渠道到【會員內測-嚐鮮版】。
 
 > [!TIP]
 > **AI 與 MCP——使用這套介面最強的方式。** 《人升》提供了官方的 [MCP 伺服器與 Skills](/guide/api_mcp.md)（需要配合《雲人升》）。在 Cursor、Claude Desktop、Codex 或任意 MCP 客戶端裡裝好後，AI Agent 就能透過區域網路連接你的手機，用自然語言直接操作你的資料：排序今天的待辦、拆解統計、按屬性等級設計任務，甚至一句話搭建完整的主題化遊戲化體系——全程不需要寫程式。由於 MCP 是開放的，你也可以基於它自製客戶端（例如做一個自己的網頁版）。上手請看 **[MCP 與 Skills](/guide/api_mcp.md)**。
@@ -1344,7 +1344,8 @@ id 的獲取方法為「實驗」頁面開啟「開發者模式」，然後在�
 | -------- | ------ | ---------- | ----- | ---------------- |
 | item_id  | 數字   | 商品ID     | 1000  | 建立的商品ID     |
 
-!> effects 引數會覆蓋 disable_use 的設定。如果您設定了 effects 指定商品不可使用，disable_use 將被忽略。
+> [!NOTE]
+> 同一次 `item` 請求若同時傳入 `disable_use` 與 `effects`，**`disable_use=true` 優先**並強制不可使用；`add_item` 請避免用兩種寫法重複表達禁用。
 
 <br/>
 
@@ -1379,8 +1380,8 @@ id 的獲取方法為「實驗」頁面開啟「開發者模式」，然後在�
 | disable_use      | 禁止使用       | true 或者 false    | false      | 否       | 預設為 false                   |
 | action_text      | 使用按鈕文案   | 任意文字           | 使用       | 否       |                               |
 | title_color_string| 標題顏色      | 顏色字串         | #66CCFF    | 否       | #需要轉義為%23<br/>傳空值可恢復預設 |
-| effects          | 使用效果       | JSON文字           | 參見[商品效果結構](#4-商品效果結構) | 否 | 設定商品使用效果 |
-| purchase_limit   | 限制規則       | JSON文字           | 參見[購買限制結構](#3-購買限制結構) | 否 | 傳 `null` 可清空全部限制 |
+| effects          | 使用效果       | JSON文字           | 參見[商品效果結構](#4-商品效果結構) | 否 | **省略**保留原效果；`[]` 清空；非空為整表替換。無效/未知項返回 `invalid_parameter`，不部分替換 |
+| purchase_limit   | 限制規則       | JSON文字           | 參見[購買限制結構](#3-購買限制結構) | 否 | 顯式 `null` 或 `[]` 清空；損壞 JSON 或無有效條目不再靜默清空，返回 `invalid_parameter` |
 | limit_scope      | 限制作用範圍   | purchase / use / both | purchase | 否 | 僅在傳入該欄位時纔會更新；當 `purchase_limit` 被清空時會自動一併清空 |
 | category_id      | 所屬分類ID     | 大於等於 0 的數字  | 1          | 否       | 0表示預設分類                  |
 | order            | 顯示順序       | 整數               | 1          | 否       | 在分類中的排序位置             |
@@ -2507,6 +2508,32 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 - `items`: 物品獎勵列表
 - `order`: 排序
 - `autoUseItem`: 是否自動使用物品
+
+> [!NOTE]
+> 上表為經 **URL Scheme Activity** 的 `query` 與**廣播 extras** 返回值，**不含** `effects`、`background`，以免洩露本地圖片位址。授權 Content Provider、Cloud、`detail=true` 的 MCP 讀數見下節。
+
+### 授權讀數：`effects` 與任務背景 :id=authorized-read-effects-background
+
+需要 App **v1.109.6+** 及已更新的 Cloud/SDK。
+
+| 讀數路徑 | 商品 `effects` | 任務 `background` |
+| -------- | -------------- | ----------------- |
+| 授權 Content Provider（`query` 且 `key=item` / `key=task`） | JSON 字串 `[{type,info}]`，與 `item` 寫入相同 | JSON 字串 `{"url","alpha","enableOutline","useLightRemarkTextColor"}`；僅**當前任務自訂背景**，不含全域/歷史背景 |
+| Cloud `GET /items`、`GET /tasks` 的 `data` 元素 | 結構化陣列/物件（非嵌套字串） | 同上 |
+| 欄位缺失或為 `null` | **無法取得**（舊版或未匯出），不等於空清單 | 舊版或匯出限制可能導致無法取得 `background`；**不能**據此判定任務沒有自訂背景 |
+| `[]`（僅 effects） | 無使用效果 | — |
+
+**圖示與背景 URL**
+
+- 本地 `content://` 等 URI：經 Cloud 展示請用 `GET /files/{encodeURIComponent(uri)}`；`https://` 等遠端連結可直接展示。
+- 啟用 Cloud 令牌時，`Authorization` **僅傳送給 Cloud**，不得轉發給第三方圖床；展示連結不含令牌，**不能**作為 `item` / `edit_task` 的寫入參數。
+- MCP 在 `detail=true` 時返回 `effects`、`background`，並附加展示欄位 **`iconUrl` / `backgroundUrl`**；預設精簡列表不含這些欄位。HTTP 完整欄位見 [介面參考](/guide/api-reference)。
+
+- 授權讀到的效果 `info`、部分背景 URL 可能含私密查詢參數；請勿對外分享或在不可信環境自動請求。
+
+**授權讀數補充（v1.109.6+）：** 授權 `query` `key=task` 與 `/tasks` 另含 `schemeFrequency`（可回寫重複規則；艾賓浩斯為 `-3`，只讀 `frequency` 在相容情境下仍可能為 `1`）。
+
+**編輯補充：** 獎勵寫入可用 `amount`，與讀取名 `itemCount` 等價。編輯任務/子任務/成就時，引用不存在的商品 ID、非法成就條件或技能集合會被拒絕；顯式空陣列可清空對應集合。計數類目標的 `target_times` 須為正整數。
 
 <br/>
 

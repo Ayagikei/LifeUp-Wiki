@@ -3,17 +3,15 @@
 <p align="center">Create endless possibilities! </p>
 
 > [!NOTE]
-> We are rolling out **LifeUp v1.106.0** and **LifeUp Cloud v3.0.0**. Because platform review timelines vary, this documentation may be updated before the apps are widely available, so the actual release date may be later than what you see here.
+> **LifeUp v1.109.6** and matching Cloud 3.0.8 / MCP 0.1.8 read-back changes are **in development** (document date 2026-12-18). Store review and rollout timing vary; this page does not mean the App is fully released yet.
 
 ?> In the v1.90 version, `LifeUp` has opened a variety of functional interfaces, and any external application integration is welcome. <br/>It also provides the “URL” effect for shop items, and users can directly use commodities to call external applications or the interface of `LifeUp`. <br/>These features can give your `LifeUp` unlimited possibilities, but it also requires a little learning understanding and hands-on ability.
 
-**Last updated: 2026/10/30**
+**Last updated: 2026/12/18**
 
-The API parameters and definitions in this document are based on version **v1.107.3**.
+The API parameters and definitions in this document are based on **v1.109.6 (in development)**.
 
-Please ensure that your application has been updated to **v1.107.3** before using the latest API.
-
-The update is rolling out gradually through Google Play, and if you haven't received it yet, please be patient and it will arrive soon.
+Update the App to a matching build before relying on the latest contract. If you have not received it yet, try the membership beta track or wait for rollout.
 
 > [!TIP]
 > **AI & MCP — the most powerful way to use this interface.** LifeUp ships an official [MCP server and Skills](/guide/api_mcp.md) (requires LifeUp Cloud). Install it in Cursor, Claude Desktop, Codex, or any MCP client, and the agent connects to your phone over the LAN and works with your data in plain language: sorting today's backlog, breaking down stats, designing tasks from your attribute levels, or building a complete themed gamification setup in one prompt — no coding required. Because MCP is open, you can also build your own client (a self-made web version, for example) on top of it. See **[MCP & Skills](/guide/api_mcp.md)** to get started.
@@ -1141,7 +1139,8 @@ For example, filter by product item id 1: `lifeup://api/goto?page=synthesis&filt
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | item_id  | Number  | Item ID        | 1000    | ID of the created item   |
 
-!> The effects parameter will override disable_use. If you set effects to indicate an unusable item, disable_use will be ignored.
+> [!NOTE]
+> On a single `item` request, if both `disable_use` and `effects` are sent, **`disable_use=true` wins** and forces the item unusable. On `add_item`, avoid expressing disable twice.
 
 <br/>
 
@@ -1176,8 +1175,8 @@ For example, filter by product item id 1: `lifeup://api/goto?page=synthesis&filt
 | disable_use      | Disable use         | true or false        | false     | No       | Defaults to false              |
 | action_text      | Use button text     | any text             | Use       | No       |                                |
 | title_color_string| Title color        | color string         | #66CCFF   | No       | # must be escaped as %23<br/>Empty value restores default |
-| effects          | Use effects         | JSON text            | See [Item Effects Structure](#4-item-effects-structure) | No | Set item usage effects |
-| purchase_limit   | Restriction rules   | JSON text            | See [Purchase Limit Structure](#3-purchase-limit-structure) | No | Pass `null` to clear all restrictions |
+| effects          | Use effects         | JSON text            | See [Item Effects Structure](#4-item-effects-structure) | No | **Omit** to keep; `[]` clears; non-empty replaces the full list. Invalid/unknown entries return `invalid_parameter` (no partial replace) |
+| purchase_limit   | Restriction rules   | JSON text            | See [Purchase Limit Structure](#3-purchase-limit-structure) | No | Explicit `null` or `[]` clears; corrupt JSON or no valid rule no longer silently clears—returns `invalid_parameter` |
 | limit_scope      | Restriction scope   | purchase / use / both | purchase | No | Only updates when this field is provided; cleared automatically when `purchase_limit` becomes empty |
 | category_id      | Category ID         | number >= 0          | 1         | No       | 0 for default category         |
 | order            | Display order       | integer              | 1         | No       | Position in category           |
@@ -2306,6 +2305,32 @@ The `subTasks` field is a JSON array, each element contains the following fields
 - `items`: Item reward list
 - `order`: Order
 - `autoUseItem`: Whether to automatically use item
+
+> [!NOTE]
+> The tables above describe **URL Scheme Activity** `query` and **broadcast extras**. They do **not** include `effects` or `background`, to avoid leaking local image URLs. Authorized Content Provider reads, Cloud, and MCP with `detail=true` are covered below.
+
+### Authorized reads: `effects` and task background :id=authorized-read-effects-background
+
+Requires App **v1.109.6+** and updated Cloud/SDK.
+
+| Read path | Item `effects` | Task `background` |
+| --------- | -------------- | ------------------- |
+| Authorized Content Provider (`query` with `key=item` / `key=task`) | JSON string `[{type,info}]`, same shape as `item` writes | JSON string `{"url","alpha","enableOutline","useLightRemarkTextColor"}`; **per-task custom background only** (not global/history) |
+| Cloud `GET /items`, `GET /tasks` `data` entries | Structured array/object (not a nested string) | Same |
+| Missing / `null` | **Unavailable** (old client or not exported), not an empty list | Missing/not exported: read **unavailable** (older provider or export limits)—**not** proof the App has no task background |
+| `[]` (effects only) | No use effects | — |
+
+**Icons and background URLs**
+
+- Local `content://` URIs: display via Cloud `GET /files/{encodeURIComponent(uri)}`; remote `https://` links may be shown directly.
+- When Cloud auth is enabled, send `Authorization` **only to Cloud**, never to third-party image hosts; display links omit the token and are **not** write parameters for `item` / `edit_task`.
+- MCP with `detail=true` returns `effects`, `background`, plus display-only **`iconUrl` / `backgroundUrl`**; compact lists omit them. Full HTTP fields: [API reference](/guide/api-reference).
+
+- URLs in effect `info` and some background reads may include private query parameters; do not share them or auto-fetch them in untrusted contexts.
+**Also on authorized reads (v1.109.6+):** `schemeFrequency` on `query` `key=task` and `/tasks` — recurrence for writes (Ebbinghaus `-3`; legacy `frequency` may still read `1`).
+
+**Edit/write notes:** reward writes accept `amount` where reads use `itemCount`. Editing tasks, subtasks, or achievements rejects non-existent item IDs and invalid condition/skill sets; explicit empty arrays clear those collections. Count-type targets require a **positive** `target_times`.
+
 
 <br/>
 

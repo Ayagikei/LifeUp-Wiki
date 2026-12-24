@@ -3,17 +3,15 @@
 <p align="center">無限の可能性を創り出そう！</p>
 
 > [!NOTE]
-> 現在 **LifeUp v1.106.0** と **LifeUp Cloud v3.0.0** を段階的にリリースしています。プラットフォームの審査スケジュールは地域やストアによって異なるため、ドキュメントが App の一般公開より先に更新される場合があります。ここに記載の内容より実際のリリース日が遅れることがあります。
+> **LifeUp v1.109.6** と対応する Cloud 3.0.8 / MCP 0.1.8 の読み戻しは**開発中**です（文書日付 2026-12-18）。審査・段階配信のタイミングは地域により異なり、本ページは App が全面リリース済みであることを意味しません。
 
 ?> v1.90 バージョンより、`LifeUp` はさまざまな機能インターフェースを公開しており、外部アプリケーションとの連携を歓迎しています。<br/>ショップアイテムの「URL」効果も提供されており、ユーザーは商品を使って直接外部アプリや `LifeUp` のインターフェースを呼び出せます。<br/>これらの機能により `LifeUp` に無限の可能性を持たせられますが、少し学習と実践が必要です。
 
-**最終更新: 2026/10/30**
+**最終更新: 2026/12/18**
 
-本ドキュメントの API パラメータと定義は、バージョン **v1.107.3** に基づいています。
+本ドキュメントの API パラメータと定義は、**v1.109.6（開発中）** に基づいています。
 
-最新 API を使用する前に、アプリが **v1.107.3** に更新されていることを確認してください。
-
-更新は Google Play 経由で段階的に配信されています。まだ届いていない場合は、しばらくお待ちください。
+最新の契約を使う前に、対応するビルドに App を更新してください。まだ届いていない場合は会員ベータチャンネルをお試しください。
 
 > [!TIP]
 > **AI と MCP——このインターフェースを使う最も強力な方法。** LifeUp は公式の [MCP サーバーと Skills](/guide/api_mcp.md) を提供しています（LifeUp Cloud が必要）。Cursor、Claude Desktop、Codex、または任意の MCP クライアントにインストールすると、エージェントが LAN 経由で端末に接続し、自然言語でデータを操作できます：今日の未完了タスクの整理、統計の内訳、属性レベルに基づくタスク設計、または 1 プロンプトで完全なテーマ別ゲーミフィケーション一式を構築——コーディング不要。MCP はオープンなので、独自クライアント（自作 Web 版など）を構築することもできます。まずは **[MCP & Skills](/guide/api_mcp.md)** を参照してください。
@@ -1138,7 +1136,8 @@ id の取得方法：「Labs」ページで「Developer Mode」をオンにし�
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | item_id  | Number  | アイテム ID        | 1000    | 作成されたアイテムの ID   |
 
-!> effects パラメータは disable_use を上書きします。effects で使用不可アイテムを示した場合、disable_use は無視されます。
+> [!NOTE]
+> 同一の `item` リクエストで `disable_use` と `effects` を両方送る場合、**`disable_use=true` が優先**し使用不可になります。`add_item` では二重に無効化しないでください。
 
 <br/>
 
@@ -1173,8 +1172,8 @@ id の取得方法：「Labs」ページで「Developer Mode」をオンにし�
 | disable_use      | 使用を無効化         | true or false        | false     | No       | デフォルトは false              |
 | action_text      | 使用ボタンテキスト     | any text             | Use       | No       |                                |
 | title_color_string| タイトル色        | color string         | #66CCFF   | No       | # は %23 にエスケープ<br/>空値でデフォルトに復元 |
-| effects          | 使用効果         | JSON text            | [Item Effects Structure](#4-item-effects-structure) を参照 | No | アイテム使用効果を設定 |
-| purchase_limit   | 制限ルール   | JSON text            | [Purchase Limit Structure](#3-purchase-limit-structure) を参照 | No | `null` で全制限をクリア |
+| effects          | 使用効果         | JSON text            | [Item Effects Structure](#4-item-effects-structure) を参照 | No | **省略**で維持；`[]`でクリア；非空は一覧全体を置換。無効/未知は `invalid_parameter`（部分置換なし） |
+| purchase_limit   | 制限ルール   | JSON text            | [Purchase Limit Structure](#3-purchase-limit-structure) を参照 | No | 明示的な `null` または `[]` でクリア；壊れた JSON や有効ルールなしは黙ってクリアせず `invalid_parameter` |
 | limit_scope      | 制限の適用範囲   | purchase / use / both | purchase | No | このフィールド指定時のみ更新；`purchase_limit` が空になると自動クリア |
 | category_id      | カテゴリ ID         | number >= 0          | 1         | No       | 0 はデフォルトカテゴリ         |
 | order            | 表示順       | integer              | 1         | No       | カテゴリ内の位置           |
@@ -2288,6 +2287,24 @@ task をクエリする場合（v1.101.0+）：
 - `items`: アイテム報酬一覧
 - `order`: 並び順
 - `autoUseItem`: アイテムを自動使用するか
+> [!NOTE]
+> 上表は **URL Scheme Activity** の `query` と**ブロードキャスト extras** 用で、`effects` / `background` は**含みません**（ローカル画像 URL の漏えい防止）。許可された Content Provider、Cloud、`detail=true` の MCP は次節を参照。
+
+### 許可読み取り：`effects` とタスク背景 :id=authorized-read-effects-background
+
+App **v1.109.6+** と更新済み Cloud/SDK が必要です。
+
+**`effects`（アイテム）：** 許可 Content Provider（`query`、`key=item`）と Cloud `GET /items` は `[{type,info}]`（Provider では JSON 文字列、Cloud では配列）。欠落/`null` は **利用不可**（`[]` ではない）。`[]` は使用効果なし。書き込みで省略すると現状維持、明示配列で置換。`disable_use=true` が優先。
+
+**`background`（タスク）：** 許可 `query` `key=task` と `/tasks` のみ（`/history` ではない）。タスク単位のカスタム背景のみ。キー欠落は未エクスポート/不明で、App に背景がない証拠にはならない。
+
+**`schemeFrequency`：** 許可タスク読み取りと `/tasks` に含まれる（書き込み用の繰り返し。エビングハウス `-3`。互換で `frequency` が `1` のままの場合あり）。
+
+**画像と URL：** ローカル `content://` は Cloud `GET /files/{encodeURIComponent(uri)}` で表示。`Authorization` は Cloud のみ。`iconUrl`/`backgroundUrl`（MCP `detail=true`）や読み取った URI を `item`/`edit_task` に書き戻さない。
+
+**プライバシー：** 効果 `info` 等の URL に秘密のクエリが含まれることがある。共有や信頼できない環境での自動取得は避ける。
+
+**編集：** 報酬書き込みは `amount`（読み取り名 `itemCount` と同等）。存在しない商品 ID・不正な条件/スキル集合は拒否。明示的空配列で集合をクリア。カウント型は `target_times` を正の整数で指定。
 
 <br/>
 
