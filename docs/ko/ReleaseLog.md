@@ -8,7 +8,7 @@
 
 | Platform          | Version                | Update Date                 |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.5              | 2026/12/14                  |
+| LifeUp-Android    | v1.109.6              | 2026/12/23                  |
 | LifeUp-iOS        | check [feature/ulives] | 🎉대체 App 이용 가능 |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
