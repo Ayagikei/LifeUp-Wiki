@@ -24,6 +24,9 @@ Wir haben einen schlanken Desktop-Client für LifeUp auf Basis der LifeUp-APIs e
   - Gefühle als Markdown-Dateien exportieren
   - Aufgaben hinzufügen (noch nicht alle In-App-Optionen abgedeckt)
 
+> [!NOTE]
+> **Vorschau** — LifeUp Desktop 2.0 ist noch in Entwicklung. Der lokale Fokus-Timer läuft auch offline. Zum Synchronisieren und Lesen von Daten brauchst du eine Verbindung zum gekoppelten Handy. Nimm bei älteren Versionen Änderungen wie das Entfernen der Endbedingung einer wiederkehrenden Aufgabe auf dem Handy vor.
+
 <br/>
 
 ## Download

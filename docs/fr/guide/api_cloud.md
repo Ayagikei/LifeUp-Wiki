@@ -5,7 +5,7 @@
 </p>
 
 > [!NOTE]
-> Nous déployons progressivement **LifeUp v1.106.0** et **LifeUp Cloud v3.0.0**. Les délais de validation varient selon la plateforme ; cette documentation peut être mise à jour avant que les apps soient largement disponibles, et la date de sortie réelle peut être postérieure à celle indiquée ici.
+> **Conseil aux développeurs** — Consultez `data.capabilities` dans la réponse à [`GET /info`](/guide/api-reference?id=get-info) pour connaître les fonctions disponibles avec le téléphone connecté et LifeUp Cloud. Si une fonction manque, conservez la valeur actuelle. N’écrivez jamais de données pour tester la compatibilité.
 
 LifeUp Cloud est l'un des kits d'outils API principaux de LifeUp. Il transforme votre téléphone en **pont API** : contrôlez LifeUp depuis votre **ordinateur ou d'autres appareils**, créez des **intégrations personnalisées** (bureau, web, scripts d'automatisation) ou associez-le à des **agents IA**.
 

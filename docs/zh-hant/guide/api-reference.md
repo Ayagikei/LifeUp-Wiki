@@ -1,5 +1,7 @@
 # HTTP API 參考 :id=http-query-reference
 
+**2026-12-29 / LifeUp 1.109.6 / Cloud 4.0.0** — 開發分支。請先查詢 `/info`，舊版 `3.0.8` 沿用原有行為。
+
 本頁列出雲人升的請求參數與完整 HTTP 回應模型。安裝、授權及連線方式請先閱讀[雲人升](/guide/api_cloud)。較新的流水介面需要人升 **1.106.0+** 與雲人升 **3.0.0+**，可用 `/info` 確認已安裝版本。本參考描述目前原始碼契約，不代表特定版本已可取得。
 
 `effects`, `background`, `schemeFrequency`: **LifeUp 1.109.6+ / Cloud 3.0.8+**. `iconUrl`, `backgroundUrl`: **@lifeup/mcp 0.1.8+** (`detail=true`).
@@ -28,6 +30,8 @@
 MCP 使用獨立的用戶端／工具表示方式，見 [MCP 差異](#mcp-differences)與 [MCP 指南](/guide/api_mcp)。
 
 ## 傳輸方式與資料表示 :id=representations
+
+雲人升透過 mDNS 的 `_lifeup._tcp` 廣播服務。TXT `port` 是 HTTP 連接埠，只有本機具備 IPv4 時才提供 `ipv4`。IPv6 和連接埠一起使用時請加上方括號，例如 `[fd00::31]:13276`。桌面版透過區域網路 IPv4 自動探索，也可以在位址欄貼上完整位址和連接埠。
 
 | 介面 | 資料表示 | 注意事項 |
 | --- | --- | --- |
@@ -102,7 +106,7 @@ HTTP JSON 共用 `HttpResponse<T>` 包裝：
 | HTTP 介面 | 分頁 | 日期範圍 | 其他篩選 |
 | --- | --- | --- | --- |
 | `/tasks`、`/tasks/{categoryId}` | 不分頁，回傳完整陣列 | 不支援 | 路徑中的選填分類 |
-| `/history` | 伺服器端 `offset` / `limit` | 不支援 | 選填 `gid` |
+| `/history` | `offset` / `limit`, `before_time` + `before_id` | `time_range_start` / `time_range_end` | `gid`, `q`, `include_rewards` [→](#get-history) |
 | `/feelings` | 伺服器端 `offset` / `limit` | 不支援 | 見[感想](#get-feelings) |
 | `/pomodoro_records`、`/coin_records`、`/inventory_records`、`/exp_records`、`/step_records` | 伺服器端 `offset` / `limit` | `time_range_start` / `time_range_end` | 見各介面 |
 | `/statistics` | 不分頁，回傳單一物件 | `time_range_start` / `time_range_end` | 彙總查詢 |
@@ -112,7 +116,9 @@ HTTP JSON 共用 `HttpResponse<T>` 包裝：
 
 除了[時間篩選的番茄鐘限制](#get-pomodoro-records)，每頁成功後，將 `offset` 增加實際回傳筆數。筆數小於有效頁面大小時停止（使用 `1..100` 時為要求的 `limit`，但不含時間篩選番茄鐘）。不要把 Provider 限制後的頁面誤認為最後一頁。超出末端的空頁是正常結果。多頁查詢不會建立快照，查詢期間紀錄可能改變。
 
-目前 HTTP SDK 僅在日期邊界**皆可解析為整數且 `start < end`** 時向下傳遞篩選條件。只提供單邊、無法解析或順序顛倒的邊界，會導致不帶日期篩選的查詢，不能依賴錯誤回應來發現問題。傳送前應自行驗證兩個邊界。流水參考頁說明對應介面的邊界包含規則。
+- [`/history`](#get-history) — 可單獨提供起點或終點，包含指定的邊界。
+- `/exp_records`, `/coin_records`, `/inventory_records`, `/step_records` — 目前 HTTP SDK 僅在日期邊界**皆可解析為整數且 `start < end`** 時向下傳遞篩選條件。只提供單邊、無法解析或順序顛倒的邊界，會導致不帶日期篩選的查詢，不能依賴錯誤回應來發現問題。傳送前應自行驗證兩個邊界。流水參考頁說明對應介面的邊界包含規則。
+- [`/pomodoro_records`](#get-pomodoro-records), [`/statistics`](#get-statistics) — 傳入 `include_start=true` 時，必須同時提供兩個有效的整數時間戳記，且符合 `time_range_start < time_range_end`。起點可以是 `0`。範圍缺漏或無效時請求失敗。 省略 `include_start` 或傳入 `false` 時適用以下預設規則。 `start < end` → `(start, end]`.
 
 ## MCP 的差異 :id=mcp-differences
 
@@ -132,7 +138,7 @@ SDK 使用同一個序列化 `Task` 類別提供兩種檢視。本頁以 `Task` 
 
 ### Task / HistoryRecord 欄位 :id=task-fields
 
-下列所有欄位都會出現在目前的 HTTP 物件中。Provider 缺失的值通常會轉為表中的替代值；出現替代值並不能證明來源資料原本包含該值。
+`Task` / `HistoryRecord`
 
 | 欄位 | JSON 型別 | 含義 / 替代值 |
 | --- | --- | --- |
@@ -166,6 +172,18 @@ SDK 使用同一個序列化 `Task` 類別提供兩種檢視。本頁以 `Task` 
 | `countProgress` | `TaskCountProgress` 或 `null` | 可取得時的計數進度快照；兩種檢視均可能包含。 |
 | `repeatEndCondition` | `TaskRepeatEndCondition` 或 `null` | `/tasks` 中的重複結束規則；`/history` 中一律為 `null`。 |
 | `background` | `TaskBackground` 或省略 | **v1.109.6+**，**僅 `/tasks`**。當前任務自訂背景（非全域/歷史）。未匯出時省略；缺失**不能**證明 App 內無任務背景（舊端或無法匯出）。`/history` 不含此鍵。 |
+
+`/tasks`, `/tasks/{categoryId}`, `/smart_lists/{type}/tasks` — `task.edit_fields`, `task.relative_reminder`. 以下編輯欄位視情況回傳，若缺少請保留原值。
+
+| 欄位 | JSON 型別 | 含義 / 替代值 |
+| --- | --- | --- |
+| `taskType` | integer | `0`–`4` → 一般、計數、懲罰、API、計時 |
+| `startAtDeadline` | boolean | `task.edit_fields` — 截止日當天開始。修改截止日期後重新計算開始時間。 |
+| `currentCycle`, `isAutoStart`, `isTeamTask` | integer, boolean, boolean | 目前週期、自動開始、團隊任務 |
+| `isAffectShopReward`, `enableProportionalSettlement` | boolean | `taskType=1` — 計數影響物品獎勵、按比例結算 |
+| `expectedFocusMinutes` | integer | `taskType=4` — 預計專注分鐘數 |
+| `reminderBeforeStartMillis`, `reminderBeforeDeadlineMillis` | integer | 開始和截止前的提醒時間，以毫秒為單位 |
+| `autoUseItem`, `writeFeelings` | boolean | 自動使用物品、填寫感想 |
 
 > [!NOTE]
 > **v1.109.6+ 可選欄位：** 舊端上 `effects` 可能為 JSON `null`（不可用）而非 `[]`（無效果）。`background`、`schemeFrequency` 未匯出時整鍵省略。`/history` 不變，不增加 `background` / `schemeFrequency`。
@@ -279,7 +297,7 @@ SDK 使用同一個序列化 `Task` 類別提供兩種檢視。本頁以 `Task` 
 
 ### GET /tasks 與 /tasks/{categoryId} :id=get-tasks
 
-查詢目前的**未完成**任務列表，可選擇依分類/清單限制範圍。結果為完整陣列，並非伺服器分頁回應。已完成、已逾期和已放棄紀錄歸入 `/history`。
+查詢目前的**未完成**任務列表，可選擇依分類/清單限制範圍。結果為完整陣列，並非伺服器分頁回應。已完成、已逾期和已放棄紀錄歸入 `/history`。 [`task.edit_fields`](#task-fields)
 
 | 參數 | 位置 | 型別 | 必填 | 預設值 / 行為 |
 | --- | --- | --- | --- | --- |
@@ -318,7 +336,7 @@ GET http://{host:port}/tasks/1
 
 ### GET /smart_lists/{type}/tasks :id=get-smart-list-tasks
 
-依 App 的日/週/月規則查詢**未完成**的智慧清單任務。不要求在 App 中啟用智慧清單，也不要求事先知道智慧清單的分類 ID。回應為與 [GET /tasks](#get-tasks) 相同的扁平 `Task[]`；每筆任務的 `categoryId` 仍為其所屬一般清單 ID。此路由為唯讀：不會建立、啟用或還原智慧清單分類，也不會變更清單偏好；App 的週起始、日期與凍結任務規則不變。
+依 App 的日/週/月規則查詢**未完成**的智慧清單任務。不要求在 App 中啟用智慧清單，也不要求事先知道智慧清單的分類 ID。回應為與 [GET /tasks](#get-tasks) 相同的扁平 `Task[]`；每筆任務的 `categoryId` 仍為其所屬一般清單 ID。此路由為唯讀：不會建立、啟用或還原智慧清單分類，也不會變更清單偏好；App 的週起始、日期與凍結任務規則不變。 [`task.edit_fields`](#task-fields)
 
 | 參數 | 位置 | 型別 | 必需 | 預設值 / 行為 |
 | --- | --- | --- | --- | --- |
@@ -345,19 +363,25 @@ SDK：`TasksApi.listSmartListTasks(SmartListType.DAILY)`（亦可用 `WEEKLY`、
 
 ### GET /history :id=get-history
 
-查詢可見的已結束任務紀錄，包含已完成、已逾期和已放棄的任務，排除已刪除的歷史紀錄。
+查詢可見的已結束任務紀錄，包含已完成、已逾期和已放棄的任務，排除已刪除的歷史紀錄。 `history.search` → `q`, `include_rewards`, `time_range_start`, `time_range_end`, `before_time`, `before_id`.
 
 | 參數 | 位置 | 型別 | 必填 | 預設值 / 行為 |
 | --- | --- | --- | --- | --- |
 | `offset` | 查詢 | 整數 | 否 | `0`；略過的紀錄數，從零開始。 |
 | `limit` | 查詢 | 整數 | 否 | `100`；請求的每頁筆數應為正數，建議 `1..100`。 |
 | `gid` | 查詢 | 整數 | 否 | 預設不依群組篩選；提供時選取該任務群組跨週期的紀錄。 |
+| `q` | 查詢 | string | 否 | 搜尋任務名稱、備註與子任務。忽略頭尾空白。 |
+| `include_rewards` | 查詢 | boolean | 否 | `false`. 僅在 `q` 非空時一併搜尋獎勵屬性與物品名稱。 |
+| `time_range_start`, `time_range_end` | 查詢 | int64 | 否 | `start <= end`. 依結束時間篩選，採 Unix 毫秒，包含起訖時間，可單獨指定。 |
+| `before_time`, `before_id` | 查詢 | int64 | 否 | `endTime`, `id`. 下一頁傳入上一頁最後一筆的兩個值，排除該筆並忽略 `offset`。 |
 
-HTTP 解析器會將無法解析的 `offset` / `limit` 改用 `0` / `100`，忽略無法解析的 `gid`。此路由不會限制已解析數值的範圍。請自行驗證偏移量非負、每頁筆數為正。**不支援** `time_range_start` / `time_range_end`，提供它們不會篩選歷史紀錄。
+`history.search` — 時間或游標不是整數，或游標缺一項時回傳 HTTP 400。分頁期間資料可能變動，請依 `id` 去除重複紀錄。 `offset` → `0`, `limit` → `100`, `gid` → `null`.
 
 ```text
 GET http://{host:port}/history?offset=0&limit=100
 GET http://{host:port}/history?offset=0&limit=100&gid=10
+GET http://{host:port}/history?q=Read&include_rewards=true&time_range_start=1792022400000&time_range_end=1792108799999&limit=20
+GET http://{host:port}/history?q=Read&include_rewards=true&time_range_start=1792022400000&time_range_end=1792108799999&limit=20&before_time=1792072800000&before_id=100
 ```
 
 **回應：** `HttpResponse<HistoryRecord[]>`，採用 [Task/History 傳輸欄位](/guide/api-reference?id=task-fields)。`HistoryRecord` 是本說明對 SDK `Task` 模型歷史檢視的稱呼。此檢視中 `repeatEndCondition` 為 `null`，`countProgress` 可能有值。儲存的 `endTime` 需搭配 `status` 解讀。
@@ -379,7 +403,7 @@ GET http://{host:port}/history?offset=0&limit=100&gid=10
 }
 ```
 
-**排序：** 依儲存的結束日期降序，最新紀錄在前。結束日期相同時，沒有文件約定的次級排序。分頁並非快照；收集報表期間應避免編輯資料，合併多頁時依 `id` 去除重複紀錄。
+`history.search` — `endTime DESC, id DESC`. `before_time` + `before_id` → `(endTime, id) < (before_time, before_id)`.
 
 **分頁與空結果：** 採用[共用分頁流程](/guide/api-reference?id=pagination)。成功的空陣列表示目前頁面/群組沒有符合條件的可見紀錄，也包括 `offset` 超過末尾的情況。這不能證明從未發生活動：已刪除紀錄會被排除，介面也沒有完整性旗標。任何請求失敗時，應回報資料無法取得/不完整，而非零任務。適用[共用錯誤說明](/guide/api-reference?id=response-errors)。
 
@@ -515,6 +539,8 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 `GET /items` 回傳 `ShopItem[]`。可重複的查詢參數 `id` 選取商品，例如 `/items?id=1&id=2`。非整數值會被捨棄，不存在的 ID 會略過；有效 ID 保留請求順序及重複值。若所有 ID 都無效，SDK 不會傳送 ID 篩選，將回傳一般商品列表。不支援分頁。
 
+`item.inventory` — `GET /items?inventory=true`, `GET /items/{listId}?inventory=true`. `ownNumber > 0`. 只列出持有的物品，包含已下架的物品。指定 `id` 時也會篩選。
+
 `GET /items/{listId}` 回傳**分類內**的 `ShopItem[]`，並非單一商品。`listId` 是帶正負號的 64 位元分類 ID；`-1` 代表全部，無效路徑值也回退為全部。一般列表排除下架／刪除商品（`isDel=0`），並遵循商店／分類的排序設定。依 ID 選取商品不受該一般列表篩選限制。
 
 ```json
@@ -536,7 +562,8 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `price` | integer | 金幣價格。 |
 | `order` | integer | 儲存的分類內排序值。 |
 | `disablePurchase` | boolean | 是否禁止購買。 |
-| `maxPurchaseNumber` | integer or null | 依可用金幣、信用額度及有限庫存計算；禁止購買時為 0，免費且無限庫存時可為 2147483647。此計算不會檢查所有購買限制規則。 |
+| `maxPurchaseNumber` | integer or null | `item.purchase_preview` — 依餘額、信用額度、庫存、禁購與限購規則估算。購買時重新判定。 |
+| `purchaseLimitType` | integer / `null` | 進一步降低可購數量的限制類型。 `purchaseLimitType=30` — 剩餘持有容量限制可購數量，已滿時可購數量為零。 |
 | `titleColorString` | string or null | 自訂標題顏色。 |
 | `actionText` | string or null | 自訂使用按鈕文字。 |
 | `unlist` | boolean | 是否下架／刪除；一般列表結果通常為 false。 |
@@ -587,7 +614,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 ## 屬性與屬性群組 :id=get-skills
 
-`GET /skills` 回傳 `Skill[]`，沒有參數或分頁。排除隱藏／刪除的屬性，依儲存的排序值排列。**v1.109.6+** 另含 Provider 的 `groupId`、`status`；舊 Provider 無對應列時 HTTP 為 `null`（未知，不等於 `0`）。
+`GET /skills` → `Skill[]`. `skill.include_hidden` — `GET /skills?include_hidden=true`. 預設依儲存順序傳回可見屬性，不分頁。可選擇包含隱藏屬性，包括舊版隱藏的內建屬性。已刪除的自訂屬性不會列出。 `groupId`, `status` (1.109.6+).
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"name":"Strength","desc":"","icon":"","order":0,"color":-65536,"exp":150,"level":2,"untilNextLevelExp":50,"currentLevelExp":50,"type":1}]}
@@ -658,6 +685,10 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `unlockedTime` | integer or null | 解鎖時間，Unix 毫秒。 |
 | `items` | RewardItem[] or null | 完整獎勵商品清單；目前解析器在商品 JSON 缺漏／格式錯誤時回傳空陣列。 |
 | `color` | string or null | 自訂標題顏色。 |
+| `secret`, `secretMasked` | boolean / `null` | `achievement.secret_masked` — `secret=true` + `status=0` → `secretMasked=true`. 秘密成就鎖定時，名稱為 `???`，進度與獎勵為暫代值，條件清單為空。 |
+| `skills` | integer[] / `null` | 獎勵屬性 ID |
+| `autoUseItem`, `writeFeeling` | boolean / `null` | 自動使用物品、填寫感想 |
+| `unclaimedCount` | integer / `null` | 未領取的獎勵次數 |
 
 獎勵商品使用共用的 [RewardItem](#reward-item) 模型。
 
@@ -695,7 +726,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 | 欄位 | JSON 型別 | 含義 |
 | --- | --- | --- |
-| `id` | integer or null | 條件 ID。 |
+| `id` | integer or null | 條件 ID。 `achievement.condition_ids`. `secretMasked=true` → `[]`. |
 | `type` | integer | 條件代碼，見下文。 |
 | `relatedId` | integer | 依條件而定的關聯任務／商品／屬性 ID。 |
 | `target` | integer | 目標值。 |
@@ -757,6 +788,10 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 `GET /feelings` 回傳 `Feelings[]`。`offset` 預設 0、`limit` 預設 100；缺漏或非整數值使用預設值。沒有明確的上下限調整，請使用非負位移與正數筆數。排除已刪除感想，依 App 的感想排序偏好（`createTime` 遞增／遞減）排列，不能透過請求指定排序或時間範圍。
 
+關聯的秘密成就尚未解鎖時，支援 `achievement.secret_masked` 的手機會將 `title` 顯示為 `???`，使用者填寫的 `content` 維持原樣。舊連線缺少此功能時，無法保證標題會被遮蔽。
+
+`feeling.edit_fields`, `feeling.image_patch` — `type=3` → `relateId` + `usageCount`.
+
 ```json
 {"code":200,"message":"success","data":[{"id":1,"content":"A good day","isFav":false,"title":"Read","time":1700000000000,"attachments":[],"type":0}]}
 ```
@@ -772,15 +807,28 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `time` | integer | 建立時間，Unix 毫秒。 |
 | `attachments` | string[] | 可讀取的附件 URI；僅包含存在且非空的檔案。 |
 | `type` | integer | 0 任務；1 成就；2 獨立感想。 |
+| `relateId` | integer / `null` | 關聯對象 ID。使用物品時為商品 ID，獨立感想為 `null`。 |
+| `usageCount` | integer / `null` | `type=3` — 使用物品的數量 |
+| `updateTime` | integer / `null` | Unix ms. 更新時間，無法取代修訂標記。 |
+| `revision` | string / `null` | 內文與關聯資訊 → `expected_revision` |
+| `imageRevision` | string / `null` | 圖片清單 → `expected_image_revision` `3` — 使用物品 |
 
 ## 番茄鐘紀錄 :id=get-pomodoro-records
 
-`GET /pomodoro_records` 回傳 `PomodoroRecord[]`。`offset` 預設 0、`limit` 預設 100，沒有明確上下限。選用的 `time_range_start`／`time_range_end` 為 Unix 毫秒；只有兩者都能解析為 64 位元整數且起點小於終點時，SDK 才轉送範圍，否則會靜默忽略。
+省略 `include_start` 或傳入 `false` 時適用以下預設規則。 `GET /pomodoro_records` 回傳 `PomodoroRecord[]`。`offset` 預設 0、`limit` 預設 100，沒有明確上下限。選用的 `time_range_start`／`time_range_end` 為 Unix 毫秒；只有兩者都能解析為 64 位元整數且起點小於終點時，SDK 才轉送範圍，否則會靜默忽略。
 
-無範圍時，回傳已結束、未刪除、`startTime != endTime` 且 `endTime` 為正數的紀錄，依 `endTime DESC, startTime DESC, id DESC` 排序。有效範圍選取 `start < endTime <= end` 並排除已刪除紀錄。
+無範圍時，回傳已結束、未刪除、`startTime != endTime` 且 `endTime` 為正數的紀錄，依 `endTime DESC, startTime DESC, id DESC` 排序。有效範圍選取 `start < endTime <= end` (`include_start=false`) 並排除已刪除紀錄。
+
+傳入 `include_start=true` 時，必須同時提供兩個有效的整數時間戳記，且符合 `time_range_start < time_range_end`。起點可以是 `0`。範圍缺漏或無效時請求失敗。
+
+`pomodoro.include_start` — 僅影響有效時間範圍內的專注紀錄。預設不含起點，開啟後包含起點。 `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
+
+```text
+GET /pomodoro_records?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
+```
 
 > [!WARNING]
-> 舊版實作的日期範圍分支將 `limit`、`offset` 反向傳給 DAO，也未指定排序。本機人升原始碼已改用具名參數，分頁結果依 `endTime DESC, startTime DESC, id DESC` 排序；此本機修正尚未發布。在確認已安裝的人升版本包含修正前，若需要可靠分頁，請省略範圍並在用戶端篩選回傳紀錄。
+> 部分舊版依時間分頁時可能遺漏紀錄。若無法確認版本行為，請省略時間範圍，分頁讀取後在本機篩選。
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"startTime":1700000000000,"endTime":1700001500000,"duration":1500000,"reward":1.0}]}
@@ -795,6 +843,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `endTime` | integer or null | 結束時間，Unix 毫秒。 |
 | `duration` | integer | 毫秒：若儲存的 `lastTime` 非零則使用該值，否則為結束減開始時間。 |
 | `reward` | number | 番茄獎勵數：放棄為 0；半個番茄為 0.5 × 倍率；其他為倍率。 |
+| `taskId` | integer / `null` | 關聯任務 ID |
 
 ## 倉庫紀錄 :id=get-inventory-records
 
@@ -841,17 +890,18 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 ## 等級定義 :id=get-level-defines
 
-`GET /level_defines` 回傳單一 `LevelDefines` 物件，沒有參數。自訂等級模式啟用時使用自訂定義，否則使用內建定義。
+`GET /level_defines` → `LevelDefines`. `level_define.source` — `GET /level_defines?source=builtin`, `GET /level_defines?source=custom`. 預設讀取目前生效的等級定義。可指定內建或自訂，讀取不會切換模式。
 
 ```json
-{"code":200,"message":"success","data":{"custom":true,"levels":[{"id":1,"levelStart":1,"levelEnd":10,"perLevelExp":100}]}}
+{"code":200,"message":"success","data":{"custom":true,"activeCustom":false,"levels":[{"id":1,"levelStart":1,"levelEnd":10,"perLevelExp":100}]}}
 ```
 
 ### LevelDefines :id=model-level-defines
 
 | 欄位 | JSON 型別 | 含義 |
 | --- | --- | --- |
-| `custom` | boolean | 自訂等級模式。 |
+| `custom` | boolean | 本次回傳的是自訂等級。 |
+| `activeCustom` | boolean | 目前啟用了自訂等級。 |
 | `levels` | LevelDefine[] | 等級範圍。 |
 
 ### LevelDefine :id=model-level-define
@@ -867,10 +917,18 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 ## 統計 :id=get-statistics
 
-`GET /statistics` 回傳單一 `Statistics` 物件。選用的 `time_range_start`／`time_range_end` 為 Unix 毫秒；兩者有效且 start < end 才由 SDK 轉送，否則不傳範圍。未指定時，使用第一筆紀錄至今；沒有紀錄則使用最近 30 天。即使指定範圍，`usingDays`、`companionDays` 仍是累計值。其他指標由各自的 App 統計方法計算，不應假設所有查詢的邊界包含規則都相同。
+省略 `include_start` 或傳入 `false` 時適用以下預設規則。 `GET /statistics` 回傳單一 `Statistics` 物件。選用的 `time_range_start`／`time_range_end` 為 Unix 毫秒；兩者有效且 start < end 才由 SDK 轉送，否則不傳範圍。未指定時，使用第一筆紀錄至今；沒有紀錄則使用最近 30 天。即使指定範圍，`usingDays`、`companionDays` 仍是累計值。其他指標由各自的 App 統計方法計算，不應假設所有查詢的邊界包含規則都相同。
+
+傳入 `include_start=true` 時，必須同時提供兩個有效的整數時間戳記，且符合 `time_range_start < time_range_end`。起點可以是 `0`。範圍缺漏或無效時請求失敗。
+
+`pomodoro.include_start` — 僅影響有效時間範圍內的專注紀錄。預設不含起點，開啟後包含起點。 `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
+
+```text
+GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
+```
 
 ```json
-{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":4,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
+{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
 ```
 
 ### Statistics :id=model-statistics
@@ -880,6 +938,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `start` | integer or null | 實際範圍起點，Unix 毫秒。 |
 | `end` | integer or null | 實際範圍終點，Unix 毫秒。 |
 | `tomatoes` | integer | 番茄獲得數統計。 |
+| `tomatoesExact` | number / `null` | 保留半個番茄，舊欄位無條件捨去小數。 `tomatoesExact=3.5` → `tomatoes=3`. |
 | `pomodoroMinutes` | integer | 專注時間，單位為分鐘。 |
 | `focusCount` | integer | 專注次數。 |
 | `tasksCompleted` | integer | 完成率統計使用的已完成任務數。 |
@@ -896,7 +955,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 `GET /info` 回傳 `Info`。雲人升會在 App／Provider 資訊中加入自身已安裝的版本；沒有參數。
 
 ```json
-{"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example"}}
+{"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example","capabilities":["history.search","cloud.batch_results"]}}
 ```
 
 ### Info :id=model-info
@@ -908,6 +967,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `apiVersion` | integer | 人升 API 版本。 |
 | `cloudVersion` | integer | 已安裝雲人升的版本代碼。 |
 | `cloudVersionName` | string | 已安裝雲人升的版本名稱。 |
+| `capabilities` | string[] | 手機與雲人升共同支援的功能，另加雲端提供的 `cloud.batch_results`。若缺少欄位，請勿假定支援。 |
 
 ### GET /coin :id=get-coin
 
@@ -927,6 +987,8 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `POST /api` | JSON `RawQueryVo` | 先處理所有 `urls`，再處理存在的 `url`，回傳字串 `success`；空物件也成功。 |
 | `GET /api/contentprovider` | 可重複且經 URL 編碼的查詢參數 `url` | 同步呼叫 Provider，依序回傳 `CallUrlResult[]`；沒有 URL 時回傳錯誤包裝（`No url found`）。 |
 | `POST /api/contentprovider` | JSON `RawQueryVo` | 先呼叫所有 `urls`，再呼叫 `url`，回傳 `CallUrlResult[]`；空物件回傳空陣列。 |
+
+較長的備註、物品效果和批次操作請使用 JSON `POST`。舊版用戶端會將編碼後的完整網址放在 `GET` 參數中。此版雲人升可接收最長 64 KiB 的請求行，舊版可能在轉送前回傳 HTTP 400。若未收到回覆，請先核對結果再決定是否重送。
 
 JSON POST 請設定 `Content-Type: application/json`。GET 查詢內須將完整 URL 編碼，保留內部 `&`、`?`、`+` 及百分比編碼。Activity 橋接成功只表示已派送，不代表人升動作已完成。ContentProvider 方法需要在人升授予雲人升權限，支援情況依 URL Scheme 方法而定。呼叫依序執行；後續呼叫拋錯不會回復先前效果。
 
@@ -952,6 +1014,7 @@ Provider 橋接回應（示意結果）：
 | --- | --- | --- |
 | `url` | string or null | 選用的單一 URL。 |
 | `urls` | string[] or null | 選用的 URL 清單，先於 `url` 處理。 |
+| `detailed` | boolean | `POST /api/contentprovider`, `cloud.batch_results`, `false`. 依呼叫順序從零編號。僅在請求本文中啟用，預設關閉。 |
 
 ### CallUrlResult :id=model-call-url-result
 
@@ -959,6 +1022,21 @@ Provider 橋接回應（示意結果）：
 | --- | --- | --- |
 | `url` | string | 提交的 URL。 |
 | `result` | object or null | 轉換後的 Provider Bundle；null 本身不會讓 HTTP 包裝失敗。 |
+| `index` | integer | `detailed=true`. `urls[0]` → `0`, …, `url` → `urls.length` |
+| `state` | string | `detailed=true`. `returned`, `failed`, `unknown`, `skipped` |
+
+```json
+{"detailed":true,"urls":["lifeup://api/query?key=coin","lifeup://api/query?key=atm"]}
+```
+
+```json
+{"code":200,"message":"success","data":[{"index":0,"state":"returned","url":"lifeup://api/query?key=coin","result":{"value":50,"api_result":true}},{"index":1,"state":"unknown","url":"lifeup://api/query?key=atm","result":null}]}
+```
+
+- `returned` — 已收到回覆，仍須檢查執行結果。 `result.error_code`, `result.api_result`.
+- `failed` — `api_result=false`. 方法明確失敗，繼續下一筆。
+- `unknown` — `result=null`. 結果不明，停止後續呼叫。請先核對，切勿重送整批。
+- `skipped` — 未執行。
 
 Bundle 轉換保留 Int／Long／Double／String／Boolean 與巢狀 Bundle。陣列會轉成字串陣列；其他型別轉為 `toString()` 字串（包含 Bundle 的 null 變成字串 `"null"`）。即使外層 code 200，也須檢查 `result` 內的方法失敗欄位。
 
@@ -976,14 +1054,14 @@ curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin
 
 ### POST /files/upload :id=files-upload
 
-傳送 `multipart/form-data`。不論欄位名稱為何，所有檔案部分都會接受；其他表單部分忽略。快取檔案使用原始檔名，缺漏時使用 `uploaded_image_<time>.jpg`。回傳可讀取 content URI 字串陣列。上傳僅提供後續 API 使用的 URI，不會自動附加至商品或任務。沒有檔案回傳 `No files received` 錯誤包裝。
+`multipart/form-data` → `string[]`. 每個檔案以獨立名稱串流寫入快取，同名檔案不會互相覆寫。忽略非檔案欄位。回傳 URI 陣列，需另行關聯。 `upload-*.jpg` / `upload-*.png`. `0` → `No files received`.
 
 ```bash
 curl -X POST "$BASE/files/upload" -F 'file=@image.png'
 ```
 
 ```json
-{"code":200,"message":"success","data":["content://example.fileprovider/cache/image.png"]}
+{"code":200,"message":"success","data":["content://net.lifeupapp.lifeup.http.fileprovider/temp_files/upload-123.png"]}
 ```
 
 ## 備份匯出與匯入 :id=files-backup
@@ -992,13 +1070,21 @@ curl -X POST "$BASE/files/upload" -F 'file=@image.png'
 
 透過 Provider 建立備份。`withMedia` 預設 `true`；提供時，不分大小寫的 `true` 視為真，其他值為假。回傳轉換後的 Bundle，目前包含 `backup_file_uri`，可透過 `/files/{url}` 下載。雖然方法為 GET，此介面仍會建立匯出檔。必須檢查可能存在的 Provider API 狀態／錯誤欄位；空 URI 表示未產生可用檔案，null 結果則轉為錯誤。
 
+`backup.options` — 預設值 → `withMedia=true`, `includeAccountSensitiveInfo=true`, `includeEmojiImages=false`. 兩個新選項僅接受小寫布林值，否則回傳 HTTP 400。舊版請省略兩項並沿用原預設值，請勿假定已移除敏感資訊。 明確傳入任一項時，雲人升要求手機支援並核對三項實際值，未回覆或不一致時回傳錯誤。關閉媒體後不含表情圖片。
+
+```text
+GET /data/export?withMedia=true&includeAccountSensitiveInfo=false&includeEmojiImages=true
+```
+
 ```json
-{"code":200,"message":"success","data":{"backup_file_uri":"content://example.provider/backup/LifeUpExportBackup.zip","api_result":true}}
+{"code":200,"message":"success","data":{"withMedia":true,"includeAccountSensitiveInfo":false,"includeEmojiImages":true,"backup_file_uri":"content://example.provider/cache/LifeUpExport-123.zip","api_result":true}}
 ```
 
 ### POST /data/import :id=files-import
 
-以 `multipart/form-data` 傳送備份檔；若有多個檔案，以最後一個為準，不檢查欄位名稱。預設檔名為 `backup.lfbak`。選用的 `description` 會被讀取但不生效。雲人升快取檔案後啟動人升備份畫面；回應僅確認上傳及畫面啟動，**不代表還原完成**。沒有檔案回傳 `No file received`。
+使用 `multipart/form-data` 上傳。雲人升分開儲存每次上傳的檔案，只將最後一個交給人升，並忽略其他表單欄位。資料庫保留 `.db` 副檔名（`import-*.db`），壓縮檔則使用 `.lfbak`（`import-*.lfbak`）。
+
+預設使用 `.lfbak`。僅當 `/info` 包含 `backup.import_legacy` 時提供舊版 `.db` 和 `.zip` 選項。請讓雲人升保持在前景。HTTP 200 且 `code=200` 代表雲人升已要求 Android 開啟檔案，仍須在手機上確認還原並查看結果。HTTP 422 代表無法交給人升開啟。表單沒有檔案欄位時會傳回 `No file received`。
 
 ```bash
 curl -X POST "$BASE/data/import" -F 'file=@backup.lfbak'

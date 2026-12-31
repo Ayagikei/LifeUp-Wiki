@@ -24,6 +24,9 @@ We built a lightweight desktop client for LifeUp based on LifeUp APIs. It suppor
   - Export feelings to Markdown files
   - Add tasks (not all in-app options are covered yet)
 
+> [!NOTE]
+> **Development preview** — LifeUp Desktop 2.0 is still in development. The local focus timer works offline. Syncing and reading data require a connection to the paired phone. On older versions, make changes such as removing a recurring task’s end condition on the phone.
+
 <br/>
 
 ## Download

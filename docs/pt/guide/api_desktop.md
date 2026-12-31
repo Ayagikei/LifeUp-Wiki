@@ -24,6 +24,9 @@ Construímos um cliente desktop leve para o LifeUp com base nas APIs do LifeUp. 
   - Exportar Reflexões para arquivos Markdown
   - Adicionar Tarefas (nem todas as opções do App estão cobertas ainda)
 
+> [!NOTE]
+> **Prévia** — O LifeUp Desktop 2.0 ainda está em desenvolvimento. O temporizador de foco funciona offline no computador. Para sincronizar e ler dados, é preciso se conectar ao celular pareado. Nas versões anteriores, faça alterações como remover a condição de término de uma tarefa recorrente pelo celular.
+
 <br/>
 
 ## Download

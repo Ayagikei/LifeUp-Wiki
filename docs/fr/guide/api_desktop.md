@@ -24,6 +24,9 @@ Nous avons créé un client bureau léger pour LifeUp basé sur les API LifeUp. 
   - Exporter les Émotions en fichiers Markdown
   - Ajouter des Tâches (toutes les options in-app ne sont pas encore couvertes)
 
+> [!NOTE]
+> **Aperçu** — LifeUp Desktop 2.0 est encore en développement. Le minuteur de concentration fonctionne hors ligne sur l’ordinateur. La synchronisation et la lecture des données nécessitent une connexion au téléphone associé. Avec les anciennes versions, effectuez certaines modifications sur le téléphone, comme la suppression de la condition de fin d’une tâche récurrente.
+
 <br/>
 
 ## Téléchargement

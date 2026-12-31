@@ -1,5 +1,7 @@
 # HTTP 接口与参数参考 :id=http-query-reference
 
+**2026-12-29 / LifeUp 1.109.6 / Cloud 4.0.0** — 开发分支。先查 `/info`，旧版 `3.0.8` 沿用原行为。
+
 本参考集中说明云人升的请求参数和完整 HTTP 响应模型。安装、授权和连接步骤见[云人升介绍](/guide/api_cloud)。新增流水接口需要人升 **1.106.0+** 和云人升 **3.0.0+**，可通过 `/info` 确认已安装版本。本参考描述当前源码契约，不代表某个版本已在所有渠道发布。
 
 `effects`, `background`, `schemeFrequency`: **LifeUp 1.109.6+ / Cloud 3.0.8+**. `iconUrl`, `backgroundUrl`: **@lifeup/mcp 0.1.8+** (`detail=true`).
@@ -28,6 +30,8 @@
 MCP 使用独立的客户端/工具表示，见 [MCP 区别](#mcp-differences)和 [MCP 指南](/guide/api_mcp)。
 
 ## 接入方式与数据表示 :id=representations
+
+云人升通过 mDNS 的 `_lifeup._tcp` 广播服务。TXT `port` 是 HTTP 端口，`ipv4` 仅在有本地 IPv4 时提供。IPv6 和端口一起使用时请加方括号，例如 `[fd00::31]:13276`。桌面端自动发现使用局域网 IPv4，也可在地址栏粘贴完整的地址和端口。
 
 | 接口 | 数据表示 | 注意事项 |
 | --- | --- | --- |
@@ -102,7 +106,7 @@ HTTP JSON 共用 `HttpResponse<T>` 包装：
 | HTTP 接口 | 分页 | 日期范围 | 其他筛选 |
 | --- | --- | --- | --- |
 | `/tasks`、`/tasks/{categoryId}` | 不分页，返回完整数组 | 不支持 | 路径中的可选分类 |
-| `/history` | 服务端 `offset` / `limit` | 不支持 | 可选 `gid` |
+| `/history` | `offset` / `limit`, `before_time` + `before_id` | `time_range_start` / `time_range_end` | `gid`, `q`, `include_rewards` [→](#get-history) |
 | `/feelings` | 服务端 `offset` / `limit` | 不支持 | 见[感想](#get-feelings) |
 | `/pomodoro_records`、`/coin_records`、`/inventory_records`、`/exp_records`、`/step_records` | 服务端 `offset` / `limit` | `time_range_start` / `time_range_end` | 见各接口 |
 | `/statistics` | 不分页，返回单个对象 | `time_range_start` / `time_range_end` | 聚合查询 |
@@ -112,7 +116,9 @@ HTTP JSON 共用 `HttpResponse<T>` 包装：
 
 除[带时间过滤的番茄记录限制](#get-pomodoro-records)外，每页成功后，将 `offset` 增加本页返回的记录数。当记录数小于实际生效的页大小时结束（使用 `1..100` 时就是请求的 `limit`，但不包括带时间过滤的番茄记录）。不要把 Provider 限制后的页误认为末页。超出末尾的空页属于正常结果。多次分页请求不会建立快照：查询过程中记录仍可能变化。
 
-当前 HTTP SDK 仅在日期边界**均可解析为整数且 `start < end`** 时向下传递筛选条件。单边、无法解析或逆序的边界会导致不带日期过滤的查询，不能依赖报错来发现此类问题。发送前应自行校验两个边界。流水参考页说明对应接口的边界包含规则。
+- [`/history`](#get-history) — 允许只传起点或终点，包含指定的边界。
+- `/exp_records`, `/coin_records`, `/inventory_records`, `/step_records` — 当前 HTTP SDK 仅在日期边界**均可解析为整数且 `start < end`** 时向下传递筛选条件。单边、无法解析或逆序的边界会导致不带日期过滤的查询，不能依赖报错来发现此类问题。发送前应自行校验两个边界。流水参考页说明对应接口的边界包含规则。
+- [`/pomodoro_records`](#get-pomodoro-records), [`/statistics`](#get-statistics) — 传入 `include_start=true` 时，必须同时提供两个有效的整数时间戳，满足 `time_range_start < time_range_end`。起点可以是 `0`。范围缺失或无效时请求失败。 省略 `include_start` 或传入 `false` 时适用以下默认规则。 `start < end` → `(start, end]`.
 
 ## MCP 的区别 :id=mcp-differences
 
@@ -133,7 +139,7 @@ SDK 使用同一个序列化 `Task` 类提供两种视图。本页用 `Task` 表
 
 ### Task / HistoryRecord 字段 :id=task-fields
 
-下列所有字段都会出现在当前 HTTP 对象中。Provider 缺失的值通常会转换为表中的回退值；出现回退值不能证明源数据原本包含该值。
+`Task` / `HistoryRecord`
 
 | 字段 | JSON 类型 | 含义 / 回退值 |
 | --- | --- | --- |
@@ -167,6 +173,18 @@ SDK 使用同一个序列化 `Task` 类提供两种视图。本页用 `Task` 表
 | `countProgress` | `TaskCountProgress` 或 `null` | 可用时的计数进度快照；两种视图均可能包含。 |
 | `repeatEndCondition` | `TaskRepeatEndCondition` 或 `null` | `/tasks` 中的重复结束规则；`/history` 中始终为 `null`。 |
 | `background` | `TaskBackground` 或省略 | **v1.109.6+**，**仅 `/tasks`**。当前任务自定义背景（非全局/历史）。未导出时省略；缺失**不能**证明 App 内无任务背景（旧端或无法导出）。`/history` 不含此键。 |
+
+`/tasks`, `/tasks/{categoryId}`, `/smart_lists/{type}/tasks` — `task.edit_fields`, `task.relative_reminder`. 以下编辑字段按需返回，缺失时请保留原值。
+
+| 字段 | JSON 类型 | 含义 / 回退值 |
+| --- | --- | --- |
+| `taskType` | integer | `0`–`4` → 普通、计数、惩罚、API、计时 |
+| `startAtDeadline` | boolean | `task.edit_fields` — 截止日当天开始。修改截止日期后重新计算开始时间。 |
+| `currentCycle`, `isAutoStart`, `isTeamTask` | integer, boolean, boolean | 当前周期、自动开始、团队任务 |
+| `isAffectShopReward`, `enableProportionalSettlement` | boolean | `taskType=1` — 计数影响物品奖励、按比例结算 |
+| `expectedFocusMinutes` | integer | `taskType=4` — 预计专注分钟数 |
+| `reminderBeforeStartMillis`, `reminderBeforeDeadlineMillis` | integer | 相对开始和截止时间提前提醒的毫秒数 |
+| `autoUseItem`, `writeFeelings` | boolean | 自动使用物品、填写感想 |
 
 > [!NOTE]
 > **v1.109.6+ 可选字段：** 旧端上 `effects` 可能为 JSON `null`（不可用）而非 `[]`（无效果）。`background`、`schemeFrequency` 未导出时整键省略；缺少 `background` **不能**证明 App 内无任务背景。`/history` 不变，不增加 `background` / `schemeFrequency`。
@@ -281,7 +299,7 @@ SDK 使用同一个序列化 `Task` 类提供两种视图。本页用 `Task` 表
 
 ### GET /tasks 与 /tasks/{categoryId} :id=get-tasks
 
-查询当前的**未完成**任务列表，可选按分类/清单限制范围。结果为完整数组，并非服务端分页响应。已完成、已逾期和已放弃记录归入 `/history`。
+查询当前的**未完成**任务列表，可选按分类/清单限制范围。结果为完整数组，并非服务端分页响应。已完成、已逾期和已放弃记录归入 `/history`。 [`task.edit_fields`](#task-fields)
 
 | 参数 | 位置 | 类型 | 必需 | 默认值 / 行为 |
 | --- | --- | --- | --- | --- |
@@ -320,7 +338,7 @@ GET http://{host:port}/tasks/1
 
 ### GET /smart_lists/{type}/tasks :id=get-smart-list-tasks
 
-按 App 的日/周/月规则查询**未完成**的智能清单任务。不要求在 App 中启用智能清单，也不要求事先知道智能清单的分类 ID。响应为与 [GET /tasks](#get-tasks) 相同的扁平 `Task[]`；每条任务的 `categoryId` 仍为其所属普通清单 ID。本接口为只读：不会创建、启用或恢复智能清单分类，也不会修改清单偏好；App 的周起始、日期与冷冻任务规则不变。
+按 App 的日/周/月规则查询**未完成**的智能清单任务。不要求在 App 中启用智能清单，也不要求事先知道智能清单的分类 ID。响应为与 [GET /tasks](#get-tasks) 相同的扁平 `Task[]`；每条任务的 `categoryId` 仍为其所属普通清单 ID。本接口为只读：不会创建、启用或恢复智能清单分类，也不会修改清单偏好；App 的周起始、日期与冷冻任务规则不变。 [`task.edit_fields`](#task-fields)
 
 | 参数 | 位置 | 类型 | 必需 | 默认值 / 行为 |
 | --- | --- | --- | --- | --- |
@@ -347,19 +365,25 @@ SDK：`TasksApi.listSmartListTasks(SmartListType.DAILY)`（亦可用 `WEEKLY`、
 
 ### GET /history :id=get-history
 
-查询可见的已结束任务记录，包含已完成、已逾期和已放弃任务，排除已删除的历史记录。
+查询可见的已结束任务记录，包含已完成、已逾期和已放弃任务，排除已删除的历史记录。 `history.search` → `q`, `include_rewards`, `time_range_start`, `time_range_end`, `before_time`, `before_id`.
 
 | 参数 | 位置 | 类型 | 必需 | 默认值 / 行为 |
 | --- | --- | --- | --- | --- |
 | `offset` | 查询 | 整数 | 否 | `0`；跳过的记录数，从零开始。 |
 | `limit` | 查询 | 整数 | 否 | `100`；请请求正数页大小，建议 `1..100`。 |
 | `gid` | 查询 | 整数 | 否 | 默认不按组筛选；提供时选择该任务组跨周期的记录。 |
+| `q` | 查询 | string | 否 | 搜索任务名、备注和子任务。忽略首尾空白。 |
+| `include_rewards` | 查询 | boolean | 否 | `false`. 仅当 `q` 非空时也搜索奖励属性和物品名。 |
+| `time_range_start`, `time_range_end` | 查询 | int64 | 否 | `start <= end`. 按结束时间筛选，Unix 毫秒，起止均包含，可单独传。 |
+| `before_time`, `before_id` | 查询 | int64 | 否 | `endTime`, `id`. 下一页传上页末条记录的两个值，排除该记录并忽略 `offset`。 |
 
-HTTP 解析器会将无法解析的 `offset` / `limit` 回退为 `0` / `100`，忽略无法解析的 `gid`。此路由不会限制已解析数值的范围。请自行校验偏移量非负、页大小为正。**不支持** `time_range_start` / `time_range_end`，提供它们不会筛选历史记录。
+`history.search` — 时间或游标不是整数，或游标缺一项，返回 HTTP 400。分页期间数据可能变化，按 `id` 去重。 `offset` → `0`, `limit` → `100`, `gid` → `null`.
 
 ```text
 GET http://{host:port}/history?offset=0&limit=100
 GET http://{host:port}/history?offset=0&limit=100&gid=10
+GET http://{host:port}/history?q=Read&include_rewards=true&time_range_start=1792022400000&time_range_end=1792108799999&limit=20
+GET http://{host:port}/history?q=Read&include_rewards=true&time_range_start=1792022400000&time_range_end=1792108799999&limit=20&before_time=1792072800000&before_id=100
 ```
 
 **响应：** `HttpResponse<HistoryRecord[]>`，采用 [Task/History 传输字段](/guide/api-reference?id=task-fields)。`HistoryRecord` 是本说明对 SDK `Task` 模型历史视图的称呼。此视图中 `repeatEndCondition` 为 `null`，`countProgress` 可能有值。保存的 `endTime` 需结合 `status` 解读。
@@ -381,7 +405,7 @@ GET http://{host:port}/history?offset=0&limit=100&gid=10
 }
 ```
 
-**排序：** 按保存的结束日期降序，最新记录在前。结束日期相同时，没有文档约定的次级排序。分页不是快照；收集报表期间应避免编辑数据，合并多页时按 `id` 去重。
+`history.search` — `endTime DESC, id DESC`. `before_time` + `before_id` → `(endTime, id) < (before_time, before_id)`.
 
 **分页与空结果：** 采用[通用分页流程](/guide/api-reference?id=pagination)。成功的空数组表示当前页/组没有匹配的可见记录，也包括 `offset` 超出末尾的情况。这不能证明从未发生活动：已删除记录被排除，接口也没有完整性标志。任何请求失败时，应报告数据不可用/不完整，而不是零任务。适用[通用错误说明](/guide/api-reference?id=response-errors)。
 
@@ -518,6 +542,8 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 `GET /items` 返回 `ShopItem[]`。可重复提供查询参数 `id` 选择商品，例如 `/items?id=1&id=2`。非整数值会被丢弃；不存在的 ID 会被跳过，有效 ID 按请求顺序返回，重复 ID 也可能产生重复结果。如果提供的 ID 全部无效，SDK 不发送 ID 过滤，返回普通商品列表。本接口不分页。
 
+`item.inventory` — `GET /items?inventory=true`, `GET /items/{listId}?inventory=true`. `ownNumber > 0`. 只列持有的物品，包含已下架的物品。指定 `id` 时也会过滤。
+
 `GET /items/{listId}` 返回某个**分类**下的 `ShopItem[]`，并非单件商品。`listId` 是有符号 64 位分类 ID，`-1` 表示全部；路径值无效时回退为全部。普通列表排除下架/删除商品（`isDel=0`），并按 App 配置的商店/分类排序。按商品 ID 查询可独立于普通列表过滤取得商品。
 
 ```json
@@ -539,7 +565,8 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `price` | 整数 | 金币价格。 |
 | `order` | 整数 | 分类内保存的排序值。 |
 | `disablePurchase` | 布尔值 | 是否禁止购买。 |
-| `maxPurchaseNumber` | 整数或 null | 根据可用金币、信用额度及有限库存计算；禁止购买时为 0，免费且不限库存时可为 2147483647。此计算不检查所有购买限制规则。 |
+| `maxPurchaseNumber` | 整数或 null | `item.purchase_preview` — 根据余额、信用额度、库存、禁购和限购规则预估。购买时重新判定。 |
+| `purchaseLimitType` | integer / `null` | 进一步降低可购数量的限制类型。 `purchaseLimitType=30` — 剩余持有容量限制可购数量，已满时可购数量为零。 |
 | `titleColorString` | 字符串或 null | 自定义标题颜色。 |
 | `actionText` | 字符串或 null | 自定义使用按钮文字。 |
 | `unlist` | 布尔值 | 下架/删除标记；普通列表结果通常为 false。 |
@@ -590,7 +617,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 ## 属性与属性分组 :id=get-skills
 
-`GET /skills` 返回 `Skill[]`，无参数，不分页。排除隐藏/删除的属性，使用保存的排序。**v1.109.6+** 另含 Provider 的 `groupId`、`status`；旧 Provider 无对应列时 HTTP 为 `null`（未知，不等于 `0`）。
+`GET /skills` → `Skill[]`. `skill.include_hidden` — `GET /skills?include_hidden=true`. 默认按保存顺序返回可见属性，不分页。可选查隐藏属性，包括旧版隐藏的内置属性。已删除的自定义属性不返回。 `groupId`, `status` (1.109.6+).
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"name":"Strength","desc":"","icon":"","order":0,"color":-65536,"exp":150,"level":2,"untilNextLevelExp":50,"currentLevelExp":50,"type":1}]}
@@ -660,6 +687,10 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `unlockedTime` | 整数或 null | 解锁时间，Unix 毫秒时间戳。 |
 | `items` | RewardItem[] 或 null | 完整商品奖励列表；当前解析器在商品 JSON 缺失/无效时返回空数组。 |
 | `color` | 字符串或 null | 自定义标题颜色。 |
+| `secret`, `secretMasked` | boolean / `null` | `achievement.secret_masked` — `secret=true` + `status=0` → `secretMasked=true`. 秘密成就锁定时，名称为 `???`，进度和奖励为占位值，条件列表为空。 |
+| `skills` | integer[] / `null` | 奖励属性 ID |
+| `autoUseItem`, `writeFeeling` | boolean / `null` | 自动使用物品、填写感想 |
+| `unclaimedCount` | integer / `null` | 未领取的奖励次数 |
 
 商品奖励复用公共 [RewardItem](#reward-item) 模型。
 
@@ -697,7 +728,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 | 字段 | JSON 类型 | 含义 |
 | --- | --- | --- |
-| `id` | 整数或 null | 条件 ID。 |
+| `id` | 整数或 null | 条件 ID。 `achievement.condition_ids`. `secretMasked=true` → `[]`. |
 | `type` | 整数 | 条件代码，见下文。 |
 | `relatedId` | 整数 | 按条件指向关联任务/商品/属性。 |
 | `target` | 整数 | 目标值。 |
@@ -759,6 +790,10 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 `GET /feelings` 返回 `Feelings[]`。查询参数 `offset` 默认 0，`limit` 默认 100，缺失/非整数值使用默认值；本接口没有显式钳制，请使用非负偏移和正数页大小。排除已删除感想，按 App 保存的感想排序偏好（`createTime` 升序或降序）返回，排序不能通过请求参数改变。没有时间过滤参数。
 
+关联的秘密成就尚未解锁时，支持 `achievement.secret_masked` 的手机会将 `title` 显示为 `???`，用户填写的 `content` 保持原样。旧连接缺少该能力时，无法保证标题会被遮蔽。
+
+`feeling.edit_fields`, `feeling.image_patch` — `type=3` → `relateId` + `usageCount`.
+
 ```json
 {"code":200,"message":"success","data":[{"id":1,"content":"A good day","isFav":false,"title":"Read","time":1700000000000,"attachments":[],"type":0}]}
 ```
@@ -774,15 +809,28 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `time` | 整数 | 创建时间，Unix 毫秒时间戳。 |
 | `attachments` | 字符串数组 | 存在且非空的附件文件的可读取 URI。 |
 | `type` | 整数 | 0 任务；1 成就；2 独立感想。 |
+| `relateId` | integer / `null` | 关联对象 ID。使用物品时为商品 ID，独立感想为 `null`。 |
+| `usageCount` | integer / `null` | `type=3` — 使用物品的数量 |
+| `updateTime` | integer / `null` | Unix ms. 更新时间，不能替代修订标记。 |
+| `revision` | string / `null` | 正文和关联信息 → `expected_revision` |
+| `imageRevision` | string / `null` | 图片列表 → `expected_image_revision` `3` — 使用物品 |
 
 ## 番茄记录 :id=get-pomodoro-records
 
-`GET /pomodoro_records` 返回 `PomodoroRecord[]`。`offset` 默认 0、`limit` 默认 100，没有显式钳制。可选的 `time_range_start`、`time_range_end` 使用 Unix 毫秒；仅当两者都能解析为 64 位整数且开始小于结束时，SDK 才转发范围，否则静默忽略范围。
+省略 `include_start` 或传入 `false` 时适用以下默认规则。 `GET /pomodoro_records` 返回 `PomodoroRecord[]`。`offset` 默认 0、`limit` 默认 100，没有显式钳制。可选的 `time_range_start`、`time_range_end` 使用 Unix 毫秒；仅当两者都能解析为 64 位整数且开始小于结束时，SDK 才转发范围，否则静默忽略范围。
 
-不指定范围时，返回未删除、已结束、`startTime != endTime` 且 `endTime` 为正的记录，按 `endTime DESC, startTime DESC, id DESC` 排序。有效范围查询使用 `start < endTime <= end`，并排除已删除记录。
+不指定范围时，返回未删除、已结束、`startTime != endTime` 且 `endTime` 为正的记录，按 `endTime DESC, startTime DESC, id DESC` 排序。有效范围查询使用 `start < endTime <= end` (`include_start=false`)，并排除已删除记录。
+
+传入 `include_start=true` 时，必须同时提供两个有效的整数时间戳，满足 `time_range_start < time_range_end`。起点可以是 `0`。范围缺失或无效时请求失败。
+
+`pomodoro.include_start` — 仅影响有效时间范围内的专注记录。默认不含起点，开启后包含起点。 `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
+
+```text
+GET /pomodoro_records?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
+```
 
 > [!WARNING]
-> 旧实现中，日期范围分支传给 DAO 的 `limit`、`offset` 位置颠倒，且没有指定排序。本地人升源码已改为具名传参，并将分页结果按 `endTime DESC, startTime DESC, id DESC` 排序；此本地修复尚未发布。在确认已安装的人升版本包含修复前，需要可靠分页时请不传范围，取得记录后在客户端按时间过滤。
+> 部分旧版在按时间分页时可能错过记录。若无法确认版本行为，请不传时间范围，分页读取后在本地筛选。
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"startTime":1700000000000,"endTime":1700001500000,"duration":1500000,"reward":1.0}]}
@@ -797,6 +845,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `endTime` | 整数或 null | 结束时间，Unix 毫秒。 |
 | `duration` | 整数 | 毫秒时长：使用保存的非零 `lastTime`，否则为结束减开始。 |
 | `reward` | 数值 | 获得番茄数：放弃为 0；半个为 0.5 × 倍率；其他为倍率。 |
+| `taskId` | integer / `null` | 关联任务 ID |
 
 ## 仓库流水 :id=get-inventory-records
 
@@ -843,17 +892,18 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 ## 等级定义 :id=get-level-defines
 
-`GET /level_defines` 返回单个 `LevelDefines` 对象，无参数。启用自定义等级模式时使用自定义定义，否则使用内置定义。
+`GET /level_defines` → `LevelDefines`. `level_define.source` — `GET /level_defines?source=builtin`, `GET /level_defines?source=custom`. 默认读取当前生效的等级定义。可指定内置或自定义，读取不会切换模式。
 
 ```json
-{"code":200,"message":"success","data":{"custom":true,"levels":[{"id":1,"levelStart":1,"levelEnd":10,"perLevelExp":100}]}}
+{"code":200,"message":"success","data":{"custom":true,"activeCustom":false,"levels":[{"id":1,"levelStart":1,"levelEnd":10,"perLevelExp":100}]}}
 ```
 
 ### LevelDefines :id=model-level-defines
 
 | 字段 | JSON 类型 | 含义 |
 | --- | --- | --- |
-| `custom` | 布尔值 | 是否为自定义等级模式。 |
+| `custom` | 布尔值 | 本次返回的是自定义等级。 |
+| `activeCustom` | boolean | 当前启用了自定义等级。 |
 | `levels` | LevelDefine[] | 等级区间列表。 |
 
 ### LevelDefine :id=model-level-define
@@ -869,10 +919,18 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 ## 统计 :id=get-statistics
 
-`GET /statistics` 返回单个 `Statistics` 对象。可选 `time_range_start`、`time_range_end` 使用 Unix 毫秒，遵循相同的 SDK 转发规则：两者都有效且开始小于结束，否则不传范围。未指定范围时，App 使用首次记录时间至今；没有首次记录时使用最近 30 天。即使指定范围，`usingDays`、`companionDays` 仍为整个使用期间的累计值。其他指标由各自的 App 统计方法计算，不应假设所有底层指标查询都使用相同的边界包含规则。
+省略 `include_start` 或传入 `false` 时适用以下默认规则。 `GET /statistics` 返回单个 `Statistics` 对象。可选 `time_range_start`、`time_range_end` 使用 Unix 毫秒，遵循相同的 SDK 转发规则：两者都有效且开始小于结束，否则不传范围。未指定范围时，App 使用首次记录时间至今；没有首次记录时使用最近 30 天。即使指定范围，`usingDays`、`companionDays` 仍为整个使用期间的累计值。其他指标由各自的 App 统计方法计算，不应假设所有底层指标查询都使用相同的边界包含规则。
+
+传入 `include_start=true` 时，必须同时提供两个有效的整数时间戳，满足 `time_range_start < time_range_end`。起点可以是 `0`。范围缺失或无效时请求失败。
+
+`pomodoro.include_start` — 仅影响有效时间范围内的专注记录。默认不含起点，开启后包含起点。 `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
+
+```text
+GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
+```
 
 ```json
-{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":4,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
+{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
 ```
 
 ### Statistics :id=model-statistics
@@ -882,6 +940,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `start` | 整数或 null | 实际范围起点，Unix 毫秒。 |
 | `end` | 整数或 null | 实际范围终点，Unix 毫秒。 |
 | `tomatoes` | 整数 | 获得番茄数统计。 |
+| `tomatoesExact` | number / `null` | 保留半个番茄，旧字段向下取整。 `tomatoesExact=3.5` → `tomatoes=3`. |
 | `pomodoroMinutes` | 整数 | 专注分钟数。 |
 | `focusCount` | 整数 | 专注会话次数。 |
 | `tasksCompleted` | 整数 | 完成率统计所使用的已完成任务数。 |
@@ -898,7 +957,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 `GET /info` 返回 `Info`。云人升在 App/Provider 信息上补充自身已安装版本，无参数。
 
 ```json
-{"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example"}}
+{"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example","capabilities":["history.search","cloud.batch_results"]}}
 ```
 
 ### Info :id=model-info
@@ -910,6 +969,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `apiVersion` | 整数 | 人升 API 版本。 |
 | `cloudVersion` | 整数 | 已安装云人升的版本代码。 |
 | `cloudVersionName` | 字符串 | 已安装云人升的版本名称。 |
+| `capabilities` | string[] | 手机与云人升共同支持的能力，另加云端提供的 `cloud.batch_results`。缺失时不要假定支持。 |
 
 ### GET /coin :id=get-coin
 
@@ -929,6 +989,8 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `POST /api` | JSON `RawQueryVo` | 先处理所有 `urls`，再处理存在的 `url`；返回字符串 `success`。空输入对象也成功。 |
 | `GET /api/contentprovider` | 重复的 URL 编码查询参数 `url` | 同步调用 Provider，按给定顺序返回 `CallUrlResult[]`。缺少 URL 返回错误封装（`No url found`）。 |
 | `POST /api/contentprovider` | JSON `RawQueryVo` | 先调用所有 `urls`，再调用 `url`；返回 `CallUrlResult[]`。空对象返回空数组。 |
+
+长备注、物品效果和批量操作请使用 JSON `POST`。旧客户端把编码后的完整地址放在 `GET` 参数中。本版云人升可接收最长 64 KiB 的请求行，旧版可能在分发前返回 HTTP 400。没有收到回执时，请先核对结果，再决定是否重发。
 
 JSON POST 请求设置 `Content-Type: application/json`。URL 嵌入 GET 查询时，应对整个 URL 编码，保留其内部 `&`、`?`、`+` 和百分号编码的含义。Activity 桥接成功只表示已派发，不表示业务动作已完成。ContentProvider 方法需要云人升获得人升中的权限，支持情况取决于具体 URL Scheme 方法。调用按顺序执行；后续调用抛错时，之前的效果不会回滚。
 
@@ -954,6 +1016,7 @@ Provider 桥接响应（结果示例）：
 | --- | --- | --- |
 | `url` | 字符串或 null | 可选的单个 URL。 |
 | `urls` | 字符串数组或 null | 可选的 URL 列表；先于 `url` 处理。 |
+| `detailed` | boolean | `POST /api/contentprovider`, `cloud.batch_results`, `false`. 按调用顺序从零编号。只在请求体中启用，默认关闭。 |
 
 ### CallUrlResult :id=model-call-url-result
 
@@ -961,6 +1024,21 @@ Provider 桥接响应（结果示例）：
 | --- | --- | --- |
 | `url` | 字符串 | 提交的 URL。 |
 | `result` | 对象或 null | 转换后的 Provider Bundle；null 本身不会使 HTTP 封装失败。 |
+| `index` | integer | `detailed=true`. `urls[0]` → `0`, …, `url` → `urls.length` |
+| `state` | string | `detailed=true`. `returned`, `failed`, `unknown`, `skipped` |
+
+```json
+{"detailed":true,"urls":["lifeup://api/query?key=coin","lifeup://api/query?key=atm"]}
+```
+
+```json
+{"code":200,"message":"success","data":[{"index":0,"state":"returned","url":"lifeup://api/query?key=coin","result":{"value":50,"api_result":true}},{"index":1,"state":"unknown","url":"lifeup://api/query?key=atm","result":null}]}
+```
+
+- `returned` — 已收到回执，仍须检查业务结果。 `result.error_code`, `result.api_result`.
+- `failed` — `api_result=false`. 方法明确失败，继续下一条。
+- `unknown` — `result=null`. 结果不明，停止后续调用。请核对后再操作，不要重放整批。
+- `skipped` — 未执行。
 
 Bundle 转换保留 Int/Long/Double/String/Boolean 值和嵌套 Bundle。数组转换为字符串数组，其他类型转换为其 `toString()` 字符串（包括 Bundle 中的 null 值变为字符串 `"null"`）。即使外层 `code=200`，也必须检查 `result` 内的方法失败字段。
 
@@ -978,14 +1056,14 @@ curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin
 
 ### POST /files/upload :id=files-upload
 
-发送 `multipart/form-data`。接受所有文件部分，不检查字段名；忽略非文件表单部分。每个原始文件名用于缓存文件，没有名称时使用 `uploaded_image_<time>.jpg`。返回可读取的 content URI 字符串数组。上传只是为后续 API 调用提供文件 URI，不会自动附加到任务或商品。没有文件时返回包含 `No files received` 的错误封装。
+`multipart/form-data` → `string[]`. 每个文件以独立名称流式写入缓存，同名文件互不覆盖。忽略非文件字段。返回 URI 数组，需另行关联。 `upload-*.jpg` / `upload-*.png`. `0` → `No files received`.
 
 ```bash
 curl -X POST "$BASE/files/upload" -F 'file=@image.png'
 ```
 
 ```json
-{"code":200,"message":"success","data":["content://example.fileprovider/cache/image.png"]}
+{"code":200,"message":"success","data":["content://net.lifeupapp.lifeup.http.fileprovider/temp_files/upload-123.png"]}
 ```
 
 ## 备份导出与导入 :id=files-backup
@@ -994,13 +1072,21 @@ curl -X POST "$BASE/files/upload" -F 'file=@image.png'
 
 通过 Provider 创建备份。可选查询参数 `withMedia` 默认 `true`；提供参数时，不区分大小写的 `true` 表示 true，其他值均为 false。返回转换后的 Provider Bundle，目前包含 `backup_file_uri`，可用 `/files/{url}` 下载该 URI。**虽然 HTTP 方法为 GET，调用仍会创建导出文件。** 结果还可能包含 Provider API 状态/错误字段，必须检查。空的 `backup_file_uri` 表示没有产生可用文件；null 结果转换为错误。
 
+`backup.options` — 默认值 → `withMedia=true`, `includeAccountSensitiveInfo=true`, `includeEmojiImages=false`. 两个新选项只接受小写布尔值，否则返回 HTTP 400。旧版请省略两项并保留原默认值，不要假定已移除敏感信息。 明确传入任一项时，云人升要求手机支持并核对三项实际值，缺少回执或不一致时返回错误。关闭媒体后不含表情图片。
+
+```text
+GET /data/export?withMedia=true&includeAccountSensitiveInfo=false&includeEmojiImages=true
+```
+
 ```json
-{"code":200,"message":"success","data":{"backup_file_uri":"content://example.provider/backup/LifeUpExportBackup.zip","api_result":true}}
+{"code":200,"message":"success","data":{"withMedia":true,"includeAccountSensitiveInfo":false,"includeEmojiImages":true,"backup_file_uri":"content://example.provider/cache/LifeUpExport-123.zip","api_result":true}}
 ```
 
 ### POST /data/import :id=files-import
 
-通过 `multipart/form-data` 发送备份文件。存在多个文件部分时，最后一个生效，不检查字段名。默认文件名为 `backup.lfbak`。可选表单字段 `description` 会被读取，但不产生效果。云人升缓存文件后启动人升的备份 Activity；响应仅确认上传及 Activity 启动，**不表示恢复完成**。没有文件时返回 `No file received`。
+使用 `multipart/form-data` 上传。云人升分别存放每次上传的文件，只交接最后一个文件，忽略其他表单字段。数据库保留 `.db` 扩展名（`import-*.db`），压缩包使用 `.lfbak`（`import-*.lfbak`）。
+
+默认使用 `.lfbak`。仅当 `/info` 包含 `backup.import_legacy` 时提供旧版 `.db` 和 `.zip` 选项。请让云人升保持在前台。HTTP 200 且 `code=200` 表示云人升已请求 Android 打开文件，仍需在手机上确认恢复并查看结果。HTTP 422 表示无法交给人升打开。表单不含文件字段时返回 `No file received`。
 
 ```bash
 curl -X POST "$BASE/data/import" -F 'file=@backup.lfbak'

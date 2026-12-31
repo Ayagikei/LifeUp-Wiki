@@ -1,5 +1,7 @@
 # HTTP API reference :id=http-query-reference
 
+**2026-12-29 / LifeUp 1.109.6 / Cloud 4.0.0** — Development branch. Check `/info` first. Older Cloud `3.0.8` retains its original behavior.
+
 Use this reference for LifeUp Cloud request parameters and complete HTTP response models. For installation, authorization and connection steps, start with [LifeUp Cloud](/guide/api_cloud). Newer journal endpoints require LifeUp **1.106.0+** and LifeUp Cloud **3.0.0+**; use `/info` to identify installed versions. This reference describes current source contracts, not proof of a particular release's availability.
 
 `effects`, `background`, `schemeFrequency`: **LifeUp 1.109.6+ / Cloud 3.0.8+**. `iconUrl`, `backgroundUrl`: **@lifeup/mcp 0.1.8+** (`detail=true`).
@@ -28,6 +30,8 @@ Use this reference for LifeUp Cloud request parameters and complete HTTP respons
 MCP uses a separate client/tool representation; see [MCP differences](#mcp-differences) and the [MCP guide](/guide/api_mcp).
 
 ## Transport and representation :id=representations
+
+Cloud advertises `_lifeup._tcp` over mDNS. TXT `port` is the HTTP port. The optional `ipv4` hint contains a local IPv4 address only. Enclose IPv6 hosts in brackets when adding a port, for example `[fd00::31]:13276`. Desktop auto-discovery uses LAN IPv4. You can also paste the host and port together in the address field.
 
 | Interface | Representation | Important difference |
 | --- | --- | --- |
@@ -102,7 +106,7 @@ Pagination is an endpoint capability, not a property of every list. Raw HTTP lis
 | HTTP endpoint | Pagination | Date range | Other filtering |
 | --- | --- | --- | --- |
 | `/tasks`, `/tasks/{categoryId}` | No; full array | No | Optional category in the path |
-| `/history` | Server-side `offset` / `limit` | No | Optional `gid` |
+| `/history` | `offset` / `limit`, `before_time` + `before_id` | `time_range_start` / `time_range_end` | `gid`, `q`, `include_rewards` [→](#get-history) |
 | `/feelings` | Server-side `offset` / `limit` | No | See [feelings](#get-feelings) |
 | `/pomodoro_records`, `/coin_records`, `/inventory_records`, `/exp_records`, `/step_records` | Server-side `offset` / `limit` | `time_range_start` / `time_range_end` | See the specific endpoint sections below |
 | `/statistics` | No; one object | `time_range_start` / `time_range_end` | Aggregate query |
@@ -112,7 +116,9 @@ For the paged endpoints, HTTP defaults are `offset=0` and `limit=100`. Use non-n
 
 Except for the [time-filtered Pomodoro limitation](#get-pomodoro-records), after each successful page, advance `offset` by the number of records returned. Stop when that number is smaller than the effective page size (the requested `limit` when using `1..100`, excluding time-filtered Pomodoro). Do not mistake a provider-clamped page for the last page. An empty page beyond the end is normal. Fetching multiple pages does not create a snapshot: records can change while the query is in progress.
 
-For the current HTTP SDK, date bounds are forwarded only when **both** parse as integers and `start < end`. A single, unparseable or reversed bound results in an unfiltered query; do not rely on an error to catch this. Validate both bounds before sending. The journal reference states the inclusive boundary behavior of its endpoints.
+- [`/history`](#get-history) — Either bound can be supplied alone. Both are inclusive.
+- `/exp_records`, `/coin_records`, `/inventory_records`, `/step_records` — For the current HTTP SDK, date bounds are forwarded only when **both** parse as integers and `start < end`. A single, unparseable or reversed bound results in an unfiltered query; do not rely on an error to catch this. Validate both bounds before sending. The journal reference states the inclusive boundary behavior of its endpoints.
+- [`/pomodoro_records`](#get-pomodoro-records), [`/statistics`](#get-statistics) — With `include_start=true`, supply both timestamps as valid integers with `time_range_start < time_range_end`. The start can be `0`. A missing or invalid range fails the request. The following defaults apply when `include_start` is omitted or set to `false`. `start < end` → `(start, end]`.
 
 ## MCP differences :id=mcp-differences
 
@@ -133,7 +139,7 @@ The SDK uses one serialized `Task` class for two views. Here, `Task` names the `
 
 ### Task / HistoryRecord fields :id=task-fields
 
-All fields below appear in the current HTTP object. Missing provider values are often converted into the listed fallbacks; a fallback does not prove that the source data contained that value.
+`Task` / `HistoryRecord`
 
 | Field | JSON type | Meaning / fallback |
 | --- | --- | --- |
@@ -167,6 +173,18 @@ All fields below appear in the current HTTP object. Missing provider values are 
 | `countProgress` | `TaskCountProgress` or `null` | Count-progress snapshot when available; can appear in both views. |
 | `repeatEndCondition` | `TaskRepeatEndCondition` or `null` | Repetition end rule in `/tasks`; always `null` in `/history`. |
 | `background` | `TaskBackground` or omitted | **v1.109.6+**, **`/tasks` only**. Per-task custom background (not global/historical). Omitted when not exported; absence does not prove the App has no background (older provider or export limits). `/history` never includes this key. |
+
+`/tasks`, `/tasks/{categoryId}`, `/smart_lists/{type}/tasks` — `task.edit_fields`, `task.relative_reminder`. These edit fields are optional. Preserve existing values if absent.
+
+| Field | JSON type | Meaning / fallback |
+| --- | --- | --- |
+| `taskType` | integer | `0`–`4` → Normal, count, penalty, API, timed |
+| `startAtDeadline` | boolean | `task.edit_fields` — Start on the due date. The start time is recalculated when the due date changes. |
+| `currentCycle`, `isAutoStart`, `isTeamTask` | integer, boolean, boolean | Current cycle, automatic start, team task |
+| `isAffectShopReward`, `enableProportionalSettlement` | boolean | `taskType=1` — Count affects item rewards, proportional settlement |
+| `expectedFocusMinutes` | integer | `taskType=4` — Expected focus minutes |
+| `reminderBeforeStartMillis`, `reminderBeforeDeadlineMillis` | integer | Reminder lead times before start and deadline in milliseconds |
+| `autoUseItem`, `writeFeelings` | boolean | Use items automatically, write a feeling |
 
 > [!NOTE]
 > **v1.109.6+ optional fields:** on older serializers, `effects` may be JSON `null` (unavailable) versus `[]` (no effects). `background` and `schemeFrequency` are omitted entirely when not exported; a missing `background` key does not prove the task has no background in the App. `/history` is unchanged and does not gain `background` or `schemeFrequency`.
@@ -281,7 +299,7 @@ Read [common conventions](/guide/api-reference?id=http-query-reference) and the 
 
 ### GET /tasks and /tasks/{categoryId} :id=get-tasks
 
-Query the current **unfinished** task list, optionally restricted to a category/list. The result is a full array, not a server-paged response. Completed, overdue and given-up records belong to `/history`.
+Query the current **unfinished** task list, optionally restricted to a category/list. The result is a full array, not a server-paged response. Completed, overdue and given-up records belong to `/history`. [`task.edit_fields`](#task-fields)
 
 | Parameter | Location | Type | Required | Default / behavior |
 | --- | --- | --- | --- | --- |
@@ -320,7 +338,7 @@ GET http://{host:port}/tasks/1
 
 ### GET /smart_lists/{type}/tasks :id=get-smart-list-tasks
 
-Query **unfinished** tasks for the daily, weekly, or monthly smart list using App date/week/month rules. Smart lists do not need to be enabled in the App, and callers do not need a smart-list category ID. The response is the same flat `Task[]` as [GET /tasks](#get-tasks); each record keeps its original normal-list `categoryId`. This route is read-only: it does not create, enable, or restore smart-list categories or change list preferences; App week-start, date, and frozen-task rules are unchanged.
+Query **unfinished** tasks for the daily, weekly, or monthly smart list using App date/week/month rules. Smart lists do not need to be enabled in the App, and callers do not need a smart-list category ID. The response is the same flat `Task[]` as [GET /tasks](#get-tasks); each record keeps its original normal-list `categoryId`. This route is read-only: it does not create, enable, or restore smart-list categories or change list preferences; App week-start, date, and frozen-task rules are unchanged. [`task.edit_fields`](#task-fields)
 
 | Parameter | Location | Type | Required | Default / behavior |
 | --- | --- | --- | --- | --- |
@@ -347,19 +365,25 @@ SDK: `TasksApi.listSmartListTasks(SmartListType.DAILY)` (also `WEEKLY`, `MONTHLY
 
 ### GET /history :id=get-history
 
-Query visible ended task records, including completed, overdue and given-up tasks. Deleted history is excluded.
+Query visible ended task records, including completed, overdue and given-up tasks. Deleted history is excluded. `history.search` → `q`, `include_rewards`, `time_range_start`, `time_range_end`, `before_time`, `before_id`.
 
 | Parameter | Location | Type | Required | Default / behavior |
 | --- | --- | --- | --- | --- |
 | `offset` | Query | integer | No | `0`; zero-based number of records to skip. |
 | `limit` | Query | integer | No | `100`; request a positive page size, preferably `1..100`. |
 | `gid` | Query | integer | No | No group filter; if present, selects that task group across cycles. |
+| `q` | Query | string | No | Search task names, notes and subtasks. Leading and trailing spaces are ignored. |
+| `include_rewards` | Query | boolean | No | `false`. Also search reward skill and item names when `q` is nonempty. |
+| `time_range_start`, `time_range_end` | Query | int64 | No | `start <= end`. Filter by end time in Unix milliseconds. Either bound is optional and both are inclusive. |
+| `before_time`, `before_id` | Query | int64 | No | `endTime`, `id`. Pass both values from the last row to fetch the next page. That row is excluded and `offset` is ignored. |
 
-The HTTP parser falls back to `0` / `100` for unparseable `offset` / `limit`, and drops an unparseable `gid`. This route does not clamp parsed numbers. Validate non-negative offsets and positive limits yourself. `time_range_start` / `time_range_end` are **not supported**; supplying them does not filter history.
+`history.search` — Noninteger times or cursor values and incomplete cursor pairs return HTTP 400. Data can change between pages. Deduplicate by `id`. `offset` → `0`, `limit` → `100`, `gid` → `null`.
 
 ```text
 GET http://{host:port}/history?offset=0&limit=100
 GET http://{host:port}/history?offset=0&limit=100&gid=10
+GET http://{host:port}/history?q=Read&include_rewards=true&time_range_start=1792022400000&time_range_end=1792108799999&limit=20
+GET http://{host:port}/history?q=Read&include_rewards=true&time_range_start=1792022400000&time_range_end=1792108799999&limit=20&before_time=1792072800000&before_id=100
 ```
 
 **Response:** `HttpResponse<HistoryRecord[]>`, using the [Task/History wire fields](/guide/api-reference?id=task-fields). `HistoryRecord` is a documentation name for the history view of the SDK's `Task` model. `repeatEndCondition` is `null` in this view; `countProgress` may be present. The saved `endTime` is interpreted with `status`.
@@ -381,7 +405,7 @@ GET http://{host:port}/history?offset=0&limit=100&gid=10
 }
 ```
 
-**Ordering:** saved end date descending, newest first. There is no documented tie-breaker for equal end dates. Pagination is not a snapshot; avoid editing the data while collecting a report, and deduplicate records by `id` when combining pages.
+`history.search` — `endTime DESC, id DESC`. `before_time` + `before_id` → `(endTime, id) < (before_time, before_id)`.
 
 **Pagination and empty results:** use the [shared paging procedure](/guide/api-reference?id=pagination). A successful empty array means no visible records matched this page/group, including when `offset` is past the end. It does not certify that no activity ever occurred: deleted records are excluded, and there is no completeness flag. If any request fails, report unavailable/incomplete data instead of zero tasks. [Common errors](/guide/api-reference?id=response-errors) apply.
 
@@ -518,6 +542,8 @@ For one calendar day, calculate local `dayStart` and `nextDayStart`, then reques
 
 `GET /items` returns `ShopItem[]`. Optional repeated query parameter `id` selects item IDs: `/items?id=1&id=2`. Non-integer values are discarded. Missing IDs are skipped; valid IDs retain request order, including duplicates. If every supplied ID is invalid, the SDK sends no ID filter and the result is the normal item list. There is no pagination.
 
+`item.inventory` — `GET /items?inventory=true`, `GET /items/{listId}?inventory=true`. `ownNumber > 0`. Only owned items, including unlisted ones. Also applies to `id` selections.
+
 `GET /items/{listId}` returns `ShopItem[]` in a **category**, not a single item. `listId` is a signed 64-bit category ID; `-1` means all. An invalid path value falls back to all. The normal list excludes unlisted/deleted items (`isDel=0`) and follows the configured shop/category sorting. ID selection can retrieve an item independently of that normal list filter.
 
 ```json
@@ -539,7 +565,8 @@ For one calendar day, calculate local `dayStart` and `nextDayStart`, then reques
 | `price` | integer | Coin price. |
 | `order` | integer | Stored order within its category. |
 | `disablePurchase` | boolean | Purchase disabled flag. |
-| `maxPurchaseNumber` | integer or null | Calculated from available coins plus credit and finite stock; disabled purchases yield 0, free unlimited stock can yield 2147483647. This calculation does not evaluate all purchase-limit rules. |
+| `maxPurchaseNumber` | integer or null | `item.purchase_preview` — Estimate based on balance, credit, stock, purchase restrictions and limits. Rechecked at purchase. |
+| `purchaseLimitType` | integer / `null` | Type of limit that further reduced the estimate. `purchaseLimitType=30` — Remaining inventory capacity caps the quantity. A full inventory allows zero purchases of this item. |
 | `titleColorString` | string or null | Custom title color. |
 | `actionText` | string or null | Custom use-button text. |
 | `unlist` | boolean | Unlisted/deleted flag; normally false for list results. |
@@ -590,7 +617,7 @@ Returns `TaskCategory[]`, including the all category and archived categories. En
 
 ## Skills and skill groups :id=get-skills
 
-`GET /skills` returns `Skill[]`, with no parameters or pagination. Hidden/deleted skills are excluded and stored order is used. **v1.109.6+** also exposes `groupId` and `status` from the provider; older providers omit those columns and HTTP returns `null` (unknown, not `0`).
+`GET /skills` → `Skill[]`. `skill.include_hidden` — `GET /skills?include_hidden=true`. Visible skills in saved order by default, without pagination. Hidden skills can include built-in skills hidden by older versions. Deleted custom skills stay excluded. `groupId`, `status` (1.109.6+).
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"name":"Strength","desc":"","icon":"","order":0,"color":-65536,"exp":150,"level":2,"untilNextLevelExp":50,"currentLevelExp":50,"type":1}]}
@@ -660,6 +687,10 @@ Returns `SkillGroup[]`. `include_hidden` has the same strict Boolean parsing as 
 | `unlockedTime` | integer or null | Unlock Unix time in milliseconds. |
 | `items` | RewardItem[] or null | Complete reward item list; current parser supplies an empty array for absent/malformed item JSON. |
 | `color` | string or null | Custom title color. |
+| `secret`, `secretMasked` | boolean / `null` | `achievement.secret_masked` — `secret=true` + `status=0` → `secretMasked=true`. Locked secrets show `???`, placeholder progress and rewards, and an empty condition list. |
+| `skills` | integer[] / `null` | Reward skill IDs |
+| `autoUseItem`, `writeFeeling` | boolean / `null` | Use items automatically, write a feeling |
+| `unclaimedCount` | integer / `null` | Number of unclaimed rewards |
 
 Reward items use the shared [RewardItem](#reward-item) model.
 
@@ -697,7 +728,7 @@ Returns `AchievementCondition[]` for **achievement** ID `id`. A non-integer ID r
 
 | Field | JSON type | Meaning |
 | --- | --- | --- |
-| `id` | integer or null | Condition ID. |
+| `id` | integer or null | Condition ID. `achievement.condition_ids`. `secretMasked=true` → `[]`. |
 | `type` | integer | Condition code; see below. |
 | `relatedId` | integer | Related task/item/skill identifier according to the condition. |
 | `target` | integer | Target value. |
@@ -759,6 +790,10 @@ Both return `SynthesisCategory[]`. The optional path `id` filters category ID; i
 
 `GET /feelings` returns `Feelings[]`. Query `offset` defaults to 0 and `limit` to 100; missing or non-integer values use those defaults. This endpoint has no explicit clamp. Use nonnegative offsets and positive limits. Deleted feelings are excluded. Sorting follows the app's feelings order preference (`createTime` ascending or descending), not a request parameter. No time filter is exposed.
 
+For a linked secret achievement that is still locked, phones supporting `achievement.secret_masked` return `???` as the `title` and leave the user’s `content` unchanged. Older connections without this capability may expose the title.
+
+`feeling.edit_fields`, `feeling.image_patch` — `type=3` → `relateId` + `usageCount`.
+
 ```json
 {"code":200,"message":"success","data":[{"id":1,"content":"A good day","isFav":false,"title":"Read","time":1700000000000,"attachments":[],"type":0}]}
 ```
@@ -774,15 +809,28 @@ Both return `SynthesisCategory[]`. The optional path `id` filters category ID; i
 | `time` | integer | Creation Unix time in milliseconds. |
 | `attachments` | string[] | Readable attachment URIs for existing nonempty files. |
 | `type` | integer | 0 task; 1 achievement; 2 independent entry. |
+| `relateId` | integer / `null` | Related ID. Item ID for item use, `null` for standalone entries. |
+| `usageCount` | integer / `null` | `type=3` — Quantity used |
+| `updateTime` | integer / `null` | Unix ms. Update time. Use revision tokens for edit checks. |
+| `revision` | string / `null` | Text and links → `expected_revision` |
+| `imageRevision` | string / `null` | Image list → `expected_image_revision` `3` — Item use |
 
 ## Pomodoro records :id=get-pomodoro-records
 
-`GET /pomodoro_records` returns `PomodoroRecord[]`. `offset` defaults to 0, `limit` to 100; no explicit clamp. Optional `time_range_start` and `time_range_end` are Unix milliseconds. The SDK forwards the range only when both parse as 64-bit integers and start is less than end; otherwise the range is silently omitted.
+The following defaults apply when `include_start` is omitted or set to `false`. `GET /pomodoro_records` returns `PomodoroRecord[]`. `offset` defaults to 0, `limit` to 100; no explicit clamp. Optional `time_range_start` and `time_range_end` are Unix milliseconds. The SDK forwards the range only when both parse as 64-bit integers and start is less than end; otherwise the range is silently omitted.
 
-Without a range, completed, nondeleted records with `startTime != endTime` and positive `endTime` are returned in `endTime DESC, startTime DESC, id DESC` order. A valid range selects `start < endTime <= end` and excludes deleted rows.
+Without a range, completed, nondeleted records with `startTime != endTime` and positive `endTime` are returned in `endTime DESC, startTime DESC, id DESC` order. A valid range selects `start < endTime <= end` (`include_start=false`) and excludes deleted rows.
+
+With `include_start=true`, supply both timestamps as valid integers with `time_range_start < time_range_end`. The start can be `0`. A missing or invalid range fails the request.
+
+`pomodoro.include_start` — Only affects focus records in a valid range. The start is excluded by default and included when enabled. `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
+
+```text
+GET /pomodoro_records?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
+```
 
 > [!WARNING]
-> Earlier implementations passed `limit` and `offset` to the DAO in reversed positions for date-range queries and omitted ordering. The local LifeUp source has been corrected to pass named arguments and sort paginated results by `endTime DESC, startTime DESC, id DESC`; this local fix has not been released. Until you confirm that your installed LifeUp build includes it, omit the range and filter returned rows in the client for reliable pagination.
+> Some older builds can miss records during time-filtered pagination. If unsure, omit the range and filter locally after paging.
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"startTime":1700000000000,"endTime":1700001500000,"duration":1500000,"reward":1.0}]}
@@ -797,6 +845,7 @@ Without a range, completed, nondeleted records with `startTime != endTime` and p
 | `endTime` | integer or null | End Unix time in milliseconds. |
 | `duration` | integer | Milliseconds: stored nonzero `lastTime`, otherwise end minus start. |
 | `reward` | number | Earned tomato amount: abandoned = 0; half = 0.5 × multiplier; otherwise multiplier. |
+| `taskId` | integer / `null` | Linked task ID |
 
 ## Inventory records :id=get-inventory-records
 
@@ -843,17 +892,18 @@ Reason codes: 0 purchase; 1 use; 2 task completion; 3 undo completion; 4 clear d
 
 ## Level definitions :id=get-level-defines
 
-`GET /level_defines` returns a single `LevelDefines` object. No parameters. Uses custom definitions when custom level mode is enabled, otherwise built-in definitions.
+`GET /level_defines` → `LevelDefines`. `level_define.source` — `GET /level_defines?source=builtin`, `GET /level_defines?source=custom`. Defaults to the active definitions. Request built-in or custom levels without switching modes.
 
 ```json
-{"code":200,"message":"success","data":{"custom":true,"levels":[{"id":1,"levelStart":1,"levelEnd":10,"perLevelExp":100}]}}
+{"code":200,"message":"success","data":{"custom":true,"activeCustom":false,"levels":[{"id":1,"levelStart":1,"levelEnd":10,"perLevelExp":100}]}}
 ```
 
 ### LevelDefines :id=model-level-defines
 
 | Field | JSON type | Meaning |
 | --- | --- | --- |
-| `custom` | boolean | Custom level mode. |
+| `custom` | boolean | The returned definitions are custom. |
+| `activeCustom` | boolean | Custom levels are currently active. |
 | `levels` | LevelDefine[] | Level ranges. |
 
 ### LevelDefine :id=model-level-define
@@ -869,10 +919,18 @@ Malformed level JSON currently becomes an empty `levels` array rather than faili
 
 ## Statistics :id=get-statistics
 
-`GET /statistics` returns one `Statistics` object. Optional `time_range_start` and `time_range_end` use Unix milliseconds and the same SDK forwarding rule: both valid and start < end, otherwise no range is sent. Without a range, the app uses its first recorded timestamp through now; if none exists, it uses the last 30 days. `usingDays` and `companionDays` are lifetime values even when a range is provided. The other metrics are computed by their respective app statistics methods; do not assume that all underlying metric queries share identical endpoint inclusion rules.
+The following defaults apply when `include_start` is omitted or set to `false`. `GET /statistics` returns one `Statistics` object. Optional `time_range_start` and `time_range_end` use Unix milliseconds and the same SDK forwarding rule: both valid and start < end, otherwise no range is sent. Without a range, the app uses its first recorded timestamp through now; if none exists, it uses the last 30 days. `usingDays` and `companionDays` are lifetime values even when a range is provided. The other metrics are computed by their respective app statistics methods; do not assume that all underlying metric queries share identical endpoint inclusion rules.
+
+With `include_start=true`, supply both timestamps as valid integers with `time_range_start < time_range_end`. The start can be `0`. A missing or invalid range fails the request.
+
+`pomodoro.include_start` — Only affects focus records in a valid range. The start is excluded by default and included when enabled. `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
+
+```text
+GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
+```
 
 ```json
-{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":4,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
+{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
 ```
 
 ### Statistics :id=model-statistics
@@ -882,6 +940,7 @@ Malformed level JSON currently becomes an empty `levels` array rather than faili
 | `start` | integer or null | Effective range start in Unix milliseconds. |
 | `end` | integer or null | Effective range end in Unix milliseconds. |
 | `tomatoes` | integer | Earned tomato statistic. |
+| `tomatoesExact` | number / `null` | Includes half tomatoes. The legacy field rounds down. `tomatoesExact=3.5` → `tomatoes=3`. |
 | `pomodoroMinutes` | integer | Focus duration in minutes. |
 | `focusCount` | integer | Focus session count. |
 | `tasksCompleted` | integer | Completed task count used by the completion statistic. |
@@ -898,7 +957,7 @@ Malformed level JSON currently becomes an empty `levels` array rather than faili
 `GET /info` returns `Info`. LifeUp Cloud adds its own installed version to the app/provider information. No parameters.
 
 ```json
-{"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example"}}
+{"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example","capabilities":["history.search","cloud.batch_results"]}}
 ```
 
 ### Info :id=model-info
@@ -910,6 +969,7 @@ Malformed level JSON currently becomes an empty `levels` array rather than faili
 | `apiVersion` | integer | LifeUp API version. |
 | `cloudVersion` | integer | Installed LifeUp Cloud version code. |
 | `cloudVersionName` | string | Installed LifeUp Cloud version name. |
+| `capabilities` | string[] | Features supported by both the phone and Cloud, plus Cloud’s `cloud.batch_results`. Never infer support from a missing field. |
 
 ### GET /coin :id=get-coin
 
@@ -929,6 +989,8 @@ The [URL Scheme API catalog](/guide/api) defines method names, method parameters
 | `POST /api` | JSON `RawQueryVo` | Starts every `urls` entry first, then `url` if present. Returns the string `success`. Empty input object also succeeds. |
 | `GET /api/contentprovider` | Repeated URL-encoded query `url` | Calls the provider synchronously and returns `CallUrlResult[]` in supplied order. Missing URLs return an error envelope (`No url found`). |
 | `POST /api/contentprovider` | JSON `RawQueryVo` | Calls every `urls` entry first, then `url`; returns `CallUrlResult[]`. Empty object returns an empty array. |
+
+Use a JSON `POST` for long notes, item effects and batches. For older clients that nest an encoded URL in a `GET`, this Cloud build accepts a request line of up to 64 KiB. Earlier builds may return HTTP 400 before dispatch. A missing reply is not proof that a write failed. Check the result before resubmitting.
 
 Set `Content-Type: application/json` for JSON POSTs. URL-encode the whole URL when embedding it in a GET query, preserving internal `&`, `?`, `+`, and percent encoding. A successful activity bridge response confirms dispatch, not completion of the LifeUp action. ContentProvider methods require Cloud's permission in LifeUp and support depends on the URL Scheme method. Calls are sequential; if a later call throws, earlier effects are not rolled back.
 
@@ -954,6 +1016,7 @@ Provider bridge response (illustrative provider result):
 | --- | --- | --- |
 | `url` | string or null | Optional single URL. |
 | `urls` | string[] or null | Optional URL list; processed before `url`. |
+| `detailed` | boolean | `POST /api/contentprovider`, `cloud.batch_results`, `false`. Zero-based call order. Enable in the request body only. Off by default. |
 
 ### CallUrlResult :id=model-call-url-result
 
@@ -961,6 +1024,21 @@ Provider bridge response (illustrative provider result):
 | --- | --- | --- |
 | `url` | string | Submitted URL. |
 | `result` | object or null | Converted provider Bundle; null does not itself make the HTTP envelope fail. |
+| `index` | integer | `detailed=true`. `urls[0]` → `0`, …, `url` → `urls.length` |
+| `state` | string | `detailed=true`. `returned`, `failed`, `unknown`, `skipped` |
+
+```json
+{"detailed":true,"urls":["lifeup://api/query?key=coin","lifeup://api/query?key=atm"]}
+```
+
+```json
+{"code":200,"message":"success","data":[{"index":0,"state":"returned","url":"lifeup://api/query?key=coin","result":{"value":50,"api_result":true}},{"index":1,"state":"unknown","url":"lifeup://api/query?key=atm","result":null}]}
+```
+
+- `returned` — Response received. Check the method result. `result.error_code`, `result.api_result`.
+- `failed` — `api_result=false`. Explicit method failure. Processing continues.
+- `unknown` — `result=null`. Outcome unknown. Processing stops. Verify before retrying and avoid replaying the batch.
+- `skipped` — Not executed.
 
 The Bundle conversion preserves Int/Long/Double/String/Boolean values and nested Bundles. Arrays become arrays of strings. Other value types become their `toString()` string (including a Bundle null value becoming the string `"null"`). Method failure fields inside `result` must be checked even when the outer envelope has code 200.
 
@@ -978,14 +1056,14 @@ curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin
 
 ### POST /files/upload :id=files-upload
 
-Send `multipart/form-data`. Every file part is accepted regardless of field name; nonfile form parts are ignored. Each original filename is used for a cache file; without one Cloud chooses `uploaded_image_<time>.jpg`. Returns an array of readable content URI strings. Uploading supplies a file URI for later API calls; it does not attach it to an item or task automatically. No files returns an error envelope with `No files received`.
+`multipart/form-data` → `string[]`. Each file streams to a unique cache name, even for duplicate filenames. Nonfile fields are ignored. Attach the returned URIs separately. `upload-*.jpg` / `upload-*.png`. `0` → `No files received`.
 
 ```bash
 curl -X POST "$BASE/files/upload" -F 'file=@image.png'
 ```
 
 ```json
-{"code":200,"message":"success","data":["content://example.fileprovider/cache/image.png"]}
+{"code":200,"message":"success","data":["content://net.lifeupapp.lifeup.http.fileprovider/temp_files/upload-123.png"]}
 ```
 
 ## Backup export and import :id=files-backup
@@ -994,13 +1072,21 @@ curl -X POST "$BASE/files/upload" -F 'file=@image.png'
 
 Triggers backup creation through the provider. Optional query `withMedia` defaults to `true`; when present, case-insensitive `true` means true and any other value means false. Returns the converted provider Bundle, currently containing `backup_file_uri`; use `/files/{url}` to download that URI. This endpoint creates an export even though its HTTP method is GET. Provider API status/error fields can also be present and must be checked. An empty `backup_file_uri` indicates export did not produce a usable file. A null result becomes an error.
 
+`backup.options` — Defaults → `withMedia=true`, `includeAccountSensitiveInfo=true`, `includeEmojiImages=false`. Both new options require lowercase booleans or return HTTP 400. On older versions omit both and keep legacy defaults. Do not assume sensitive data is removed. If either is explicit, Cloud requires phone support and verifies all three effective values. Missing or mismatched confirmations fail. Disabling media excludes emoji images.
+
+```text
+GET /data/export?withMedia=true&includeAccountSensitiveInfo=false&includeEmojiImages=true
+```
+
 ```json
-{"code":200,"message":"success","data":{"backup_file_uri":"content://example.provider/backup/LifeUpExportBackup.zip","api_result":true}}
+{"code":200,"message":"success","data":{"withMedia":true,"includeAccountSensitiveInfo":false,"includeEmojiImages":true,"backup_file_uri":"content://example.provider/cache/LifeUpExport-123.zip","api_result":true}}
 ```
 
 ### POST /data/import :id=files-import
 
-Send `multipart/form-data` with a backup file. The last file part wins if multiple are supplied; its field name is not checked. Filename defaults to `backup.lfbak`. Optional form field `description` is read but has no effect. Cloud caches the file and launches LifeUp's backup activity; the response confirms upload and activity launch, **not completed restoration**. No file returns `No file received`.
+Send a file as `multipart/form-data`. Cloud keeps the last file, ignores other fields and stores each upload separately. Databases keep their `.db` extension (`import-*.db`). Archives use `.lfbak` (`import-*.lfbak`).
+
+Use `.lfbak` by default. Check `backup.import_legacy` in `/info` before offering older `.db` or `.zip` backups. Keep LifeUp Cloud in the foreground. HTTP 200 with `code=200` means Cloud asked Android to open the file. Review the prompt and confirm the restore on the phone. HTTP 422 means Cloud could not open the file in LifeUp. A request with no file part returns `No file received`.
 
 ```bash
 curl -X POST "$BASE/data/import" -F 'file=@backup.lfbak'

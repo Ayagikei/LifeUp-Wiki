@@ -24,6 +24,9 @@ Kami membangun klien desktop ringan untuk LifeUp berbasis API LifeUp. Mendukung 
   - Mengekspor Perasaan ke file Markdown
   - Menambah Tugas (belum semua opsi in-app tercakup)
 
+> [!NOTE]
+> **Pratinjau** — LifeUp Desktop 2.0 masih dalam pengembangan. Pengatur waktu fokus di komputer bisa berjalan tanpa koneksi. Untuk menyinkronkan dan membaca data, hubungkan komputer ke ponsel yang sudah dipasangkan. Pada versi lama, lakukan perubahan seperti menghapus syarat berakhirnya pengulangan tugas di ponsel.
+
 <br/>
 
 ## Unduh

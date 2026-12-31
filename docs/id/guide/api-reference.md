@@ -1,5 +1,7 @@
 # Referensi API HTTP :id=http-query-reference
 
+**2026-12-29 / LifeUp 1.109.6 / Cloud 4.0.0** — Cabang pengembangan. Periksa `/info` terlebih dahulu. Versi `3.0.8` tetap berperilaku seperti sebelumnya.
+
 Gunakan referensi ini untuk parameter permintaan LifeUp Cloud dan model respons HTTP lengkap. Untuk instalasi, otorisasi, dan koneksi, mulai dari [LifeUp Cloud](/guide/api_cloud). Endpoint jurnal terbaru memerlukan LifeUp **1.106.0+** dan LifeUp Cloud **3.0.0+**; gunakan `/info` untuk mengenali versi terpasang. Referensi ini menjelaskan kontrak kode sumber saat ini, bukan bukti ketersediaan rilis tertentu.
 
 `effects`, `background`, `schemeFrequency`: **LifeUp 1.109.6+ / Cloud 3.0.8+**. `iconUrl`, `backgroundUrl`: **@lifeup/mcp 0.1.8+** (`detail=true`).
@@ -28,6 +30,8 @@ Gunakan referensi ini untuk parameter permintaan LifeUp Cloud dan model respons 
 MCP menggunakan representasi klien/alat tersendiri; lihat [perbedaan MCP](#mcp-differences) dan [panduan MCP](/guide/api_mcp).
 
 ## Transportasi dan representasi :id=representations
+
+Cloud mengumumkan `_lifeup._tcp` melalui mDNS. Kolom TXT `port` menunjukkan port HTTP. `ipv4` hanya disertakan jika alamat IPv4 lokal tersedia. Gunakan tanda kurung siku saat menambahkan port ke alamat IPv6, misalnya `[fd00::31]:13276`. Deteksi otomatis di desktop menggunakan IPv4 di LAN. Anda juga dapat menempelkan alamat dan port sekaligus.
 
 | Antarmuka | Representasi | Perbedaan penting |
 | --- | --- | --- |
@@ -102,7 +106,7 @@ Paginasi adalah kemampuan endpoint, bukan sifat setiap daftar. Respons daftar HT
 | Endpoint HTTP | Paginasi | Rentang tanggal | Penyaringan lain |
 | --- | --- | --- | --- |
 | `/tasks`, `/tasks/{categoryId}` | Tidak; larik penuh | Tidak | Kategori opsional di jalur |
-| `/history` | `offset` / `limit` di server | Tidak | `gid` opsional |
+| `/history` | `offset` / `limit`, `before_time` + `before_id` | `time_range_start` / `time_range_end` | `gid`, `q`, `include_rewards` [→](#get-history) |
 | `/feelings` | `offset` / `limit` di server | Tidak | Lihat [perasaan](#get-feelings) |
 | `/pomodoro_records`, `/coin_records`, `/inventory_records`, `/exp_records`, `/step_records` | `offset` / `limit` di server | `time_range_start` / `time_range_end` | Lihat bagian endpoint terkait di bawah |
 | `/statistics` | Tidak; satu objek | `time_range_start` / `time_range_end` | Kueri agregat |
@@ -112,7 +116,9 @@ Untuk endpoint berpaginasi, nilai bawaan HTTP adalah `offset=0` dan `limit=100`.
 
 Selain [batasan Pomodoro dengan filter waktu](#get-pomodoro-records), setelah setiap halaman berhasil, tambah `offset` sebanyak catatan yang dikembalikan. Berhenti saat jumlah tersebut lebih kecil dari ukuran halaman efektif (`limit` yang diminta saat menggunakan `1..100`, kecuali Pomodoro dengan filter waktu). Jangan menganggap halaman yang dibatasi penyedia sebagai halaman terakhir. Halaman kosong setelah akhir adalah normal. Mengambil beberapa halaman tidak membuat snapshot: catatan dapat berubah selama kueri berlangsung.
 
-Pada SDK HTTP saat ini, batas tanggal diteruskan hanya jika **keduanya** dapat diurai sebagai integer dan `start < end`. Satu batas saja, batas yang tidak dapat diurai, atau urutan terbalik menghasilkan kueri tanpa penyaringan; jangan mengandalkan kesalahan untuk mendeteksinya. Validasi kedua batas sebelum mengirim. Referensi jurnal menjelaskan bahwa kedua batas endpoint tersebut bersifat inklusif.
+- [`/history`](#get-history) — Setiap batas dapat dikirim terpisah. Keduanya inklusif.
+- `/exp_records`, `/coin_records`, `/inventory_records`, `/step_records` — Pada SDK HTTP saat ini, batas tanggal diteruskan hanya jika **keduanya** dapat diurai sebagai integer dan `start < end`. Satu batas saja, batas yang tidak dapat diurai, atau urutan terbalik menghasilkan kueri tanpa penyaringan; jangan mengandalkan kesalahan untuk mendeteksinya. Validasi kedua batas sebelum mengirim. Referensi jurnal menjelaskan bahwa kedua batas endpoint tersebut bersifat inklusif.
+- [`/pomodoro_records`](#get-pomodoro-records), [`/statistics`](#get-statistics) — Dengan `include_start=true`, kirim kedua stempel waktu sebagai bilangan bulat valid yang memenuhi `time_range_start < time_range_end`. Nilai awal boleh `0`. Permintaan gagal jika rentang tidak lengkap atau tidak valid. Jika `include_start` dihilangkan atau diatur ke `false`, aturan bawaan berikut berlaku. `start < end` → `(start, end]`.
 
 ## Perbedaan MCP :id=mcp-differences
 
@@ -133,7 +139,7 @@ SDK memakai satu kelas `Task` terserialisasi untuk dua tampilan. Di sini, `Task`
 
 ### Kolom Task / HistoryRecord :id=task-fields
 
-Semua kolom di bawah muncul dalam objek HTTP saat ini. Nilai penyedia yang tidak ada sering diubah menjadi nilai pengganti yang tercantum; nilai pengganti tidak membuktikan bahwa data sumber berisi nilai tersebut.
+`Task` / `HistoryRecord`
 
 | Kolom | Tipe JSON | Arti / nilai pengganti |
 | --- | --- | --- |
@@ -167,6 +173,18 @@ Semua kolom di bawah muncul dalam objek HTTP saat ini. Nilai penyedia yang tidak
 | `countProgress` | `TaskCountProgress` atau `null` | Snapshot progres hitungan jika tersedia; dapat muncul pada kedua tampilan. |
 | `repeatEndCondition` | `TaskRepeatEndCondition` atau `null` | Aturan akhir pengulangan pada `/tasks`; selalu `null` pada `/history`. |
 | `background` | `TaskBackground` atau dihilangkan | **v1.109.6+**, **hanya `/tasks`**. Latar khusus tugas (bukan global/riwayat). Dihilangkan jika tidak diekspor; hilang bukan bukti App tanpa latar. `/history` tidak menyertakan kunci. |
+
+`/tasks`, `/tasks/{categoryId}`, `/smart_lists/{type}/tasks` — `task.edit_fields`, `task.relative_reminder`. Kolom pengeditan bersifat opsional. Pertahankan nilai lama jika tidak ada.
+
+| Kolom | Tipe JSON | Arti / nilai pengganti |
+| --- | --- | --- |
+| `taskType` | integer | `0`–`4` → Normal, hitungan, penalti, API, berwaktu |
+| `startAtDeadline` | boolean | `task.edit_fields` — Mulai pada tanggal jatuh tempo. Waktu mulai dihitung ulang jika tanggal berubah. |
+| `currentCycle`, `isAutoStart`, `isTeamTask` | integer, boolean, boolean | Siklus saat ini, mulai otomatis, tugas tim |
+| `isAffectShopReward`, `enableProportionalSettlement` | boolean | `taskType=1` — Hitungan memengaruhi hadiah barang, perhitungan proporsional |
+| `expectedFocusMinutes` | integer | `taskType=4` — Target waktu fokus dalam menit |
+| `reminderBeforeStartMillis`, `reminderBeforeDeadlineMillis` | integer | Jarak pengingat sebelum mulai dan tenggat dalam milidetik |
+| `autoUseItem`, `writeFeelings` | boolean | Gunakan barang otomatis, tulis kesan |
 
 > [!NOTE]
 > **Bidang opsional v1.109.6+:** pada serializer lama, `effects` bisa JSON `null` (tidak tersedia) atau `[]` (tanpa efek). `background` dan `schemeFrequency` dihilangkan jika tidak diekspor; hilangnya `background` bukan bukti App tanpa latar. `/history` tidak berubah.
@@ -284,7 +302,7 @@ Baca [konvensi bersama](/guide/api-reference?id=http-query-reference) dan [model
 
 ### GET /tasks dan /tasks/{categoryId} :id=get-tasks
 
-Kueri daftar tugas saat ini yang **belum selesai**, dengan pembatasan kategori/daftar opsional. Hasilnya berupa larik penuh, bukan respons yang dipaginasi server. Rekaman yang selesai, terlambat, dan ditinggalkan berada di `/history`.
+Kueri daftar tugas saat ini yang **belum selesai**, dengan pembatasan kategori/daftar opsional. Hasilnya berupa larik penuh, bukan respons yang dipaginasi server. Rekaman yang selesai, terlambat, dan ditinggalkan berada di `/history`. [`task.edit_fields`](#task-fields)
 
 | Parameter | Lokasi | Tipe | Wajib | Bawaan / perilaku |
 | --- | --- | --- | --- | --- |
@@ -323,7 +341,7 @@ GET http://{host:port}/tasks/1
 
 ### GET /smart_lists/{type}/tasks :id=get-smart-list-tasks
 
-Mengquery tugas **belum selesai** untuk daftar pintar harian, mingguan, atau bulanan sesuai aturan tanggal/minggu/bulan App. Daftar pintar tidak perlu diaktifkan di App, dan pemanggil tidak memerlukan ID kategori daftar pintar. Responsnya adalah `Task[]` datar yang sama dengan [GET /tasks](#get-tasks); setiap rekaman mempertahankan `categoryId` daftar normal aslinya. Rute ini hanya-baca: tidak membuat, mengaktifkan, atau memulihkan kategori daftar pintar dan tidak mengubah preferensi daftar; aturan awal minggu, tanggal, dan tugas beku App tetap sama.
+Mengquery tugas **belum selesai** untuk daftar pintar harian, mingguan, atau bulanan sesuai aturan tanggal/minggu/bulan App. Daftar pintar tidak perlu diaktifkan di App, dan pemanggil tidak memerlukan ID kategori daftar pintar. Responsnya adalah `Task[]` datar yang sama dengan [GET /tasks](#get-tasks); setiap rekaman mempertahankan `categoryId` daftar normal aslinya. Rute ini hanya-baca: tidak membuat, mengaktifkan, atau memulihkan kategori daftar pintar dan tidak mengubah preferensi daftar; aturan awal minggu, tanggal, dan tugas beku App tetap sama. [`task.edit_fields`](#task-fields)
 
 | Parameter | Lokasi | Tipe | Wajib | Bawaan / perilaku |
 | --- | --- | --- | --- | --- |
@@ -350,19 +368,25 @@ SDK: `TasksApi.listSmartListTasks(SmartListType.DAILY)` (juga `WEEKLY`, `MONTHLY
 
 ### GET /history :id=get-history
 
-Kueri rekaman tugas berakhir yang terlihat, termasuk tugas selesai, terlambat, dan ditinggalkan. Riwayat yang dihapus tidak disertakan.
+Kueri rekaman tugas berakhir yang terlihat, termasuk tugas selesai, terlambat, dan ditinggalkan. Riwayat yang dihapus tidak disertakan. `history.search` → `q`, `include_rewards`, `time_range_start`, `time_range_end`, `before_time`, `before_id`.
 
 | Parameter | Lokasi | Tipe | Wajib | Bawaan / perilaku |
 | --- | --- | --- | --- | --- |
 | `offset` | Kueri | integer | Tidak | `0`; jumlah rekaman yang dilewati, dihitung dari nol. |
 | `limit` | Kueri | integer | Tidak | `100`; minta ukuran halaman positif, sebaiknya `1..100`. |
 | `gid` | Kueri | integer | Tidak | Tanpa filter kelompok; jika diberikan, memilih kelompok tugas tersebut lintas siklus. |
+| `q` | Kueri | string | Tidak | Mencari nama tugas, catatan, dan subtugas. Spasi di awal dan akhir diabaikan. |
+| `include_rewards` | Kueri | boolean | Tidak | `false`. Jika `q` terisi, cari juga nama atribut dan barang hadiah. |
+| `time_range_start`, `time_range_end` | Kueri | int64 | Tidak | `start <= end`. Waktu selesai dalam milidetik Unix. Setiap batas bersifat opsional dan inklusif. |
+| `before_time`, `before_id` | Kueri | int64 | Tidak | `endTime`, `id`. Kirim kedua nilai baris terakhir untuk halaman berikutnya. Baris itu dikecualikan dan `offset` diabaikan. |
 
-Pengurai HTTP memakai nilai pengganti `0` / `100` untuk `offset` / `limit` yang tidak dapat diurai, dan membuang `gid` yang tidak dapat diurai. Rute ini tidak membatasi angka yang berhasil diurai. Validasi sendiri offset nonnegatif dan limit positif. `time_range_start` / `time_range_end` **tidak didukung**; memberikannya tidak menyaring riwayat.
+`history.search` — Waktu atau kursor bukan bilangan bulat serta pasangan kursor tidak lengkap menghasilkan HTTP 400. Data bisa berubah antarhalaman. Hapus duplikat berdasarkan `id`. `offset` → `0`, `limit` → `100`, `gid` → `null`.
 
 ```text
 GET http://{host:port}/history?offset=0&limit=100
 GET http://{host:port}/history?offset=0&limit=100&gid=10
+GET http://{host:port}/history?q=Read&include_rewards=true&time_range_start=1792022400000&time_range_end=1792108799999&limit=20
+GET http://{host:port}/history?q=Read&include_rewards=true&time_range_start=1792022400000&time_range_end=1792108799999&limit=20&before_time=1792072800000&before_id=100
 ```
 
 **Respons:** `HttpResponse<HistoryRecord[]>`, memakai [kolom transmisi Task/History](/guide/api-reference?id=task-fields). `HistoryRecord` adalah nama dokumentasi untuk tampilan riwayat model `Task` SDK. `repeatEndCondition` bernilai `null` dalam tampilan ini; `countProgress` mungkin tersedia. `endTime` tersimpan ditafsirkan bersama `status`.
@@ -384,7 +408,7 @@ GET http://{host:port}/history?offset=0&limit=100&gid=10
 }
 ```
 
-**Urutan:** tanggal akhir tersimpan menurun, terbaru dahulu. Tidak ada aturan pembeda yang didokumentasikan untuk tanggal akhir yang sama. Paginasi bukan snapshot; hindari mengedit data saat mengumpulkan laporan, dan hapus duplikasi berdasarkan `id` saat menggabungkan halaman.
+`history.search` — `endTime DESC, id DESC`. `before_time` + `before_id` → `(endTime, id) < (before_time, before_id)`.
 
 **Paginasi dan hasil kosong:** gunakan [prosedur paginasi bersama](/guide/api-reference?id=pagination). Larik kosong yang berhasil berarti tidak ada rekaman terlihat yang cocok dengan halaman/kelompok ini, termasuk saat `offset` melewati akhir daftar. Ini tidak membuktikan bahwa aktivitas tidak pernah terjadi: rekaman yang dihapus tidak disertakan dan tidak ada penanda kelengkapan. Jika ada permintaan yang gagal, laporkan data tidak tersedia/tidak lengkap, bukan nol tugas. [Kesalahan bersama](/guide/api-reference?id=response-errors) berlaku.
 
@@ -521,6 +545,8 @@ Untuk satu hari kalender, hitung `dayStart` dan `nextDayStart` lokal, lalu minta
 
 `GET /items` mengembalikan `ShopItem[]`. Parameter kueri opsional berulang `id` memilih ID item: `/items?id=1&id=2`. Nilai bukan bilangan bulat dibuang. ID yang tidak ditemukan dilewati; ID valid mempertahankan urutan permintaan, termasuk duplikat. Jika semua ID yang diberikan tidak valid, SDK tidak mengirim filter ID dan hasilnya adalah daftar item normal. Tidak ada paginasi.
 
+`item.inventory` — `GET /items?inventory=true`, `GET /items/{listId}?inventory=true`. `ownNumber > 0`. Hanya barang yang dimiliki, termasuk yang tidak lagi dijual. Berlaku juga untuk pilihan berdasarkan `id`.
+
 `GET /items/{listId}` mengembalikan `ShopItem[]` dalam **kategori**, bukan satu item. `listId` adalah ID kategori bertanda 64-bit; `-1` berarti semua. Nilai jalur tidak valid kembali ke semua. Daftar normal mengecualikan item tidak ditampilkan/dihapus (`isDel=0`) dan mengikuti pengurutan toko/kategori yang dikonfigurasi. Pemilihan ID dapat mengambil item secara terpisah dari filter daftar normal tersebut.
 
 ```json
@@ -542,7 +568,8 @@ Untuk satu hari kalender, hitung `dayStart` dan `nextDayStart` lokal, lalu minta
 | `price` | integer | Harga koin. |
 | `order` | integer | Urutan tersimpan dalam kategorinya. |
 | `disablePurchase` | boolean | Penanda pembelian dinonaktifkan. |
-| `maxPurchaseNumber` | bilangan bulat atau null | Dihitung dari koin tersedia ditambah kredit dan stok terbatas; pembelian nonaktif menghasilkan 0, stok gratis tak terbatas dapat menghasilkan 2147483647. Perhitungan ini tidak mengevaluasi semua aturan batas pembelian. |
+| `maxPurchaseNumber` | bilangan bulat atau null | `item.purchase_preview` — Perkiraan berdasarkan saldo, kredit, stok, dan batas pembelian. Diperiksa lagi saat membeli. |
+| `purchaseLimitType` | integer / `null` | Jenis batas yang menurunkan perkiraan lebih lanjut. `purchaseLimitType=30` — Sisa kapasitas inventaris membatasi jumlah pembelian. Jika penuh, jumlah yang bisa dibeli nol. |
 | `titleColorString` | string atau null | Warna judul kustom. |
 | `actionText` | string atau null | Teks tombol penggunaan kustom. |
 | `unlist` | boolean | Penanda tidak ditampilkan/dihapus; biasanya false pada hasil daftar. |
@@ -593,7 +620,7 @@ Mengembalikan `TaskCategory[]`, termasuk kategori semua dan kategori arsip. Daft
 
 ## Atribut dan grup atribut :id=get-skills
 
-`GET /skills` mengembalikan `Skill[]`, tanpa parameter atau paginasi. Atribut tersembunyi/dihapus dikecualikan dan urutan tersimpan digunakan. **v1.109.6+** juga mengekspos `groupId` dan `status`; provider lama mengabaikan kolom → HTTP `null` (tidak tersedia, bukan `0`).
+`GET /skills` → `Skill[]`. `skill.include_hidden` — `GET /skills?include_hidden=true`. Secara default, keterampilan terlihat dikembalikan sesuai urutan tersimpan tanpa paginasi. Keterampilan bawaan yang disembunyikan versi lama dapat disertakan. Keterampilan khusus yang dihapus tidak disertakan. `groupId`, `status` (1.109.6+).
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"name":"Strength","desc":"","icon":"","order":0,"color":-65536,"exp":150,"level":2,"untilNextLevelExp":50,"currentLevelExp":50,"type":1}]}
@@ -664,6 +691,10 @@ Mengembalikan `SkillGroup[]`. `include_hidden` menggunakan parsing Boolean ketat
 | `unlockedTime` | bilangan bulat atau null | Waktu Unix pembukaan dalam milidetik. |
 | `items` | RewardItem[] atau null | Daftar lengkap item hadiah; parser saat ini menyediakan array kosong untuk JSON item yang tidak ada/rusak. |
 | `color` | string atau null | Warna judul kustom. |
+| `secret`, `secretMasked` | boolean / `null` | `achievement.secret_masked` — `secret=true` + `status=0` → `secretMasked=true`. Pencapaian rahasia terkunci menampilkan `???`, nilai pengganti untuk progres dan hadiah, serta daftar syarat kosong. |
+| `skills` | integer[] / `null` | ID atribut hadiah |
+| `autoUseItem`, `writeFeeling` | boolean / `null` | Gunakan barang otomatis, tulis kesan |
+| `unclaimedCount` | integer / `null` | Jumlah hadiah yang belum diklaim |
 
 Item hadiah menggunakan model bersama [RewardItem](#reward-item).
 
@@ -701,7 +732,7 @@ Mengembalikan `AchievementCondition[]` untuk ID **pencapaian** `id`. ID bukan bi
 
 | Kolom | Tipe JSON | Arti |
 | --- | --- | --- |
-| `id` | bilangan bulat atau null | ID kondisi. |
+| `id` | bilangan bulat atau null | ID kondisi. `achievement.condition_ids`. `secretMasked=true` → `[]`. |
 | `type` | integer | Kode kondisi; lihat di bawah. |
 | `relatedId` | integer | Pengenal tugas/item/atribut terkait sesuai kondisi. |
 | `target` | integer | Nilai target. |
@@ -763,6 +794,10 @@ Keduanya mengembalikan `SynthesisCategory[]`. `id` jalur opsional memfilter ID k
 
 `GET /feelings` mengembalikan `Feelings[]`. Kueri `offset` bernilai awal 0 dan `limit` 100; nilai hilang atau bukan bilangan bulat menggunakan nilai awal tersebut. Endpoint ini tidak memiliki pembatasan eksplisit. Gunakan offset nonnegatif dan limit positif. Perasaan dihapus dikecualikan. Pengurutan mengikuti preferensi urutan perasaan app (`createTime` menaik atau menurun), bukan parameter permintaan. Tidak tersedia filter waktu.
 
+Jika pencapaian rahasia terkait masih terkunci, ponsel yang mendukung `achievement.secret_masked` mengembalikan `???` pada `title` tanpa mengubah teks pribadi dalam `content`. Koneksi lama tanpa fitur ini dapat memperlihatkan judul.
+
+`feeling.edit_fields`, `feeling.image_patch` — `type=3` → `relateId` + `usageCount`.
+
 ```json
 {"code":200,"message":"success","data":[{"id":1,"content":"A good day","isFav":false,"title":"Read","time":1700000000000,"attachments":[],"type":0}]}
 ```
@@ -778,15 +813,28 @@ Keduanya mengembalikan `SynthesisCategory[]`. `id` jalur opsional memfilter ID k
 | `time` | integer | Waktu Unix pembuatan dalam milidetik. |
 | `attachments` | string[] | URI lampiran yang dapat dibaca untuk file yang ada dan tidak kosong. |
 | `type` | integer | 0 tugas; 1 pencapaian; 2 entri mandiri. |
+| `relateId` | integer / `null` | ID terkait. ID barang saat digunakan, `null` untuk entri mandiri. |
+| `usageCount` | integer / `null` | `type=3` — Jumlah yang digunakan |
+| `updateTime` | integer / `null` | Unix ms. Waktu pembaruan. Gunakan token revisi untuk memeriksa perubahan. |
+| `revision` | string / `null` | Teks dan tautan → `expected_revision` |
+| `imageRevision` | string / `null` | Daftar gambar → `expected_image_revision` `3` — Penggunaan barang |
 
 ## Catatan Pomodoro :id=get-pomodoro-records
 
-`GET /pomodoro_records` mengembalikan `PomodoroRecord[]`. Nilai awal `offset` 0 dan `limit` 100; tanpa pembatasan eksplisit. `time_range_start` dan `time_range_end` opsional menggunakan milidetik Unix. SDK hanya meneruskan rentang jika keduanya dapat diparsing sebagai bilangan bulat 64-bit dan awal lebih kecil dari akhir; jika tidak, rentang diabaikan tanpa pesan.
+Jika `include_start` dihilangkan atau diatur ke `false`, aturan bawaan berikut berlaku. `GET /pomodoro_records` mengembalikan `PomodoroRecord[]`. Nilai awal `offset` 0 dan `limit` 100; tanpa pembatasan eksplisit. `time_range_start` dan `time_range_end` opsional menggunakan milidetik Unix. SDK hanya meneruskan rentang jika keduanya dapat diparsing sebagai bilangan bulat 64-bit dan awal lebih kecil dari akhir; jika tidak, rentang diabaikan tanpa pesan.
 
-Tanpa rentang, catatan selesai dan tidak dihapus dengan `startTime != endTime` serta `endTime` positif dikembalikan menurut `endTime DESC, startTime DESC, id DESC`. Rentang valid memilih `start < endTime <= end` dan mengecualikan baris dihapus.
+Tanpa rentang, catatan selesai dan tidak dihapus dengan `startTime != endTime` serta `endTime` positif dikembalikan menurut `endTime DESC, startTime DESC, id DESC`. Rentang valid memilih `start < endTime <= end` (`include_start=false`) dan mengecualikan baris dihapus.
+
+Dengan `include_start=true`, kirim kedua stempel waktu sebagai bilangan bulat valid yang memenuhi `time_range_start < time_range_end`. Nilai awal boleh `0`. Permintaan gagal jika rentang tidak lengkap atau tidak valid.
+
+`pomodoro.include_start` — Hanya memengaruhi catatan fokus dalam rentang yang valid. Batas awal dikecualikan secara default dan disertakan saat opsi aktif. `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
+
+```text
+GET /pomodoro_records?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
+```
 
 > [!WARNING]
-> Implementasi sebelumnya meneruskan `limit` dan `offset` ke DAO dalam posisi terbalik untuk kueri rentang tanggal dan tidak menentukan urutan. Sumber LifeUp lokal kini memakai argumen bernama dan mengurutkan hasil berhalaman menurut `endTime DESC, startTime DESC, id DESC`; perbaikan lokal ini belum dirilis. Sampai Anda memastikan versi LifeUp yang terpasang sudah memuatnya, hilangkan rentang dan filter hasil di klien agar paginasi andal.
+> Beberapa versi lama dapat melewatkan catatan saat paginasi dengan filter waktu. Jika ragu, baca halaman tanpa rentang lalu filter secara lokal.
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"startTime":1700000000000,"endTime":1700001500000,"duration":1500000,"reward":1.0}]}
@@ -801,6 +849,7 @@ Tanpa rentang, catatan selesai dan tidak dihapus dengan `startTime != endTime` s
 | `endTime` | bilangan bulat atau null | Waktu Unix akhir dalam milidetik. |
 | `duration` | integer | Milidetik: `lastTime` tersimpan yang bukan nol, jika tidak akhir dikurangi mulai. |
 | `reward` | angka | Jumlah tomat diperoleh: ditinggalkan = 0; setengah = 0.5 × pengali; selain itu pengali. |
+| `taskId` | integer / `null` | ID tugas terkait |
 
 ## Catatan inventaris :id=get-inventory-records
 
@@ -847,17 +896,18 @@ Kode alasan: 0 pembelian; 1 penggunaan; 2 penyelesaian tugas; 3 batalkan penyele
 
 ## Definisi level :id=get-level-defines
 
-`GET /level_defines` mengembalikan satu objek `LevelDefines`. Tanpa parameter. Menggunakan definisi kustom jika mode level kustom aktif, jika tidak definisi bawaan.
+`GET /level_defines` → `LevelDefines`. `level_define.source` — `GET /level_defines?source=builtin`, `GET /level_defines?source=custom`. Secara default membaca level aktif. Minta level bawaan atau khusus tanpa berganti mode.
 
 ```json
-{"code":200,"message":"success","data":{"custom":true,"levels":[{"id":1,"levelStart":1,"levelEnd":10,"perLevelExp":100}]}}
+{"code":200,"message":"success","data":{"custom":true,"activeCustom":false,"levels":[{"id":1,"levelStart":1,"levelEnd":10,"perLevelExp":100}]}}
 ```
 
 ### LevelDefines :id=model-level-defines
 
 | Kolom | Tipe JSON | Arti |
 | --- | --- | --- |
-| `custom` | boolean | Mode level kustom. |
+| `custom` | boolean | Level yang dikembalikan adalah level khusus. |
+| `activeCustom` | boolean | Level khusus sedang aktif. |
 | `levels` | LevelDefine[] | Rentang level. |
 
 ### LevelDefine :id=model-level-define
@@ -873,10 +923,18 @@ JSON level yang rusak saat ini menjadi array `levels` kosong, alih-alih menggaga
 
 ## Statistik :id=get-statistics
 
-`GET /statistics` mengembalikan satu objek `Statistics`. `time_range_start` dan `time_range_end` opsional memakai milidetik Unix dan aturan penerusan SDK yang sama: keduanya valid dan awal < akhir, jika tidak rentang tidak dikirim. Tanpa rentang, app memakai stempel waktu pertama yang tercatat hingga sekarang; jika tidak ada, memakai 30 hari terakhir. `usingDays` dan `companionDays` adalah nilai sepanjang waktu meskipun rentang diberikan. Metrik lain dihitung oleh metode statistik app masing-masing; jangan menganggap semua kueri metrik dasar memiliki aturan inklusi batas endpoint yang sama.
+Jika `include_start` dihilangkan atau diatur ke `false`, aturan bawaan berikut berlaku. `GET /statistics` mengembalikan satu objek `Statistics`. `time_range_start` dan `time_range_end` opsional memakai milidetik Unix dan aturan penerusan SDK yang sama: keduanya valid dan awal < akhir, jika tidak rentang tidak dikirim. Tanpa rentang, app memakai stempel waktu pertama yang tercatat hingga sekarang; jika tidak ada, memakai 30 hari terakhir. `usingDays` dan `companionDays` adalah nilai sepanjang waktu meskipun rentang diberikan. Metrik lain dihitung oleh metode statistik app masing-masing; jangan menganggap semua kueri metrik dasar memiliki aturan inklusi batas endpoint yang sama.
+
+Dengan `include_start=true`, kirim kedua stempel waktu sebagai bilangan bulat valid yang memenuhi `time_range_start < time_range_end`. Nilai awal boleh `0`. Permintaan gagal jika rentang tidak lengkap atau tidak valid.
+
+`pomodoro.include_start` — Hanya memengaruhi catatan fokus dalam rentang yang valid. Batas awal dikecualikan secara default dan disertakan saat opsi aktif. `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
+
+```text
+GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
+```
 
 ```json
-{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":4,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
+{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
 ```
 
 ### Statistics :id=model-statistics
@@ -886,6 +944,7 @@ JSON level yang rusak saat ini menjadi array `levels` kosong, alih-alih menggaga
 | `start` | bilangan bulat atau null | Awal rentang efektif dalam milidetik Unix. |
 | `end` | bilangan bulat atau null | Akhir rentang efektif dalam milidetik Unix. |
 | `tomatoes` | integer | Statistik tomat diperoleh. |
+| `tomatoesExact` | number / `null` | Termasuk setengah tomat. Kolom lama membulatkan ke bawah. `tomatoesExact=3.5` → `tomatoes=3`. |
 | `pomodoroMinutes` | integer | Durasi fokus dalam menit. |
 | `focusCount` | integer | Jumlah sesi fokus. |
 | `tasksCompleted` | integer | Jumlah tugas selesai yang digunakan statistik penyelesaian. |
@@ -902,7 +961,7 @@ JSON level yang rusak saat ini menjadi array `levels` kosong, alih-alih menggaga
 `GET /info` mengembalikan `Info`. LifeUp Cloud menambahkan versi terpasangnya sendiri ke informasi app/penyedia. Tanpa parameter.
 
 ```json
-{"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example"}}
+{"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example","capabilities":["history.search","cloud.batch_results"]}}
 ```
 
 ### Info :id=model-info
@@ -914,6 +973,7 @@ JSON level yang rusak saat ini menjadi array `levels` kosong, alih-alih menggaga
 | `apiVersion` | integer | Versi API LifeUp. |
 | `cloudVersion` | integer | Kode versi LifeUp Cloud terpasang. |
 | `cloudVersionName` | string | Nama versi LifeUp Cloud terpasang. |
+| `capabilities` | string[] | Fitur yang didukung ponsel dan Cloud, ditambah `cloud.batch_results` dari Cloud. Jika kolom tidak ada, jangan menganggap fitur didukung. |
 
 ### GET /coin :id=get-coin
 
@@ -933,6 +993,8 @@ Memanggil `lifeup://api/query?key=coin` melalui ContentProvider dan mengembalika
 | `POST /api` | JSON `RawQueryVo` | Memulai semua entri `urls` dahulu, lalu `url` jika ada. Mengembalikan string `success`. Objek masukan kosong juga berhasil. |
 | `GET /api/contentprovider` | Kueri `url` berulang yang dikodekan URL | Memanggil penyedia secara sinkron dan mengembalikan `CallUrlResult[]` sesuai urutan. URL yang tidak diberikan mengembalikan pembungkus kesalahan (`No url found`). |
 | `POST /api/contentprovider` | JSON `RawQueryVo` | Memanggil semua entri `urls` dahulu, lalu `url`; mengembalikan `CallUrlResult[]`. Objek kosong mengembalikan array kosong. |
+
+Gunakan `POST` JSON untuk catatan panjang, efek item, dan operasi batch. Klien lama menyertakan URL yang telah dienkode dalam `GET`. Versi Cloud ini menerima baris permintaan hingga 64 KiB. Versi lama dapat mengembalikan HTTP 400 sebelum meneruskan perintah. Jika tidak ada respons, periksa hasilnya sebelum mengirim ulang.
 
 Atur `Content-Type: application/json` untuk POST JSON. Kodekan seluruh URL saat menyematkannya dalam kueri GET, dengan mempertahankan `&`, `?`, `+` internal dan pengodean persen. Respons jembatan activity yang berhasil mengonfirmasi pengiriman, bukan penyelesaian aksi LifeUp. Metode ContentProvider memerlukan izin Cloud dalam LifeUp dan dukungan bergantung pada metode URL Scheme. Panggilan berurutan; jika panggilan berikutnya melempar kesalahan, efek sebelumnya tidak dibatalkan.
 
@@ -958,6 +1020,7 @@ Respons jembatan penyedia (contoh hasil penyedia):
 | --- | --- | --- |
 | `url` | string atau null | Satu URL opsional. |
 | `urls` | string[] atau null | Daftar URL opsional; diproses sebelum `url`. |
+| `detailed` | boolean | `POST /api/contentprovider`, `cloud.batch_results`, `false`. Urutan panggilan mulai dari nol. Aktifkan hanya di isi permintaan. Secara default nonaktif. |
 
 ### CallUrlResult :id=model-call-url-result
 
@@ -965,6 +1028,21 @@ Respons jembatan penyedia (contoh hasil penyedia):
 | --- | --- | --- |
 | `url` | string | URL yang dikirim. |
 | `result` | objek atau null | Bundle penyedia yang dikonversi; null sendiri tidak menyebabkan pembungkus HTTP gagal. |
+| `index` | integer | `detailed=true`. `urls[0]` → `0`, …, `url` → `urls.length` |
+| `state` | string | `detailed=true`. `returned`, `failed`, `unknown`, `skipped` |
+
+```json
+{"detailed":true,"urls":["lifeup://api/query?key=coin","lifeup://api/query?key=atm"]}
+```
+
+```json
+{"code":200,"message":"success","data":[{"index":0,"state":"returned","url":"lifeup://api/query?key=coin","result":{"value":50,"api_result":true}},{"index":1,"state":"unknown","url":"lifeup://api/query?key=atm","result":null}]}
+```
+
+- `returned` — Respons diterima. Periksa hasil metode. `result.error_code`, `result.api_result`.
+- `failed` — `api_result=false`. Metode melaporkan kegagalan. Pemrosesan berlanjut.
+- `unknown` — `result=null`. Hasil belum diketahui. Pemrosesan berhenti. Periksa sebelum mencoba lagi dan hindari mengirim ulang seluruh kumpulan.
+- `skipped` — Tidak dijalankan.
 
 Konversi Bundle mempertahankan nilai Int/Long/Double/String/Boolean dan Bundle bertingkat. Array menjadi array string. Tipe nilai lain menjadi string `toString()` (termasuk nilai null Bundle menjadi string `"null"`). Kolom kegagalan metode dalam `result` harus diperiksa meskipun pembungkus luar berkode 200.
 
@@ -982,14 +1060,14 @@ curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin
 
 ### POST /files/upload :id=files-upload
 
-Kirim `multipart/form-data`. Setiap bagian file diterima tanpa melihat nama kolom; bagian form bukan file diabaikan. Nama file asli digunakan untuk file cache; jika tidak ada, Cloud memilih `uploaded_image_<time>.jpg`. Mengembalikan array string URI konten yang dapat dibaca. Unggahan menyediakan URI file untuk panggilan API berikutnya; tidak otomatis melampirkannya ke item atau tugas. Tanpa file, hasilnya pembungkus kesalahan `No files received`.
+`multipart/form-data` → `string[]`. Setiap berkas dialirkan ke cache dengan nama unik, meskipun nama aslinya sama. Kolom lain diabaikan. Lampirkan URI yang dikembalikan secara terpisah. `upload-*.jpg` / `upload-*.png`. `0` → `No files received`.
 
 ```bash
 curl -X POST "$BASE/files/upload" -F 'file=@image.png'
 ```
 
 ```json
-{"code":200,"message":"success","data":["content://example.fileprovider/cache/image.png"]}
+{"code":200,"message":"success","data":["content://net.lifeupapp.lifeup.http.fileprovider/temp_files/upload-123.png"]}
 ```
 
 ## Ekspor dan impor cadangan :id=files-backup
@@ -998,13 +1076,21 @@ curl -X POST "$BASE/files/upload" -F 'file=@image.png'
 
 Memicu pembuatan cadangan melalui penyedia. Kueri `withMedia` opsional bernilai awal `true`; jika ada, `true` tanpa membedakan kapital berarti benar, nilai lain berarti salah. Mengembalikan Bundle penyedia yang dikonversi, saat ini berisi `backup_file_uri`; gunakan `/files/{url}` untuk mengunduh URI itu. Endpoint ini membuat ekspor meskipun metodenya GET. Kolom status/kesalahan API penyedia mungkin ada dan harus diperiksa. `backup_file_uri` kosong berarti ekspor tidak menghasilkan file yang dapat digunakan. Hasil null menjadi kesalahan.
 
+`backup.options` — Nilai bawaan → `withMedia=true`, `includeAccountSensitiveInfo=true`, `includeEmojiImages=false`. Kedua opsi baru memerlukan boolean huruf kecil, jika tidak akan menghasilkan HTTP 400. Pada versi lama abaikan keduanya dan pertahankan nilai bawaan sebelumnya. Data sensitif mungkin masih ada. Jika salah satu ditentukan, Cloud memerlukan dukungan ponsel dan memeriksa ketiga nilai aktual. Konfirmasi yang hilang atau tidak cocok menyebabkan kegagalan. Menonaktifkan media mengecualikan gambar emoji.
+
+```text
+GET /data/export?withMedia=true&includeAccountSensitiveInfo=false&includeEmojiImages=true
+```
+
 ```json
-{"code":200,"message":"success","data":{"backup_file_uri":"content://example.provider/backup/LifeUpExportBackup.zip","api_result":true}}
+{"code":200,"message":"success","data":{"withMedia":true,"includeAccountSensitiveInfo":false,"includeEmojiImages":true,"backup_file_uri":"content://example.provider/cache/LifeUpExport-123.zip","api_result":true}}
 ```
 
 ### POST /data/import :id=files-import
 
-Kirim `multipart/form-data` dengan file cadangan. Jika beberapa file diberikan, bagian file terakhir digunakan; nama kolomnya tidak diperiksa. Nama file awal `backup.lfbak`. Kolom form opsional `description` dibaca tetapi tidak berpengaruh. Cloud menyimpan file dalam cache dan meluncurkan activity cadangan LifeUp; respons mengonfirmasi unggahan dan peluncuran activity, **bukan pemulihan selesai**. Tanpa file mengembalikan `No file received`.
+Kirim berkas sebagai `multipart/form-data`. Setiap unggahan disimpan secara terpisah. Hanya berkas terakhir yang diteruskan, sedangkan kolom lain diabaikan. Basis data tetap menggunakan `.db` (`import-*.db`) dan arsip menggunakan `.lfbak` (`import-*.lfbak`).
+
+Gunakan `.lfbak` secara default. Tawarkan format lama `.db` dan `.zip` hanya jika `/info` memuat `backup.import_legacy`. Biarkan LifeUp Cloud terbuka di layar. HTTP 200 dengan `code=200` berarti Android telah diminta membuka berkas. Konfirmasikan pemulihan di ponsel dan periksa hasilnya. HTTP 422 berarti berkas tidak dapat dibuka di LifeUp. Jika formulir tidak memiliki kolom berkas, responsnya adalah `No file received`.
 
 ```bash
 curl -X POST "$BASE/data/import" -F 'file=@backup.lfbak'

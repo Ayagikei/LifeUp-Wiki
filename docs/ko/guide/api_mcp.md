@@ -10,7 +10,7 @@ AI가 LifeUp과 함께 일하게 하려면? 두 계층이 있습니다:
 컴퓨터의 에이전트는 LAN을 통해 휴대폰의 LifeUp Cloud에 연결한 뒤 LifeUp과 통신합니다. HTTP 세부 사항은 [LifeUp Cloud API](guide/api_cloud.md)를 참고하세요. MCP 소스: [LifeUp-SDK/mcp](https://github.com/Ayagikei/LifeUp-SDK/tree/main/mcp).
 
 > [!NOTE]
-> **LifeUp 1.106.0**+ 및 **LifeUp Cloud 3.0.0**+가 필요합니다. 이전 빌드도 연결될 수 있지만 저널, 통계, 레벨 곡선이 불완전합니다. `status.update`가 사용자에게 업그레이드를 안내할 수 있습니다.
+> **LifeUp 1.106.0**+ 및 **LifeUp Cloud 3.0.1**+가 필요합니다. 이전 빌드도 연결될 수 있지만 저널, 통계, 레벨 곡선이 불완전합니다. `status.update`가 사용자에게 업그레이드를 안내할 수 있습니다.
 
 MCP는 에이전트에 **읽기/쓰기 API**를 제공하고, AI 계층은 **추론**을 더합니다 — 오늘 백로그 우선순위 정하기, 저널에서 주간 통계 요약, 속성 레벨에 맞춘 작업 설계, 또는 **한 번의 프롬프트로 테마 게이미피케이션 전체 구성**(인디 게임 개발, 마법 학원 등) — 단순히 원시 목록을 가져오는 것 이상입니다.
 
@@ -149,11 +149,13 @@ macOS GUI App은 `PATH`에 `npx`가 없는 경우가 많습니다 — `npx`/`nod
 
 1. `discover` — mDNS `_lifeup._tcp`; TXT `port`가 HTTP 포트입니다. Cloud 인스턴스가 정확히 하나면 자동 연결됩니다.
 2. `connect` — 인스턴스가 0개 또는 여러 개일 때 `host`를 전달합니다.
-3. `status` — 버전 확인; 1.106.0 / 3.0.0 미만이면 `update`를 주의하세요.
+3. `status` — 버전 확인; 1.106.0 / 3.0.1 미만이면 `update`를 주의하세요.
 4. 목록: `list_data`(기본은 간략 필드).
 5. 쓰기: `complete_task` / `add_task` / `reward` / `purchase_item`; 나머지는 `call_api`로. App UI를 열려면 `via=launch`를 사용하세요.
 
 파괴적 호출에는 `confirm: true`가 필요합니다. 파라미터 값을 미리 인코딩하지 마세요.
+
+휴대폰을 바꾸거나 앱을 업데이트한 후에는 다시 연결하고 `status.info.capabilities` 목록을 확인하세요. `achievement.claim_only` 항목이 있을 때만 `claim_only` 매개변수를 전달하세요. 목록 조회 절차는 `help query`, query 메서드의 매개변수는 `help method/query`, HTTP 쿼리 매개변수와 응답 필드는 `help query-index`에서 확인할 수 있습니다. 쓰기 결과가 `unknown`이면 다음 작업 전에 휴대폰에서 결과를 확인하세요. 일괄 요청 전체를 다시 보내지 마세요.
 
 ## Events
 

@@ -10,7 +10,7 @@
 你電腦上的 Agent 會透過區域網連線手機裡的《雲人升》，再間接操作《人升》App。HTTP 介面細節仍以 [雲人升 API](guide/api_cloud.md) 爲準；MCP 原始碼見 [LifeUp-SDK/mcp](https://github.com/Ayagikei/LifeUp-SDK/tree/main/mcp)。
 
 > [!NOTE]
-> 需要 **人升 1.106.0**+ 與 **雲人升 3.0.0**+。更早的版本或許能連上，但流水、統計、等級曲線等能力不完整；可透過 `status.update` 提示升級。
+> 需要 **人升 1.106.0**+ 與 **雲人升 3.0.1**+。更早的版本或許能連上，但流水、統計、等級曲線等能力不完整；可透過 `status.update` 提示升級。
 
 MCP 提供 Agent **讀寫 API** 的能力；AI 在此基礎上做**理解與決策**——例如按優先順序整理今日待辦、從流水/統計中歸納本週資料、根據屬性等級設計練級任務；也可以**一句話搭建完整主題體系**（獨立遊戲開發者、魔法學院等），而不只是拉取原始列表。
 
@@ -149,11 +149,13 @@ macOS 上的圖形界面客戶端往往找不到 `npx`，可改用 `npx`/`node` 
 
 1. `discover`：透過 mDNS `_lifeup._tcp` 發現裝置；TXT 裡的 `port` 纔是 HTTP 埠。若只有一臺雲人升，會自動連線。
 2. `connect`：發現 0 臺或多臺時，需傳入 `host`。
-3. `status`：檢視版本；若低於 1.106.0 / 3.0.0，留意 `update` 提示。
+3. `status`：檢視版本；若低於 1.106.0 / 3.0.1，留意 `update` 提示。
 4. 讀取列表：用 `list_data`（預設返回精簡欄位）。
 5. 寫入操作：`complete_task` / `add_task` / `reward` / `purchase_item`；其餘走 `call_api`。需要彈出 App 介面時，加 `via=launch`。
 
 刪除類介面需要 `confirm: true`。引數值不要預先做 URL 編碼。
+
+更換手機或升級後，請重新連線並查看 `status.info.capabilities`。只有清單中列出 `achievement.claim_only` 時，才能傳入 `claim_only`。用 `help query` 查看清單查詢流程，`help method/query` 查看 query 方法的參數，`help query-index` 查找 HTTP 查詢參數和回應欄位。若寫入結果為 `unknown`，請先在手機上確認結果再繼續操作，切勿重送整批請求。
 
 ## 事件
 

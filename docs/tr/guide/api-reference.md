@@ -1,5 +1,7 @@
 # HTTP API başvurusu :id=http-query-reference
 
+**2026-12-29 / LifeUp 1.109.6 / Cloud 4.0.0** — Geliştirme dalı. Önce `/info` yanıtına bakın. `3.0.8` sürümünde önceki davranış korunur.
+
 LifeUp Cloud istek parametreleri ve tam HTTP yanıt modelleri için bu başvuruyu kullanın. Kurulum, yetkilendirme ve bağlantı adımları için [LifeUp Cloud](/guide/api_cloud) ile başlayın. Yeni işlem günlüğü uç noktaları LifeUp **1.106.0+** ve LifeUp Cloud **3.0.0+** gerektirir; yüklü sürümleri `/info` ile belirleyin. Bu başvuru geçerli kaynak kodu sözleşmelerini açıklar; belirli bir sürümde kullanılabilirliği kanıtlamaz.
 
 `effects`, `background`, `schemeFrequency`: **LifeUp 1.109.6+ / Cloud 3.0.8+**. `iconUrl`, `backgroundUrl`: **@lifeup/mcp 0.1.8+** (`detail=true`).
@@ -28,6 +30,8 @@ LifeUp Cloud istek parametreleri ve tam HTTP yanıt modelleri için bu başvuruy
 MCP ayrı bir istemci/araç gösterimi kullanır; [MCP farklarına](#mcp-differences) ve [MCP kılavuzuna](/guide/api_mcp) bakın.
 
 ## Aktarım ve gösterim :id=representations
+
+Cloud, mDNS üzerinden `_lifeup._tcp` hizmetini duyurur. TXT alanındaki `port`, HTTP bağlantı noktasıdır. `ipv4` yalnızca yerel bir IPv4 adresi varsa eklenir. Bağlantı noktası eklerken IPv6 adresini `[fd00::31]:13276` örneğindeki gibi köşeli ayraç içine alın. Masaüstünde otomatik keşif yerel ağda IPv4 kullanır. Adresi ve bağlantı noktasını birlikte yapıştırabilirsiniz.
 
 | Arayüz | Gösterim | Önemli fark |
 | --- | --- | --- |
@@ -102,7 +106,7 @@ Sayfalama her listenin özelliği değil, uç noktanın sunduğu bir yetenektir.
 | HTTP uç noktası | Sayfalama | Tarih aralığı | Diğer filtreler |
 | --- | --- | --- | --- |
 | `/tasks`, `/tasks/{categoryId}` | Yok; tam dizi | Yok | Yolda isteğe bağlı kategori |
-| `/history` | Sunucu tarafında `offset` / `limit` | Yok | İsteğe bağlı `gid` |
+| `/history` | `offset` / `limit`, `before_time` + `before_id` | `time_range_start` / `time_range_end` | `gid`, `q`, `include_rewards` [→](#get-history) |
 | `/feelings` | Sunucu tarafında `offset` / `limit` | Hayır | [Duygulara](#get-feelings) bakın |
 | `/pomodoro_records`, `/coin_records`, `/inventory_records`, `/exp_records`, `/step_records` | Sunucu tarafında `offset` / `limit` | `time_range_start` / `time_range_end` | Aşağıdaki ilgili uç nokta bölümlerine bakın |
 | `/statistics` | Yok; tek nesne | `time_range_start` / `time_range_end` | Toplu sorgu |
@@ -112,7 +116,9 @@ Sayfalı uç noktaların HTTP varsayılanları `offset=0` ve `limit=100` değerl
 
 [Zamana göre filtrelenmiş Pomodoro sınırlaması](#get-pomodoro-records) dışında, her başarılı sayfadan sonra `offset` değerini dönen kayıt sayısı kadar artırın. Bu sayı etkin sayfa boyutundan küçük olduğunda durun (`1..100` kullanıldığında istenen `limit`; zaman filtreli Pomodoro hariç). Sağlayıcının sınırladığı bir sayfayı son sayfa sanmayın. Sondan sonraki boş sayfa normaldir. Birden çok sayfa almak anlık görüntü oluşturmaz: sorgu sürerken kayıtlar değişebilir.
 
-Güncel HTTP SDK, tarih sınırlarını yalnızca **ikisi de** tam sayı olarak ayrıştırılabildiğinde ve `start < end` olduğunda iletir. Tek, ayrıştırılamayan veya ters sıralı sınır, filtresiz sorguya yol açar; bunu yakalamak için hata dönmesine güvenmeyin. Göndermeden önce iki sınırı da doğrulayın. İşlem günlüğü başvurusu, uç noktalarının sınırları dahil etme davranışını açıklar.
+- [`/history`](#get-history) — Sınırlar ayrı ayrı gönderilebilir. İkisi de aralığa dahildir.
+- `/exp_records`, `/coin_records`, `/inventory_records`, `/step_records` — Güncel HTTP SDK, tarih sınırlarını yalnızca **ikisi de** tam sayı olarak ayrıştırılabildiğinde ve `start < end` olduğunda iletir. Tek, ayrıştırılamayan veya ters sıralı sınır, filtresiz sorguya yol açar; bunu yakalamak için hata dönmesine güvenmeyin. Göndermeden önce iki sınırı da doğrulayın. İşlem günlüğü başvurusu, uç noktalarının sınırları dahil etme davranışını açıklar.
+- [`/pomodoro_records`](#get-pomodoro-records), [`/statistics`](#get-statistics) — `include_start=true` için iki zaman damgası da `time_range_start < time_range_end` koşulunu sağlayan geçerli tam sayılar olmalıdır. Başlangıç `0` olabilir. Aralık eksik veya geçersizse istek başarısız olur. `include_start` belirtilmezse veya `false` olarak ayarlanırsa aşağıdaki varsayılan kurallar geçerlidir. `start < end` → `(start, end]`.
 
 ## MCP farkları :id=mcp-differences
 
@@ -133,7 +139,7 @@ SDK iki görünüm için tek bir serileştirilmiş `Task` sınıfı kullanır. B
 
 ### Task / HistoryRecord alanları :id=task-fields
 
-Aşağıdaki tüm alanlar güncel HTTP nesnesinde bulunur. Eksik sağlayıcı değerleri çoğunlukla listelenen varsayılanlara dönüştürülür; böyle bir değer kaynak verinin gerçekten o değeri içerdiğini kanıtlamaz.
+`Task` / `HistoryRecord`
 
 | Alan | JSON türü | Anlamı / varsayılan değer |
 | --- | --- | --- |
@@ -167,6 +173,18 @@ Aşağıdaki tüm alanlar güncel HTTP nesnesinde bulunur. Eksik sağlayıcı de
 | `countProgress` | `TaskCountProgress` or `null` | Varsa sayaç ilerlemesinin anlık görüntüsü; her iki görünümde de bulunabilir. |
 | `repeatEndCondition` | `TaskRepeatEndCondition` or `null` | `/tasks` için yineleme bitiş kuralı; `/history` içinde daima `null`. |
 | `background` | `TaskBackground` veya yok | **v1.109.6+**, **yalnızca `/tasks`**. Göreve özel arka plan (global/geçmiş değil). Dışa aktarılmadıysa yok; yokluk App’te arka plan olmadığını kanıtlamaz. `/history` anahtarı içermez. |
+
+`/tasks`, `/tasks/{categoryId}`, `/smart_lists/{type}/tasks` — `task.edit_fields`, `task.relative_reminder`. Düzenleme alanları isteğe bağlıdır. Eksikse mevcut değerleri koruyun.
+
+| Alan | JSON türü | Anlamı / varsayılan değer |
+| --- | --- | --- |
+| `taskType` | integer | `0`–`4` → Normal, sayaç, ceza, API, süreli |
+| `startAtDeadline` | boolean | `task.edit_fields` — Son tarihin olduğu gün başlar. Tarih değişince başlangıç saati yeniden hesaplanır. |
+| `currentCycle`, `isAutoStart`, `isTeamTask` | integer, boolean, boolean | Geçerli döngü, otomatik başlatma, ekip görevi |
+| `isAffectShopReward`, `enableProportionalSettlement` | boolean | `taskType=1` — Sayımın eşya ödüllerini etkilemesi, orantılı hesaplama |
+| `expectedFocusMinutes` | integer | `taskType=4` — Planlanan odaklanma süresi (dakika) |
+| `reminderBeforeStartMillis`, `reminderBeforeDeadlineMillis` | integer | Başlangıç ve son tarih öncesindeki hatırlatma süresi (milisaniye) |
+| `autoUseItem`, `writeFeelings` | boolean | Eşyaları otomatik kullanma, duygu yazma |
 
 > [!NOTE]
 > **v1.109.6+ isteğe bağlı alanlar:** eski serileştiricilerde `effects` JSON `null` (kullanılamaz) veya `[]` (efekt yok) olabilir. `background` ve `schemeFrequency` dışa aktarılmazsa yoktur; `background` yokluğu App’te arka plan olmadığını kanıtlamaz. `/history` değişmez.
@@ -284,7 +302,7 @@ Bu görev ve alt görev alanları yapılandırılmış ödülleri açıklar. Ça
 
 ### GET /tasks ve /tasks/{categoryId} :id=get-tasks
 
-İsteğe bağlı olarak bir kategori/listeyle sınırlayarak geçerli **tamamlanmamış** görev listesini sorgulayın. Sonuç, sunucuda sayfalanmış yanıt değil, tam dizidir. Tamamlanmış, gecikmiş ve vazgeçilmiş kayıtlar `/history` içinde bulunur.
+İsteğe bağlı olarak bir kategori/listeyle sınırlayarak geçerli **tamamlanmamış** görev listesini sorgulayın. Sonuç, sunucuda sayfalanmış yanıt değil, tam dizidir. Tamamlanmış, gecikmiş ve vazgeçilmiş kayıtlar `/history` içinde bulunur. [`task.edit_fields`](#task-fields)
 
 | Parametre | Konum | Tür | Zorunlu | Varsayılan / davranış |
 | --- | --- | --- | --- | --- |
@@ -323,7 +341,7 @@ GET http://{host:port}/tasks/1
 
 ### GET /smart_lists/{type}/tasks :id=get-smart-list-tasks
 
-App tarih/hafta/ay kurallarına göre günlük, haftalık veya aylık akıllı listenin **bitmemiş** görevlerini sorgular. Akıllı listelerin App’te etkin olması gerekmez ve çağıranların akıllı liste kategori kimliğine ihtiyacı yoktur. Yanıt, [GET /tasks](#get-tasks) ile aynı düz `Task[]` dizisidir; her kayıt orijinal normal liste `categoryId` değerini korur. Bu rota salt okunurdur; akıllı liste kategorileri oluşturmaz, etkinleştirmez veya geri yüklemez ve liste tercihlerini değiştirmez; App hafta başlangıcı, tarih ve dondurulmuş görev kuralları değişmez.
+App tarih/hafta/ay kurallarına göre günlük, haftalık veya aylık akıllı listenin **bitmemiş** görevlerini sorgular. Akıllı listelerin App’te etkin olması gerekmez ve çağıranların akıllı liste kategori kimliğine ihtiyacı yoktur. Yanıt, [GET /tasks](#get-tasks) ile aynı düz `Task[]` dizisidir; her kayıt orijinal normal liste `categoryId` değerini korur. Bu rota salt okunurdur; akıllı liste kategorileri oluşturmaz, etkinleştirmez veya geri yüklemez ve liste tercihlerini değiştirmez; App hafta başlangıcı, tarih ve dondurulmuş görev kuralları değişmez. [`task.edit_fields`](#task-fields)
 
 | Parametre | Konum | Tür | Zorunlu | Varsayılan / davranış |
 | --- | --- | --- | --- | --- |
@@ -350,19 +368,25 @@ SDK: `TasksApi.listSmartListTasks(SmartListType.DAILY)` (`WEEKLY`, `MONTHLY` de)
 
 ### GET /history :id=get-history
 
-Tamamlanmış, gecikmiş ve vazgeçilmiş görevler dahil, görünür bitmiş görev kayıtlarını sorgulayın. Silinmiş geçmiş dahil edilmez.
+Tamamlanmış, gecikmiş ve vazgeçilmiş görevler dahil, görünür bitmiş görev kayıtlarını sorgulayın. Silinmiş geçmiş dahil edilmez. `history.search` → `q`, `include_rewards`, `time_range_start`, `time_range_end`, `before_time`, `before_id`.
 
 | Parametre | Konum | Tür | Zorunlu | Varsayılan / davranış |
 | --- | --- | --- | --- | --- |
 | `offset` | Sorgu | integer | Hayır | `0`; sıfır tabanlı olarak atlanacak kayıt sayısı. |
 | `limit` | Sorgu | integer | Hayır | `100`; tercihen `1..100` aralığında pozitif sayfa boyutu isteyin. |
 | `gid` | Sorgu | integer | Hayır | Grup filtresi yok; verilirse döngüler boyunca o görev grubunu seçer. |
+| `q` | Sorgu | string | Hayır | Görev adları, notlar ve alt görevlerde arar. Baştaki ve sondaki boşlukları yok sayar. |
+| `include_rewards` | Sorgu | boolean | Hayır | `false`. `q` boş değilse ödül özellikleri ve eşyalarının adlarında da arar. |
+| `time_range_start`, `time_range_end` | Sorgu | int64 | Hayır | `start <= end`. Bitiş zamanı Unix milisaniyesi cinsindendir. Her iki sınır da isteğe bağlıdır ve aralığa dahildir. |
+| `before_time`, `before_id` | Sorgu | int64 | Hayır | `endTime`, `id`. Sonraki sayfa için son satırın iki değerini gönderin. Bu satır hariç tutulur ve `offset` yok sayılır. |
 
-HTTP ayrıştırıcısı, ayrıştırılamayan `offset` / `limit` için `0` / `100` kullanır; ayrıştırılamayan `gid` değerini atar. Bu rota ayrıştırılan sayıları sınırlandırmaz. Negatif olmayan offset ve pozitif limit değerlerini kendiniz doğrulayın. `time_range_start` / `time_range_end` **desteklenmez**; bunları göndermek geçmişi filtrelemez.
+`history.search` — Tamsayı olmayan zaman veya imleçler ve eksik imleç çiftleri HTTP 400 döndürür. Sayfalar arasında veriler değişebilir. Tekrarları `id` ile ayıklayın. `offset` → `0`, `limit` → `100`, `gid` → `null`.
 
 ```text
 GET http://{host:port}/history?offset=0&limit=100
 GET http://{host:port}/history?offset=0&limit=100&gid=10
+GET http://{host:port}/history?q=Read&include_rewards=true&time_range_start=1792022400000&time_range_end=1792108799999&limit=20
+GET http://{host:port}/history?q=Read&include_rewards=true&time_range_start=1792022400000&time_range_end=1792108799999&limit=20&before_time=1792072800000&before_id=100
 ```
 
 **Yanıt:** [Task/History aktarım alanlarını](/guide/api-reference?id=task-fields) kullanan `HttpResponse<HistoryRecord[]>`. `HistoryRecord`, SDK'nın `Task` modelinin geçmiş görünümü için belgede kullanılan addır. Bu görünümde `repeatEndCondition`, `null` olur; `countProgress` bulunabilir. Kaydedilmiş `endTime`, `status` ile birlikte yorumlanır.
@@ -384,7 +408,7 @@ GET http://{host:port}/history?offset=0&limit=100&gid=10
 }
 ```
 
-**Sıralama:** kaydedilmiş bitiş tarihine göre azalan, en yeni önce. Eşit bitiş tarihleri için belgelenmiş bir eşitlik bozma kuralı yoktur. Sayfalama sabit bir anlık görüntü değildir; rapor toplarken verileri düzenlemekten kaçının ve sayfaları birleştirirken kayıtları `id` ile tekilleştirin.
+`history.search` — `endTime DESC, id DESC`. `before_time` + `before_id` → `(endTime, id) < (before_time, before_id)`.
 
 **Sayfalama ve boş sonuçlar:** [ortak sayfalama yöntemini](/guide/api-reference?id=pagination) kullanın. Başarılı boş dizi, `offset` sonu geçtiğinde de dahil olmak üzere bu sayfa/grupla eşleşen görünür kayıt olmadığı anlamına gelir. Hiç etkinlik yaşanmadığını kanıtlamaz: silinen kayıtlar dahil edilmez ve eksiksizlik bayrağı yoktur. Bir istek başarısız olursa sıfır görev yerine kullanılamayan/eksik veri bildirin. [Ortak hatalar](/guide/api-reference?id=response-errors) geçerlidir.
 
@@ -521,6 +545,8 @@ Bir takvim günü için yerel `dayStart` ve `nextDayStart` hesaplayıp `[dayStar
 
 `GET /items`, `ShopItem[]` döndürür. İsteğe bağlı, yinelenebilir `id` sorgu parametresi eşya ID'lerini seçer: `/items?id=1&id=2`. Tamsayı olmayan değerler atılır. Bulunamayan ID'ler atlanır; geçerli ID'ler tekrarlar dahil istek sırasını korur. Verilen tüm ID'ler geçersizse SDK ID filtresi göndermez ve normal eşya listesi döner. Sayfalama yoktur.
 
+`item.inventory` — `GET /items?inventory=true`, `GET /items/{listId}?inventory=true`. `ownNumber > 0`. Yalnızca sahip olunan eşyalar, satıştan kalkanlar dahil. `id` seçiminde de geçerlidir.
+
 `GET /items/{listId}`, tek bir eşya yerine bir **kategorideki** `ShopItem[]` değerini döndürür. `listId` işaretli 64 bit kategori ID'sidir; `-1` tümü demektir. Geçersiz yol değeri tümüne döner. Normal liste, listeden kaldırılmış/silinmiş eşyaları dışlar (`isDel=0`) ve yapılandırılmış mağaza/kategori sıralamasını izler. ID seçimi bu normal liste filtresinden bağımsız eşya getirebilir.
 
 ```json
@@ -542,7 +568,8 @@ Bir takvim günü için yerel `dayStart` ve `nextDayStart` hesaplayıp `[dayStar
 | `price` | integer | Para fiyatı. |
 | `order` | integer | Kategorisi içindeki kayıtlı sıra. |
 | `disablePurchase` | boolean | Satın alma devre dışı bayrağı. |
-| `maxPurchaseNumber` | tamsayı veya null | Kullanılabilir para, kredi ve sınırlı stoktan hesaplanır; satın alma kapalıysa 0, ücretsiz ve sınırsız stokta 2147483647 olabilir. Bu hesaplama tüm satın alma sınırı kurallarını değerlendirmez. |
+| `maxPurchaseNumber` | tamsayı veya null | `item.purchase_preview` — Bakiye, kredi, stok ve satın alma sınırlarına göre tahmin. Satın alırken tekrar denetlenir. |
+| `purchaseLimitType` | integer / `null` | Tahmini daha da düşüren sınır türü. `purchaseLimitType=30` — Kalan envanter kapasitesi satın alma miktarını sınırlar. Envanter doluysa miktar sıfırdır. |
 | `titleColorString` | dize veya null | Özel başlık rengi. |
 | `actionText` | dize veya null | Özel kullanma düğmesi metni. |
 | `unlist` | boolean | Listeden kaldırılmış/silinmiş bayrağı; liste sonuçlarında genellikle false. |
@@ -593,7 +620,7 @@ Tümü kategorisi ve arşivlenmiş kategoriler dahil `TaskCategory[]` döndürü
 
 ## Özellikler ve özellik grupları :id=get-skills
 
-`GET /skills`, parametre veya sayfalama olmadan `Skill[]` döndürür. Gizli/silinmiş özellikler dışlanır ve kayıtlı sıra kullanılır. Alttaki ContentProvider'ın **v1.109.6+** `groupId` ve `status` döndürür; eski provider sütunları atlar → HTTP `null` (bilinmiyor, `0` değil).
+`GET /skills` → `Skill[]`. `skill.include_hidden` — `GET /skills?include_hidden=true`. Varsayılan olarak görünür özellikler kayıt sırasıyla, sayfalama olmadan gelir. Eski sürümlerde gizlenen yerleşik özellikler de dahil edilebilir. Silinen özel özellikler hariçtir. `groupId`, `status` (1.109.6+).
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"name":"Strength","desc":"","icon":"","order":0,"color":-65536,"exp":150,"level":2,"untilNextLevelExp":50,"currentLevelExp":50,"type":1}]}
@@ -664,6 +691,10 @@ Tümü kategorisi ve arşivlenmiş kategoriler dahil `TaskCategory[]` döndürü
 | `unlockedTime` | tamsayı veya null | Milisaniye cinsinden kilit açma Unix zamanı. |
 | `items` | RewardItem[] veya null | Tam ödül eşyası listesi; geçerli ayrıştırıcı, eksik/bozuk eşya JSON'u için boş dizi verir. |
 | `color` | dize veya null | Özel başlık rengi. |
+| `secret`, `secretMasked` | boolean / `null` | `achievement.secret_masked` — `secret=true` + `status=0` → `secretMasked=true`. Kilitli gizli başarımlarda ad `???`, ilerleme ve ödüller temsili, koşul listesi boştur. |
+| `skills` | integer[] / `null` | Ödül özelliklerinin kimlikleri |
+| `autoUseItem`, `writeFeeling` | boolean / `null` | Eşyaları otomatik kullanma, duygu yazma |
+| `unclaimedCount` | integer / `null` | Alınmamış ödül sayısı |
 
 Ödül eşyaları ortak [RewardItem](#reward-item) modelini kullanır.
 
@@ -701,7 +732,7 @@ Parametre veya sayfalama olmadan `AchievementCategory[]` döndürür. HTTP sunuc
 
 | Alan | JSON türü | Anlamı |
 | --- | --- | --- |
-| `id` | tamsayı veya null | Koşul ID'si. |
+| `id` | tamsayı veya null | Koşul ID'si. `achievement.condition_ids`. `secretMasked=true` → `[]`. |
 | `type` | integer | Koşul kodu; aşağıya bakın. |
 | `relatedId` | integer | Koşula göre ilgili görev/eşya/özellik kimliği. |
 | `target` | integer | Hedef değer. |
@@ -763,6 +794,10 @@ Koşul kodları: 0 görev tamamlamaları; 1 geçerli görev serisi; 2 eski özel
 
 `GET /feelings`, `Feelings[]` döndürür. `offset` varsayılanı 0, `limit` 100'dür; eksik veya tamsayı olmayan değerlerde bunlar kullanılır. Bu uç noktada açık bir sınırlandırma yoktur. Negatif olmayan ofsetler ve pozitif limitler kullanın. Silinmiş duygular dışlanır. Sıralama istek parametresini değil, uygulamanın duygu sıralama tercihini (`createTime` artan veya azalan) izler. Zaman filtresi sunulmaz.
 
+Bağlı gizli başarım kilitliyse `achievement.secret_masked` destekleyen telefonlar `title` için `???` döndürür ve kullanıcının `content` metnini değiştirmez. Bu özelliği olmayan eski bağlantılarda başlık görünebilir.
+
+`feeling.edit_fields`, `feeling.image_patch` — `type=3` → `relateId` + `usageCount`.
+
 ```json
 {"code":200,"message":"success","data":[{"id":1,"content":"A good day","isFav":false,"title":"Read","time":1700000000000,"attachments":[],"type":0}]}
 ```
@@ -778,15 +813,28 @@ Koşul kodları: 0 görev tamamlamaları; 1 geçerli görev serisi; 2 eski özel
 | `time` | integer | Milisaniye cinsinden oluşturma Unix zamanı. |
 | `attachments` | dize[] | Var olan, boş olmayan dosyaların okunabilir ek URI'leri. |
 | `type` | integer | 0 görev; 1 başarı; 2 bağımsız kayıt. |
+| `relateId` | integer / `null` | İlgili kimlik. Eşya kullanımında eşya kimliği, bağımsız kayıtlarda `null`. |
+| `usageCount` | integer / `null` | `type=3` — Kullanılan miktar |
+| `updateTime` | integer / `null` | Unix ms. Güncelleme zamanı. Değişiklik denetiminde sürüm belirteçlerini kullanın. |
+| `revision` | string / `null` | Metin ve bağlantılar → `expected_revision` |
+| `imageRevision` | string / `null` | Görsel listesi → `expected_image_revision` `3` — Eşya kullanımı |
 
 ## Pomodoro kayıtları :id=get-pomodoro-records
 
-`GET /pomodoro_records`, `PomodoroRecord[]` döndürür. `offset` varsayılanı 0, `limit` 100'dür; açık sınırlandırma yoktur. İsteğe bağlı `time_range_start` ve `time_range_end` Unix milisaniyesidir. SDK yalnızca ikisi de 64 bit tamsayı olarak ayrıştırıldığında ve başlangıç bitişten küçük olduğunda aralığı iletir; aksi halde sessizce atlar.
+`include_start` belirtilmezse veya `false` olarak ayarlanırsa aşağıdaki varsayılan kurallar geçerlidir. `GET /pomodoro_records`, `PomodoroRecord[]` döndürür. `offset` varsayılanı 0, `limit` 100'dür; açık sınırlandırma yoktur. İsteğe bağlı `time_range_start` ve `time_range_end` Unix milisaniyesidir. SDK yalnızca ikisi de 64 bit tamsayı olarak ayrıştırıldığında ve başlangıç bitişten küçük olduğunda aralığı iletir; aksi halde sessizce atlar.
 
-Aralık yoksa `startTime != endTime` ve pozitif `endTime` koşullu, tamamlanmış ve silinmemiş kayıtlar `endTime DESC, startTime DESC, id DESC` sırasıyla döner. Geçerli aralık `start < endTime <= end` seçer ve silinmiş satırları dışlar.
+Aralık yoksa `startTime != endTime` ve pozitif `endTime` koşullu, tamamlanmış ve silinmemiş kayıtlar `endTime DESC, startTime DESC, id DESC` sırasıyla döner. Geçerli aralık `start < endTime <= end` (`include_start=false`) seçer ve silinmiş satırları dışlar.
+
+`include_start=true` için iki zaman damgası da `time_range_start < time_range_end` koşulunu sağlayan geçerli tam sayılar olmalıdır. Başlangıç `0` olabilir. Aralık eksik veya geçersizse istek başarısız olur.
+
+`pomodoro.include_start` — Yalnızca geçerli aralıktaki odak kayıtlarını etkiler. Başlangıç varsayılan olarak hariçtir, seçenek açıldığında dahil edilir. `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
+
+```text
+GET /pomodoro_records?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
+```
 
 > [!WARNING]
-> Önceki uygulamalar tarih aralığı sorgularında `limit` ve `offset` değerlerini DAO’ya ters konumlarda iletiyor ve sıralama belirtmiyordu. Yerel LifeUp kaynağı artık adlandırılmış bağımsız değişkenler kullanıyor ve sayfalanan sonuçları `endTime DESC, startTime DESC, id DESC` ile sıralıyor; bu yerel düzeltme henüz yayımlanmadı. Yüklü LifeUp sürümünüzün düzeltmeyi içerdiğini doğrulayana kadar güvenilir sayfalama için aralığı atlayıp dönen satırları istemcide filtreleyin.
+> Bazı eski sürümlerde tarih filtreli sayfalama kayıt atlayabilir. Emin değilseniz aralık belirtmeden sayfaları okuyup yerel olarak filtreleyin.
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"startTime":1700000000000,"endTime":1700001500000,"duration":1500000,"reward":1.0}]}
@@ -801,6 +849,7 @@ Aralık yoksa `startTime != endTime` ve pozitif `endTime` koşullu, tamamlanmı�
 | `endTime` | tamsayı veya null | Milisaniye cinsinden bitiş Unix zamanı. |
 | `duration` | integer | Milisaniye: kayıtlı sıfır olmayan `lastTime`, aksi halde bitiş eksi başlangıç. |
 | `reward` | sayı | Kazanılan domates miktarı: bırakılan = 0; yarım = 0.5 × çarpan; aksi halde çarpan. |
+| `taskId` | integer / `null` | Bağlı görev kimliği |
 
 ## Envanter kayıtları :id=get-inventory-records
 
@@ -847,17 +896,18 @@ Neden kodları: 0 satın alma; 1 kullanım; 2 görev tamamlama; 3 tamamlamayı g
 
 ## Seviye tanımları :id=get-level-defines
 
-`GET /level_defines`, tek bir `LevelDefines` nesnesi döndürür. Parametre yoktur. Özel seviye modu açıksa özel tanımları, aksi halde yerleşik tanımları kullanır.
+`GET /level_defines` → `LevelDefines`. `level_define.source` — `GET /level_defines?source=builtin`, `GET /level_defines?source=custom`. Varsayılan olarak etkin seviyeler okunur. Mod değiştirmeden yerleşik veya özel seviyeleri isteyebilirsiniz.
 
 ```json
-{"code":200,"message":"success","data":{"custom":true,"levels":[{"id":1,"levelStart":1,"levelEnd":10,"perLevelExp":100}]}}
+{"code":200,"message":"success","data":{"custom":true,"activeCustom":false,"levels":[{"id":1,"levelStart":1,"levelEnd":10,"perLevelExp":100}]}}
 ```
 
 ### LevelDefines :id=model-level-defines
 
 | Alan | JSON türü | Anlamı |
 | --- | --- | --- |
-| `custom` | boolean | Özel seviye modu. |
+| `custom` | boolean | Dönen seviyeler özeldir. |
+| `activeCustom` | boolean | Özel seviyeler etkindir. |
 | `levels` | LevelDefine[] | Seviye aralıkları. |
 
 ### LevelDefine :id=model-level-define
@@ -873,10 +923,18 @@ Bozuk seviye JSON'u şu anda tüm isteği başarısız kılmak yerine boş `leve
 
 ## İstatistikler :id=get-statistics
 
-`GET /statistics`, bir `Statistics` nesnesi döndürür. İsteğe bağlı `time_range_start` ve `time_range_end` Unix milisaniyesi ve aynı SDK iletim kuralını kullanır: ikisi de geçerli ve başlangıç < bitiş olmalı, aksi halde aralık gönderilmez. Aralık yoksa uygulama ilk kayıtlı zaman damgasından şimdiye kadar kullanır; yoksa son 30 günü kullanır. Aralık verilse bile `usingDays` ve `companionDays` tüm süreye ait değerlerdir. Diğer ölçütler uygulamanın ilgili istatistik yöntemleriyle hesaplanır; tüm alt sorguların aynı sınır dahil etme kurallarını paylaştığını varsaymayın.
+`include_start` belirtilmezse veya `false` olarak ayarlanırsa aşağıdaki varsayılan kurallar geçerlidir. `GET /statistics`, bir `Statistics` nesnesi döndürür. İsteğe bağlı `time_range_start` ve `time_range_end` Unix milisaniyesi ve aynı SDK iletim kuralını kullanır: ikisi de geçerli ve başlangıç < bitiş olmalı, aksi halde aralık gönderilmez. Aralık yoksa uygulama ilk kayıtlı zaman damgasından şimdiye kadar kullanır; yoksa son 30 günü kullanır. Aralık verilse bile `usingDays` ve `companionDays` tüm süreye ait değerlerdir. Diğer ölçütler uygulamanın ilgili istatistik yöntemleriyle hesaplanır; tüm alt sorguların aynı sınır dahil etme kurallarını paylaştığını varsaymayın.
+
+`include_start=true` için iki zaman damgası da `time_range_start < time_range_end` koşulunu sağlayan geçerli tam sayılar olmalıdır. Başlangıç `0` olabilir. Aralık eksik veya geçersizse istek başarısız olur.
+
+`pomodoro.include_start` — Yalnızca geçerli aralıktaki odak kayıtlarını etkiler. Başlangıç varsayılan olarak hariçtir, seçenek açıldığında dahil edilir. `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
+
+```text
+GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
+```
 
 ```json
-{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":4,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
+{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
 ```
 
 ### Statistics :id=model-statistics
@@ -886,6 +944,7 @@ Bozuk seviye JSON'u şu anda tüm isteği başarısız kılmak yerine boş `leve
 | `start` | tamsayı veya null | Unix milisaniyesi olarak etkin aralık başlangıcı. |
 | `end` | tamsayı veya null | Unix milisaniyesi olarak etkin aralık sonu. |
 | `tomatoes` | integer | Kazanılan domates istatistiği. |
+| `tomatoesExact` | number / `null` | Yarım domatesleri içerir. Eski alan aşağı yuvarlar. `tomatoesExact=3.5` → `tomatoes=3`. |
 | `pomodoroMinutes` | integer | Dakika cinsinden odaklanma süresi. |
 | `focusCount` | integer | Odaklanma oturumu sayısı. |
 | `tasksCompleted` | integer | Tamamlama istatistiğinde kullanılan tamamlanmış görev sayısı. |
@@ -902,7 +961,7 @@ Bozuk seviye JSON'u şu anda tüm isteği başarısız kılmak yerine boş `leve
 `GET /info`, `Info` döndürür. LifeUp Cloud kendi yüklü sürümünü uygulama/sağlayıcı bilgisine ekler. Parametre yoktur.
 
 ```json
-{"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example"}}
+{"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example","capabilities":["history.search","cloud.batch_results"]}}
 ```
 
 ### Info :id=model-info
@@ -914,6 +973,7 @@ Bozuk seviye JSON'u şu anda tüm isteği başarısız kılmak yerine boş `leve
 | `apiVersion` | integer | LifeUp API sürümü. |
 | `cloudVersion` | integer | Yüklü LifeUp Cloud sürüm kodu. |
 | `cloudVersionName` | string | Yüklü LifeUp Cloud sürüm adı. |
+| `capabilities` | string[] | Hem telefonun hem Cloud’un desteklediği özelliklere Cloud’un `cloud.batch_results` özelliği eklenir. Alan yoksa destek varsaymayın. |
 
 ### GET /coin :id=get-coin
 
@@ -933,6 +993,8 @@ ContentProvider üzerinden `lifeup://api/query?key=coin` çağırır ve sonuç n
 | `POST /api` | JSON `RawQueryVo` | Önce tüm `urls` girdilerini, sonra varsa `url` başlatır. `success` dizesini döndürür. Boş giriş nesnesi de başarılıdır. |
 | `GET /api/contentprovider` | Yinelenen URL kodlu sorgu `url` | Sağlayıcıyı eşzamanlı çağırır ve verilen sırayla `CallUrlResult[]` döndürür. Eksik URL'ler hata zarfı döndürür (`No url found`). |
 | `POST /api/contentprovider` | JSON `RawQueryVo` | Önce tüm `urls` girdilerini, sonra `url` çağırır; `CallUrlResult[]` döndürür. Boş nesne boş dizi döndürür. |
+
+Uzun notlar, eşya etkileri ve toplu işlemler için JSON ile `POST` kullanın. Eski istemciler kodlanmış URL’yi `GET` içine yerleştirir. Bu Cloud sürümü 64 KiB boyutuna kadar istek satırlarını kabul eder. Eski sürümler komutu iletmeden önce HTTP 400 döndürebilir. Yanıt gelmezse yeniden göndermeden önce sonucu kontrol edin.
 
 JSON POST istekleri için `Content-Type: application/json` ayarlayın. GET sorgusuna eklerken URL'nin tamamını kodlayın; iç `&`, `?`, `+` ve yüzde kodlamasını koruyun. Başarılı activity köprüsü yanıtı LifeUp eyleminin tamamlanmasını değil, gönderimi doğrular. ContentProvider yöntemleri LifeUp'ta Cloud izni gerektirir ve destek URL Scheme yöntemine bağlıdır. Çağrılar sıralıdır; sonraki çağrı hata fırlatırsa önceki etkiler geri alınmaz.
 
@@ -958,6 +1020,7 @@ Sağlayıcı köprüsü yanıtı (temsili sağlayıcı sonucu):
 | --- | --- | --- |
 | `url` | dize veya null | İsteğe bağlı tek URL. |
 | `urls` | dize[] veya null | İsteğe bağlı URL listesi; `url` öncesinde işlenir. |
+| `detailed` | boolean | `POST /api/contentprovider`, `cloud.batch_results`, `false`. Çağrı sırası sıfırdan başlar. Yalnızca istek gövdesinde etkinleştirilir. Varsayılan olarak kapalıdır. |
 
 ### CallUrlResult :id=model-call-url-result
 
@@ -965,6 +1028,21 @@ Sağlayıcı köprüsü yanıtı (temsili sağlayıcı sonucu):
 | --- | --- | --- |
 | `url` | string | Gönderilen URL. |
 | `result` | nesne veya null | Dönüştürülmüş sağlayıcı Bundle'ı; null tek başına HTTP zarfını başarısız kılmaz. |
+| `index` | integer | `detailed=true`. `urls[0]` → `0`, …, `url` → `urls.length` |
+| `state` | string | `detailed=true`. `returned`, `failed`, `unknown`, `skipped` |
+
+```json
+{"detailed":true,"urls":["lifeup://api/query?key=coin","lifeup://api/query?key=atm"]}
+```
+
+```json
+{"code":200,"message":"success","data":[{"index":0,"state":"returned","url":"lifeup://api/query?key=coin","result":{"value":50,"api_result":true}},{"index":1,"state":"unknown","url":"lifeup://api/query?key=atm","result":null}]}
+```
+
+- `returned` — Yanıt alındı. Yöntem sonucunu kontrol edin. `result.error_code`, `result.api_result`.
+- `failed` — `api_result=false`. Yöntem açıkça başarısız oldu. İşlem sürer.
+- `unknown` — `result=null`. Sonuç belirsiz. İşlem durur. Tekrar denemeden önce kontrol edin ve tüm grubu yeniden göndermeyin.
+- `skipped` — Çalıştırılmadı.
 
 Bundle dönüşümü Int/Long/Double/String/Boolean değerlerini ve iç içe Bundle'ları korur. Diziler dize dizilerine dönüşür. Diğer değer türleri `toString()` dizesine dönüşür (Bundle null değeri de `"null"` dizesine dönüşür). Dış zarfın kodu 200 olsa bile `result` içindeki yöntem hata alanları denetlenmelidir.
 
@@ -982,14 +1060,14 @@ curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin
 
 ### POST /files/upload :id=files-upload
 
-`multipart/form-data` gönderin. Alan adına bakılmaksızın her dosya bölümü kabul edilir; dosya olmayan form bölümleri yok sayılır. Önbellek dosyası için özgün dosya adı kullanılır; yoksa Cloud `uploaded_image_<time>.jpg` seçer. Okunabilir içerik URI dizelerinden oluşan dizi döndürür. Yükleme sonraki API çağrıları için dosya URI'si sağlar; dosyayı eşya veya göreve otomatik eklemez. Dosya yoksa `No files received` hata zarfı döner.
+`multipart/form-data` → `string[]`. Her dosya aynı adı taşısa bile benzersiz bir adla önbelleğe akış olarak yazılır. Diğer alanlar yok sayılır. Dönen URI’leri ayrıca ekleyin. `upload-*.jpg` / `upload-*.png`. `0` → `No files received`.
 
 ```bash
 curl -X POST "$BASE/files/upload" -F 'file=@image.png'
 ```
 
 ```json
-{"code":200,"message":"success","data":["content://example.fileprovider/cache/image.png"]}
+{"code":200,"message":"success","data":["content://net.lifeupapp.lifeup.http.fileprovider/temp_files/upload-123.png"]}
 ```
 
 ## Yedek dışa ve içe aktarma :id=files-backup
@@ -998,13 +1076,21 @@ curl -X POST "$BASE/files/upload" -F 'file=@image.png'
 
 Sağlayıcı üzerinden yedek oluşturur. İsteğe bağlı `withMedia` varsayılanı `true`; varsa büyük/küçük harf duyarsız `true` doğru, diğer tüm değerler yanlış demektir. Şu anda `backup_file_uri` içeren dönüştürülmüş sağlayıcı Bundle'ını döndürür; URI'yi indirmek için `/files/{url}` kullanın. HTTP yöntemi GET olsa da dışa aktarma oluşturur. Sağlayıcı API durum/hata alanları da bulunabilir ve denetlenmelidir. Boş `backup_file_uri`, kullanılabilir dosya üretilmediğini belirtir. null sonuç hata olur.
 
+`backup.options` — Varsayılanlar → `withMedia=true`, `includeAccountSensitiveInfo=true`, `includeEmojiImages=false`. İki yeni seçenek küçük harfli mantıksal değer gerektirir, aksi halde HTTP 400 döner. Eski sürümlerde ikisini de atlayıp eski varsayılanları koruyun. Hassas veriler kalabilir. Biri belirtilirse Cloud telefon desteği arar ve üç etkin değeri doğrular. Eksik veya uyuşmayan onay hata verir. Medya kapatılırsa emoji görselleri dahil edilmez.
+
+```text
+GET /data/export?withMedia=true&includeAccountSensitiveInfo=false&includeEmojiImages=true
+```
+
 ```json
-{"code":200,"message":"success","data":{"backup_file_uri":"content://example.provider/backup/LifeUpExportBackup.zip","api_result":true}}
+{"code":200,"message":"success","data":{"withMedia":true,"includeAccountSensitiveInfo":false,"includeEmojiImages":true,"backup_file_uri":"content://example.provider/cache/LifeUpExport-123.zip","api_result":true}}
 ```
 
 ### POST /data/import :id=files-import
 
-Yedek dosyasıyla `multipart/form-data` gönderin. Birden çok dosya verilirse son dosya bölümü kullanılır; alan adı denetlenmez. Varsayılan dosya adı `backup.lfbak`. İsteğe bağlı `description` form alanı okunur ama etkisi yoktur. Cloud dosyayı önbelleğe alır ve LifeUp yedek activity'sini başlatır; yanıt yüklemeyi ve activity başlangıcını doğrular, **geri yüklemenin tamamlanmasını değil**. Dosya yoksa `No file received` döner.
+Dosyayı `multipart/form-data` olarak gönderin. Her yükleme ayrı kaydedilir. Yalnızca son dosya iletilir, diğer alanlar yok sayılır. Veritabanları `.db` (`import-*.db`), arşivler ise `.lfbak` (`import-*.lfbak`) uzantısıyla saklanır.
+
+Varsayılan olarak `.lfbak` kullanın. Eski `.db` ve `.zip` biçimlerini yalnızca `/info` içinde `backup.import_legacy` varsa sunun. LifeUp Cloud uygulamasını ön planda tutun. HTTP 200 ve `code=200`, Android’den dosyayı açmasının istendiğini belirtir. Geri yüklemeyi telefonda onaylayıp sonucu kontrol edin. HTTP 422, dosyanın LifeUp’ta açılamadığını belirtir. Formda dosya alanı yoksa `No file received` döner.
 
 ```bash
 curl -X POST "$BASE/data/import" -F 'file=@backup.lfbak'

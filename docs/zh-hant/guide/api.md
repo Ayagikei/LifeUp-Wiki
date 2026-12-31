@@ -3,11 +3,11 @@
 <p align="center">動手創造無限可能性！</p>
 
 > [!NOTE]
-> 《人升》**v1.109.6** 及配套 Cloud 3.0.8 / MCP 0.1.8 讀寫能力**開發中**（文件日期 2026-12-18）。各管道審核與灰度節奏不同，下文不代表 App 已全量上架。
+> **2026-12-31** 開發中的介面以人升 1.109.6 與雲人升 4.0.0 分支為準。各管道推出的時間不同。 先用 `GET /info` 查看字串陣列 `capabilities`。舊版沒有回傳某項功能時，請保留原值，別用寫入操作測試。換手機或重新連線後請再查詢。
 
 ?> 在 v1.90 版本中，`人升`既開放了多種功能介面，歡迎任意外部應用聯動。<br/>亦提供了商品的“連結”效果，使用者可以直接使用商品來呼叫外部應用或者《人升》的介面。<br/>這可以使你的`人升`獲得無限的可能性，但也需要你有一定的學習理解和動手能力。
 
-**2026/12/18**
+**2026/12/31**
 
 本文的 API 引數和定義基於 **v1.109.6（開發中）** 編寫。
 
@@ -482,8 +482,8 @@ URL Scheme 只處理各介面參數表裡列出的 query 參數。未列入的�
 ```json
 [
     {
-        "item_id": 1,    // 物品ID
-        "amount": 2      // 數量
+        "item_id": 1,
+        "amount": 2
     },
     {
         "item_id": 2,
@@ -494,12 +494,14 @@ URL Scheme 只處理各介面參數表裡列出的 query 參數。未列入的�
 
 #### 2. 成就解鎖條件結構
 
+條件類型 `7` 表示目前金幣數達到 `target`。這項條件不需要關聯對象，其他類型的 `related_id` 請見條件表。
+
 ```json
 [
     {
-        "type": 7,           // 條件型別
-        "related_id": null,  // 關聯ID（部分型別必須提供）
-        "target": 1000000    // 目標數值
+        "type": 7,
+        "related_id": null,
+        "target": 1000000
     }
 ]
 ```
@@ -560,13 +562,15 @@ URL Scheme 只處理各介面參數表裡列出的 query 參數。未列入的�
 
 #### 4. 商品效果結構
 
+效果類型 `2` 會增加金幣。以下範例的獎勵範圍是 100 到 200 金幣。
+
 ```json
 [
     {
-        "type": 2,           // 效果型別
-        "info": {            // 效果引數，根據type不同而不同
-            "min": 100,      // 最小值（用於金幣獎勵等）
-            "max": 200       // 最大值（用於金幣獎勵等）
+        "type": 2,
+        "info": {
+            "min": 100,
+            "max": 200
         }
     }
 ]
@@ -805,12 +809,27 @@ URL Scheme 只處理各介面參數表裡列出的 query 參數。未列入的�
 **示例：**
 [lifeup://api/add_task?todo=這是自動新增的任務&notes=備註&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=金幣](lifeup://api/add_task?todo=這是自動新增的任務&notes=備註&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=金幣)
 
+`lifeup://api/add_task?todo=Yoga&frequency=1&deadline=1924992000000&reminder_before_deadline_ms=600000&repeat_end_mode=0&repeat_target_times=3&repeat_end_behavior=1`
+
+`task.auto_rewards` — 可將其中一個或兩個參數設為 `true`。依本次儲存的 `importance` 和 `difficulty` 計算獎勵，經驗值也取決於選取的可用屬性（`skills`）數量，重複的屬性只計一次。只儲存計算結果，不儲存開關。省略或傳入 `false` 時沿用原有數值規則。
+
+例如，屬性 2 可用時，以下請求會儲存 70 金幣和 390 經驗值。
+
+`lifeup://api/add_task?todo=Study&importance=4&difficulty=2&skills=2&auto_coin=true&auto_exp=true`
+
+`/info` → `capabilities` — 請先確認支援對應功能。舊版可能忽略新參數，仍執行其他變更。
+
+- 指定時間 `remind_time`、兩種相對提醒與清除提醒只能擇一。相對提醒需要對應時間，0 代表準時提醒。
+- 指定模式會決定採用哪個正值。未指定時，新增優先採用傳入的日期，編輯優先採用正整數次數。只傳 0 不會清除規則。 預設終止重複並包含結束時間。
+
 | 引數             | 含義           | 取值                | 示例       | 是否必須 | 備註                           |
 | --------------- | -------------- | ------------------ | ---------- | -------- | ------------------------------ |
 | todo            | 任務內容       | 任意文字           | 寫日記     | 是       |                               |
 | notes           | 備註           | 任意文字           | 備註       | 否       | 預設為空                       |
 | coin            | 金幣獎勵       | 大於等於0的數字    | 10        | 否       | 預設為 0，受系統限制約束        |
 | coin_var        | 金幣獎勵浮動值  | 大於等於 0 的數字  | 1         | 否       | 預設為 0；如大於 0，則在 [coin, coin+coin_var] 範圍內隨機 |
+| auto_coin | 本次自動計算金幣 | `true`, `false` | true | 否 | 覆寫 `coin`，並將 `coin_var` 設為 0。 |
+| auto_exp | 本次自動計算經驗值 | `true`, `false` | true | 否 | 覆寫 `exp`。沒有可用屬性時為 0。 |
 | exp             | 經驗值獎勵     | 大於等於0的數字    | 100       | 否       | 預設為 0，受系統限制約束        |
 | skills          | 技能ID         | 大於 0 的數字陣列   | 1         | 否       | 支援陣列（如 &skills=1&skills=2）|
 | category        | 清單ID         | 大於等於 0 的數字   | 0         | 否       | 預設為 0（預設清單）；不能選擇智慧清單 |
@@ -828,6 +847,8 @@ URL Scheme 只處理各介面參數表裡列出的 query 參數。未列入的�
 | start_time      | 開始時間       | 時間戳（毫秒）     | 1640995200000 | 否     | 任務開始時間                  |
 | auto_use_item   | 自動使用獎勵物品| true 或者 false   | false      | 否       | 完成任務時自動使用獎勵物品      |
 | remind_time     | 提醒時間       | 時間戳（毫秒）     | 1640995200000 | 否    | 任務提醒時間                  |
+| reminder_before_start_ms | 開始前提醒 | ≥ 0 ms | 0 | 否 | `task.relative_reminder` |
+| reminder_before_deadline_ms | 截止前提醒 | ≥ 0 ms | 600000 | 否 | `task.relative_reminder` |
 | pin             | 置頂           | true 或者 false    | false     | 否       | 將任務置頂顯示                 |
 | words           | 完成激勵語     | 任意文字           | 太棒了！   | 否       | 任務完成時顯示的激勵文字       |
 | frozen          | 是否凍結       | true 或者 false    | false     | 否       | 預設為 false                   |
@@ -848,6 +869,7 @@ URL Scheme 只處理各介面參數表裡列出的 query 參數。未列入的�
 | repeat_target_times | 重複結束次數 | 大於 0 的整數 | 3 | 否 | repeat_end_mode=0 時使用（或透過該欄位自動推斷）；注意不要與 target_times（計數任務目標次數）混淆（v1.102.0+） |
 | repeat_end_date | 重複結束日期 | 時間戳（毫秒） | 1640995200000 | 否 | repeat_end_mode=1 時使用（或透過該欄位自動推斷）（v1.102.0+） |
 | repeat_end_behavior | 重複結束後的行為 | 0 或 1 | 0 | 否 | 0 - 終止任務<br/>1 - 凍結任務（v1.102.0+） |
+| repeat_end_inclusive | 包含結束時間 | `true` / `false` | true | 否 | `repeat_end_mode=1`<br/>`task.repeat_end_mode` |
 
 **返回資料：**
 
@@ -888,6 +910,14 @@ id 的獲取方法為「實驗」頁面開啟「開發者模式」，然後在�
 | count_set_type            | 如何設定計數值           | 以下數值其一：<br/>absolute<br/>relative | absolute | 否       | 預設值為relative<br/>absolute - 絕對取值，即直接將目標設定為 value<br/>relative - 相對取值，在原數值的基礎上增加或減少 |
 | count_force_sum_up        | 是否強制結算計數任務獎勵 | true 或 false                            | true     | 否       |                                                              |
 | reward_factor             | 獎勵係數                 | 大於0的浮點數                            | 1.1      | 否       | 不適用於計數任務<br/>獎勵係數會影響獎勵的經驗值、金幣數值（暫不影響商品數量） |
+
+`/info` → `capabilities` → `complete.freeze`. 一般本機重複任務達到結束條件時，`repeat_end_behavior=1` 會建立並凍結下一期，0 則停止重複。
+
+`lifeup://api/complete?gid=1&ui=false`
+
+`ui=false` 同步完成任務時（含計數任務實際結算完成），會回傳 `id` 和 `operation=complete`。僅更新進度時沒有這份回傳資料。若產生下一期，還會回傳其 `next_task_id` 和凍結狀態 `next_frozen`。
+
+懲罰任務會被放棄，回傳 `id`、`operation=give_up` 和 `desc`。
 
 **注意：**
 
@@ -1005,6 +1035,25 @@ id 的獲取方法為「實驗」頁面開啟「開發者模式」，然後在�
 **示例：**
 [lifeup://api/edit_task?id=1&todo=修改後的任務內容&notes=備註&coin=10&exp=20&skills=1&skills=2&category=0](lifeup://api/edit_task?id=1&todo=修改後的任務內容&notes=備註&coin=10&exp=20&skills=1&skills=2&category=0)
 
+`lifeup://api/edit_task?id=1&auto_start=true&clear_reminder=true`
+
+`task.auto_rewards` — 可將其中一個或兩個參數設為 `true`。依本次儲存的 `importance` 和 `difficulty` 計算獎勵，經驗值也取決於選取的可用屬性（`skills`）數量，重複的屬性只計一次。只儲存計算結果，不儲存開關。省略或傳入 `false` 時沿用原有數值規則。
+
+以下範例只重新計算金幣。日後編輯時如需重新計算，請再次傳入對應參數。
+
+`lifeup://api/edit_task?id=1&difficulty=3&auto_coin=true`
+
+每月或每年重複的任務變更日期後，下個週期沿用新日期。選擇月底會繼續在月底重複。
+
+`/info` → `capabilities` — 請先確認支援對應功能。舊版可能忽略新參數，仍執行其他變更。
+
+- 指定時間 `remind_time`、兩種相對提醒與清除提醒只能擇一。相對提醒需要對應時間，0 代表準時提醒。
+- 指定模式會決定採用哪個正值。未指定時，新增優先採用傳入的日期，編輯優先採用正整數次數。只傳 0 不會清除規則。 次數不得小於目前週期。省略結束行為或邊界時沿用原值，無原值時預設終止並包含結束時間。
+- 數值欄位必須是有效數字，開關請傳入 `true` 或 `false`。例如 `repeat_target_times=abc` 會回傳 `invalid_parameter`，同一請求中的標題與獎勵也不會儲存。
+- `task.edit_fields` — 省略的欄位會保留原值。`skills=` 和 `items=[]` 分別清空屬性和物品獎勵。變更計數目標或獎勵可能重設進度並收回已結算的獎勵。 若變更目標次數或屬性導致按比例結算的進度重設，已發放的經驗會從原屬性扣回。
+- 未完成且未凍結的任務會依儲存後算出的時間排定提醒。移除截止時間後，原截止提醒失效。
+- 本機任務若設為「截止當天開始」，修改 `deadline` 會同步重算開始時間和相對提醒。只有傳入 `start_time` 或 `auto_start=true` 才會切換開始模式。
+
 | 引數                | 含義           | 取值                | 示例     | 是否必須 | 備註                           |
 | ------------------ | -------------- | ------------------ | -------- | -------- | ------------------------------ |
 | id                 | 任務ID         | 大於 0 的數字      | 1        | 否*      | id、gid、name 必須提供其中一個  |
@@ -1014,6 +1063,8 @@ id 的獲取方法為「實驗」頁面開啟「開發者模式」，然後在�
 | notes              | 備註           | 任意文字           | 備註內容  | 否       |                               |
 | coin               | 金幣獎勵       | 大於等於0的數字     | 10       | 否       | 完成任務獲得的金幣數量，受系統限制約束         |
 | coin_var           | 金幣浮動值     | 大於 0 的數字      | 1        | 否       | 獎勵將在 [coin, coin+coin_var] 範圍內隨機 |
+| auto_coin | 本次自動計算金幣 | `true`, `false` | true | 否 | 覆寫 `coin`，並將 `coin_var` 設為 0。 |
+| auto_exp | 本次自動計算經驗值 | `true`, `false` | true | 否 | 覆寫 `exp`。沒有可用屬性時為 0。 |
 | exp                | 經驗值獎勵     | 大於等於0的數字     | 20       | 否       | 完成任務獲得的經驗值，受系統限制約束           |
 | skills             | 技能ID         | 大於 0 的數字陣列   | 1        | 否       | 支援陣列（如 &skills=1&skills=2）|
 | category           | 列表ID         | 大於或等於 0 的數字 | 0        | 否       | 0 表示預設列表，不能選擇智慧列表 |
@@ -1024,12 +1075,17 @@ id 的獲取方法為「實驗」頁面開啟「開發者模式」，然後在�
 | deadline           | 截止時間       | 時間戳（毫秒）     | 1640995200000 | 否 |                               |
 | no_deadline        | 無期限         | true/false         | true     | 否       | v1.104.0+；僅對重複任務有效，傳入 `&no_deadline=true` 時會清除具體截止時間 |
 | remind_time        | 提醒時間       | 時間戳（毫秒）     | 1640995200000 | 否 |                               |
+| reminder_before_start_ms | 開始前提醒 | ≥ 0 ms | 0 | 否 | `task.relative_reminder` |
+| reminder_before_deadline_ms | 截止前提醒 | ≥ 0 ms | 600000 | 否 | `task.relative_reminder` |
+| clear_reminder | 清除提醒 | `true` / `false` | true | 否 | 傳入 `remind_time=null` 會保留原提醒。<br/>`edit_task.clear_reminder` |
+| auto_start | 恢復自動開始 | `true` / `false` | true | 否 | 僅適用於非艾賓浩斯的本機任務。 不可同時傳入 `start_time`<br/>`edit_task.auto_start` |
+| clear_background | 清除背景 | `true` / `false` | true | 否 | 不可同時傳入 `background_url`, `background_alpha`, `enable_outline`, `use_light_remark_text_color`<br/>`edit_task.clear_background` |
 | start_time         | 開始時間       | 時間戳（毫秒）     | 1640995200000 | 否 |                               |
 | color              | 標籤顏色       | 顏色字串         | #66CCFF  | 否       | #需要轉義為%23                 |
 | background_url     | 背景圖片URL    | 網路地址URL        | http://example.com/bg.jpg | 否 |                    |
 | background_alpha   | 背景透明度     | [0, 1] 之間的浮點數 | 0.5      | 否       |                               |
-| enable_outline     | 啟用文字輪廓   | true 或者 false    | false    | 否       | 僅當設定 background_url 時有效，為文字新增輪廓以提高可讀性 |
-| use_light_remark_text_color | 使用淺色備註文字 | true 或者 false | false | 否 | 僅當設定 background_url 時有效，使用淺色顯示備註文字 |
+| enable_outline | 啟用文字輪廓 | true 或者 false | false | 否 | 可單獨調整現有背景的樣式 |
+| use_light_remark_text_color | 使用淺色備註文字 | true 或者 false | false | 否 | 可單獨調整現有背景的樣式 |
 | item_id            | 物品ID         | 大於 0 的數字      | 1        | 否*      | 與 item_name 必須提供其中一個  |
 | item_name          | 物品名稱       | 任意文字           | 寶箱      | 否*      | 與 item_id 必須提供其中一個    |
 | item_amount        | 物品數量       | [1, 99]           | 1        | 否       | 預設為 1                       |
@@ -1047,9 +1103,12 @@ id 的獲取方法為「實驗」頁面開啟「開發者模式」，然後在�
 | is_affect_shop_reward | 是否影響商店獎勵 | true/false      | false    | 否       | 當 task_type 為1(計數任務)時有效，是否影響商品的獎勵計算         |
 | enable_proportional_settlement | 啟用按比例結算 | true/false | false | 否 | v1.104.0+；僅當 task_type 為1(計數任務)時有效。編輯現有計數任務時，可單獨傳入該引數來開關按比例結算；改變該設定或獎勵配置時，可能按應用內規則重置/回滾已結算進度 |
 | expected_focus_minutes | 預期專注分鐘數 | 大於 0 的整數 | 25 | 否 | 僅當 task_type 為4(計時任務)時有效；預設 25（v1.102.0+） |
-| repeat_target_times | 重複結束次數 | 大於 0 的整數 | 3 | 否 | 僅對重複任務有效（frequency 非 0 / -1）；當 repeat_target_times 與 repeat_end_date 同時提供時，repeat_target_times 優先生效（v1.102.0+） |
+| repeat_end_mode | 重複結束模式 | 0 或 1 | 0 | 否 | 0 → `repeat_target_times`, 1 → `repeat_end_date`. `task.repeat_end_mode` |
+| repeat_target_times | 重複結束次數 | 大於 0 的整數 | 3 | 否 | `repeat_end_mode=0`, ≥ `current_cycle` (v1.102.0+) |
 | repeat_end_date | 重複結束日期 | 時間戳（毫秒） | 1640995200000 | 否 | 僅對重複任務有效（frequency 非 0 / -1）（v1.102.0+） |
 | repeat_end_behavior | 重複結束後的行為 | 0 或 1 | 0 | 否 | 0 - 終止任務<br/>1 - 凍結任務（v1.102.0+） |
+| repeat_end_inclusive | 包含結束時間 | `true` / `false` | true | 否 | `repeat_end_mode=1`<br/>`task.repeat_end_mode` |
+| clear_repeat_end | 清除重複結束條件 | `true` / `false` | true | 否 | 僅適用於非艾賓浩斯的本機任務。清除結束條件還須為未完成的任務。 不可同時傳入 `repeat_target_times`, `repeat_end_*`<br/>`edit_task.clear_repeat_end` |
 | coin_set_type     | 如何設定金幣值 | One of:<br/>absolute<br/>relative | absolute | 否 | absolute - 直接設定金幣為 value<br/>relative - 在原金幣值的基礎上增加或減少 |
 | exp_set_type      | 如何設定經驗值 | One of:<br/>absolute<br/>relative | absolute | 否 | absolute - 直接設定經驗值為 value<br/>relative - 在原經驗值的基礎上增加或減少 |
 
@@ -1059,6 +1118,16 @@ id 的獲取方法為「實驗」頁面開啟「開發者模式」，然後在�
 | --------- | ------ | ---------- | ---- | ---------------- |
 | task_id   | 數字   | 任務ID     | 1000 |                  |
 | task_gid  | 數字   | 任務組ID   | 1000 |                  |
+| current_cycle | 數字 | 目前週期 | 2 |  |
+| repeat_end_enabled | `true` / `false` | 已設定重複結束條件 | true |  |
+| repeat_end_mode | 數字 | 重複結束模式 | 0 | `repeat_end_enabled=true` |
+| repeat_end_behavior | 數字 | 重複結束後的行為 | 1 | `repeat_end_enabled=true` |
+| repeat_end_inclusive | `true` / `false` | 包含結束時間 | true | `repeat_end_enabled=true` |
+| repeat_target_times | 數字 | 重複結束次數 | 3 | `repeat_end_mode=0` |
+| repeat_end_date | 數字 | 重複結束日期 | 1924992000000 | `repeat_end_mode=1` |
+| auto_start | `true` / `false` | 自動開始 | true |  |
+| reminder_enabled | `true` / `false` | 已設定提醒 | true |  |
+| background_enabled | `true` / `false` | 已設定自訂背景 | false |  |
 
 <br/>
 
@@ -1068,7 +1137,7 @@ id 的獲取方法為「實驗」頁面開啟「開發者模式」，然後在�
 
 **方法名：**task_template
 
-**說明：**任務模板的 CRUD（列出/獲取/建立/更新/刪除）。
+**說明：** 管理任務模板、預覽或依模板建立任務。
 
 **示例：**
 
@@ -1079,13 +1148,26 @@ id 的獲取方法為「實驗」頁面開啟「開發者模式」，然後在�
 - 更新模板名稱：`lifeup://api/task_template?method=update&id=1&name=新名稱`
 - 從任務更新模板內容：`lifeup://api/task_template?method=update&id=1&from_task_id=1`
 - 刪除模板：`lifeup://api/task_template?method=delete&id=1`
+- 修改部分欄位 (`task_template.patch`) → `lifeup://api/task_template?method=update&id=1&importance=3`
+- 預覽 (`task_template.preview`) → `lifeup://api/task_template?method=preview&id=1`
+- 建立任務 (`task_template.apply`) → `lifeup://api/task_template?method=apply&id=1`
+
+`/info` → `capabilities` — 請先確認支援對應功能。舊版可能忽略新參數，仍執行其他變更。
+
+`method=update` 可重新命名、以任務取代內容，或只修改以下欄位 → `todo`, `notes`, `words`, `category`, `category_id`, `importance`, `difficulty`, `exp`, `coin`, `coin_var`, `frequency`, `weekdays`。不可同時傳入 `from_task_id` 或 `from_task_gid` 與局部修改欄位。`todo` 不可空白，獎勵不得為負，`weekdays` 遵循 `edit_task` 規則。
+
+預覽依手機時區和預設值計算，不會寫入任務。只回傳適用的時間欄位。 每次套用都會建立新任務，子任務一律從未完成狀態開始。
+
+預覽採用手機計算的金幣值，包含自動獎勵。單次和無限制模板（`frequency=0`、`frequency=-1`）會保留暫不生效的重複結束目標和行為。
+
+移除截止時間後，模板可保留提前提醒的偏移量。重新設定截止時間前，預覽不會顯示該提醒，套用模板也不會排定提醒。直接新增或編輯任務時，若未設截止時間卻指定 `reminder_before_deadline_ms`，請求會遭拒。
 
 | 引數 | 含義 | 取值 | 示例 | 是否必須 | 備註 |
 | ---- | ---- | ---- | ---- | -------- | ---- |
-| method | 操作 | list / get / create / update / delete | list | 是 | - |
-| id | 模板ID | 大於 0 的數字 | 1 | 否* | get/update/delete 必填；別名：template_id |
+| method | 操作 | list / get / create / update / delete / preview / apply | list | 是 | - |
+| id | 模板ID | 大於 0 的數字 | 1 | 否* | 以下操作必填 get/update/delete/preview/apply (`template_id`) |
 | template_id | 模板ID | 大於 0 的數字 | 1 | 否* | id 的別名 |
-| name | 模板名稱 | 任意文字 | 我的模板 | 否* | create 必填；update 時如果不傳 from_task_id/from_task_gid 則必填 |
+| name | 模板名稱 | 任意文字 | 我的模板 | 否* | create 必填，update 選填 |
 | from_task_id | 從任務生成/更新 | 大於 0 的數字 | 1 | 否 | 用於 create/update |
 | from_task_gid | 從任務組生成/更新 | 大於 0 的數字 | 1 | 否 | 用於 create/update |
 | todo | 模板任務內容 | 任意文字 | 寫日記 | 否* | create 且不傳 from_task_id/from_task_gid 時必填 |
@@ -1125,6 +1207,17 @@ id 的獲取方法為「實驗」頁面開啟「開發者模式」，然後在�
 | id | 模板ID | 數字 | get/create/update/delete |
 | name | 模板名稱 | 文字 | get/create/update |
 | success | 是否成功 | true/false | create/update/delete |
+| todo | 模板任務內容 | 任意文字 | `method=preview` |
+| notes | 模板備註 | 任意文字 | `method=preview` |
+| time_zone | 手機時區 | 任意文字 | `method=preview` |
+| subtask_count | 子任務數 | 數字 | `method=preview` |
+| coin | 基本金幣 | Long | `method=preview` |
+| coin_var | 額外浮動值 | Long | `method=preview` |
+| start_time | 開始時間 | 數字 (ms) | `method=preview` |
+| deadline | 截止時間 | 數字 (ms) | `method=preview` |
+| remind_time | 提醒時間 | 數字 (ms) | `method=preview` |
+| task_id | 任務ID | 數字 | `method=apply` |
+| task_gid | 任務組ID | 數字 | `method=apply` |
 
 <br/>
 
@@ -1319,11 +1412,21 @@ id 的獲取方法為「實驗」頁面開啟「開發者模式」，然後在�
 
 **示例：**[lifeup://api/add_item?name=休息10分鐘&desc=去好好休息一小段時間吧！&price=10&action_text=休息&icon=☕](lifeup://api/add_item?name=休息10分鐘&desc=去好好休息一小段時間吧！&price=10&action_text=休息&icon=☕)
 
+`/info` → `capabilities` → `item.upload_media`
+
+使用雲人升上傳後，請傳入已授予讀取權限的檔案 URI。圖片須可解碼，音效須有音軌。既有音效只填檔名，不含路徑。
+
+- `icon` / `set_icon` → `content://net.lifeupapp.lifeup.http.fileprovider/temp_files/icon.png` (jpg, jpeg, png, webp, gif)
+- `effects` → `[{"type":16,"info":{"uri":"content://net.lifeupapp.lifeup.http.fileprovider/temp_files/bell.mp3"}}]` (mp3, ogg, m4a, flac, wav, aac)
+- `effects` → `[{"type":16,"info":{"file_name":"bell.mp3"}}]`
+
+`purchase_limit` → `[{"limitType":0,"limitNumber":5}]`. 只要有一條規則無效，整組變更就會被拒絕。每條規則都要指定類型，次數限制還要指定數量。 → `invalid_parameter`
+
 | 引數             | 含義           | 取值                | 示例         | 是否必須 | 備註                           |
 | --------------- | -------------- | ------------------ | ------------ | -------- | ------------------------------ |
 | name            | 商品名稱       | 任意文字           | 休息10分鐘    | 是      |                                |
 | desc            | 描述           | 任意文字           | 休息一下      | 否       |                               |
-| icon            | 圖示           | emoji、http(s) URL 或內建樣例名 | ☕ | 否 | 儲存為 `emoji_*.webp`、`lifeup_sample_*` 或 URL。商品名稱裡的 emoji 不會自動成為圖示。 |
+| icon | 圖示 | emoji、http(s) URL 或內建樣例名 / `content://…` | ☕ | 否 | 儲存為 `emoji_*.webp`、`lifeup_sample_*` 或 URL。商品名稱裡的 emoji 不會自動成為圖示。 |
 | price           | 價格           | [0, 999999]       | 10            | 否      | 預設為 0                       |
 | stock_number    | 庫存數量       | [-1, 99999]       | -1            | 否      | -1 表示無限                    |
 | action_text     | 使用按鈕文案   | 任意文字           | 休息          | 否      |                                |
@@ -1363,13 +1466,31 @@ id 的獲取方法為「實驗」頁面開啟「開發者模式」，然後在�
 - 修改效果：[lifeup://api/item?effects=%5B%7B%22type%22%3A2%2C%22info%22%3A%7B%22min%22%3A100%2C%22max%22%3A200%7D%7D%5D&id=1](lifeup://api/item?effects=%5B%7B%22type%22%3A2%2C%22info%22%3A%7B%22min%22%3A100%2C%22max%22%3A200%7D%7D%5D&id=1)
   - effect 引數的編碼前內容為：`[{"type":2,"info":{"min":100,"max":200}}]`
 
+`/info` → `capabilities` → `item.upload_media`
+
+使用雲人升上傳後，請傳入已授予讀取權限的檔案 URI。圖片須可解碼，音效須有音軌。既有音效只填檔名，不含路徑。
+
+- `icon` / `set_icon` → `content://net.lifeupapp.lifeup.http.fileprovider/temp_files/icon.png` (jpg, jpeg, png, webp, gif)
+- `effects` → `[{"type":16,"info":{"uri":"content://net.lifeupapp.lifeup.http.fileprovider/temp_files/bell.mp3"}}]` (mp3, ogg, m4a, flac, wav, aac)
+- `effects` → `[{"type":16,"info":{"file_name":"bell.mp3"}}]`
+
+`purchase_limit` → `[{"limitType":0,"limitNumber":5}]`. 只要有一條規則無效，整組變更就會被拒絕。每條規則都要指定類型，次數限制還要指定數量。 → `invalid_parameter`
+
+`/info` → `capabilities` → `item.clear_desc` → `lifeup://api/item?id=1&clear_desc=true`
+
+`/info` → `capabilities` → `item.inventory` / `item.relist`
+
+- `/items?inventory=true` → `ownNumber > 0`. 查詢持有物品，包含已下架的商品。
+- `lifeup://api/item?id=1&relist=true` → `/items?id=1` → `unlist=0`
+
 | 引數              | 含義           | 取值                | 示例       | 是否必須 | 備註                           |
 | ---------------- | -------------- | ------------------ | ---------- | -------- | ------------------------------ |
 | id               | 商品ID         | 大於 0 的數字      | 1          | 否*      | id 和 name 必須提供其中一個    |
 | name             | 商品名稱       | 任意文字           | 寶箱       | 否*      | 用於模糊搜尋商品，不是用於改名 |
 | set_name         | 修改名稱       | 任意文字           | 寶箱       | 否       | 不可為空                       |
 | set_desc         | 修改描述       | 任意文字           | 獲得禮物   | 否       |                               |
-| set_icon         | 修改圖示       | emoji、http(s) URL 或內建樣例名 | ☕ | 否 | 與 `icon` 相同。不支援的值返回 `unsupported_parameter`。 |
+| clear_desc | 清除描述 | true / false | true | 否 | 省略或留空會保留原描述，清除時不可同時傳入非空值。 (`set_desc`) |
+| set_icon | 修改圖示 | emoji、http(s) URL 或內建樣例名 / `content://…` | ☕ | 否 | 與 `icon` 相同。不支援的值返回 `unsupported_parameter`。 |
 | set_price        | 調整價格       | 整數               | 1          | 否       |                               |
 | set_price_type   | 價格調整方式   | absolute 或 relative | relative | 否       | absolute-直接設定<br/>relative-增減值 |
 | own_number       | 調整擁有數量   | 整數               | 1          | 否       | 使用relative時支援負數         |
@@ -1381,11 +1502,12 @@ id 的獲取方法為「實驗」頁面開啟「開發者模式」，然後在�
 | action_text      | 使用按鈕文案   | 任意文字           | 使用       | 否       |                               |
 | title_color_string| 標題顏色      | 顏色字串         | #66CCFF    | 否       | #需要轉義為%23<br/>傳空值可恢復預設 |
 | effects          | 使用效果       | JSON文字           | 參見[商品效果結構](#4-商品效果結構) | 否 | **省略**保留原效果；`[]` 清空；非空為整表替換。無效/未知項返回 `invalid_parameter`，不部分替換 |
-| purchase_limit   | 限制規則       | JSON文字           | 參見[購買限制結構](#3-購買限制結構) | 否 | 顯式 `null` 或 `[]` 清空；損壞 JSON 或無有效條目不再靜默清空，返回 `invalid_parameter` |
+| purchase_limit | 限制規則 | JSON文字 | 參見[購買限制結構](#3-購買限制結構) | 否 | `null` / `[]` → `[]` |
 | limit_scope      | 限制作用範圍   | purchase / use / both | purchase | 否 | 僅在傳入該欄位時纔會更新；當 `purchase_limit` 被清空時會自動一併清空 |
 | category_id      | 所屬分類ID     | 大於等於 0 的數字  | 1          | 否       | 0表示預設分類                  |
 | order            | 顯示順序       | 整數               | 1          | 否       | 在分類中的排序位置             |
 | unlist           | 下架商品       | true 或者 false    | false      | 否       | 預設為 false                   |
+| relist | 重新上架 | true / false | true | 否 | 僅限仍持有的下架商品。請單獨以 ID 操作。 |
 
 !> id 和 name 引數必須提供其中一個，用於定位要修改的商品
 
@@ -1584,6 +1706,11 @@ id 的獲取方法為「實驗」頁面開啟「開發者模式」，然後在�
 | task_gid | 任務組 ID | 大於 0 的整數 | 否 | 可與 `task_name` 組合以縮小匹配範圍。 |
 | task_name | 任務名稱 | 文字 | 否 | 優先精確匹配，再使用模糊匹配。 |
 | clear_task | 清除計時任務 | `true` 或 `false` | 否 | `true` 不能與任務定位引數同時使用。 |
+| expected_session_id | 指定的計時工作階段 | 文字 | 否 | `action=status` → `countdown_session_id` / `count_up_session_id` |
+
+請先確認 `/info` 的 `capabilities` 包含 `pomodoro.expected_session_id`。 用 `action=status` 取得指定模式的工作階段 ID，沒有工作階段時用 `idle`。省略則不檢查。若工作階段已變更，會略過指令並回傳目前狀態與 `applied=false`。`skip` 檢查倒數計時，`select_task` 預設檢查目前的模式。
+
+`lifeup://api/pomodoro_timer?action=pause&mode=count_up&expected_session_id=up-1659322800000`
 
 `select_task` 必須提供任務定位引數或 `clear_task=true`；`start` 也可以攜帶相同的任務選擇
 引數。不支援傳入自定義時長：倒計時使用當前預設時長或所選任務配置的番茄時長。
@@ -1614,7 +1741,8 @@ id 的獲取方法為「實驗」頁面開啟「開發者模式」，然後在�
 | countdown_state | 倒計時 canonical 狀態 | `running`、`paused` 或 `stopped` |
 | countdown_phase | 倒計時生命週期階段 | `idle`、`running`、`paused`、`completing`、`completed` 或 `cancelled` |
 | countdown_stage | 倒計時階段 | `work`、`short_break` 或 `long_break` |
-| countdown_session_id | 倒計時會話 ID | 文字或 null |
+| countdown_session_id | 倒計時會話 ID | 文字 / `null`<br/>`countdown_state=stopped` + (`null` / HTTP `"null"`) → `expected_session_id=idle` |
+| count_up_session_id | 正計時工作階段 ID | 文字 / `idle` |
 | countdown_total_millis | 倒計時總時長 | 毫秒 |
 | countdown_remaining_millis | 倒計時剩餘時長 | 毫秒 |
 | count_up_state | 正計時狀態 | `running`、`paused` 或 `stopped` |
@@ -1673,17 +1801,20 @@ Android 12 及以上版本中，後臺 ContentProvider 呼叫僅在人升已獲�
 | end_time        | 計時結束時間           | 時間戳                        | 1659326400000 | 否*      | -                                             |
 | reward_tomatoes | 是否獎勵番茄           | true 或者 false               | true          | 否       | 預設為 false                                  |
 | task_id         | 任務id                 | 大於 0 的數字                 | 1             | 否       | 獲取方式請檢視上文 「基礎知識 - 人升資料 ID」 |
-| task_gid        | 任務組id               | 大於 0 的數字                 | 1             | 否       | 獲取方式請檢視上文 「基礎知識 - 人升資料 ID」 |
-| task_name       | 名稱                   | 任意文字                      | 學習          | 否       | 模糊搜尋，只會搜索到的其中一個任務            |
+| task_gid        | 任務組id               | 大於 0 的數字                 | 1             | 否       | 不可同時傳入 `client_record_id` |
+| task_name       | 名稱                   | 任意文字                      | 學習          | 否       | 模糊搜尋，只會搜索到的其中一個任務<br/> 不可同時傳入 `client_record_id` |
 | ui              | 是否展示獎勵番茄數的UI | true 或者 false               | true          | 否       | v1.94.0 引入，預設為 true                     |
+| client_record_id | 用戶端紀錄 ID | 文字 | desk-42 | 否 | `pomodoro.client_record_id` |
 
-**注意：**
+未傳 ID 時，可只傳 `start_time` 或 `duration`，結束時間預設為現在。只傳 `end_time` 無效。 `0 < start_time < end_time`, `30000 < duration ≤ end_time - start_time` (ms).
 
-1. start_time, duration, end_time 必須提供其一。
-2. 在只有 duration 的情況下，會預設 end_time 為當前時間。
-3. end_time 需要大於  start_time。
-4. duration 至少為 30000 毫秒（30秒）。
-5. 如果同時提供了 start_time, duration, end_time，duration 應該比 (end_time - start_time) 小或相等。
+請先確認 `/info` 的 `capabilities` 包含 `pomodoro.client_record_id`。 ID 不可為空白。三個時間參數至少傳兩個，皆為正整數（毫秒）。關聯任務只能用有效的 `task_id`。重試時，若起訖時間、時長、任務和 `reward_tomatoes` 相同，會回傳原紀錄及 `duplicate=true`，不重複發放獎勵。參數不同或紀錄已刪除時會回傳 `record_conflict`。 `reward_tomatoes=true` / `false`.
+
+以相同的 `client_record_id` 和參數重試時，即使關聯的任務後來已刪除，仍會回傳原紀錄的結果。新紀錄指定不存在或已刪除的任務時會回傳 `task_not_found`。
+
+`lifeup://api/add_pomodoro?client_record_id=desk-42&start_time=1659322800000&duration=1500000&task_id=101&reward_tomatoes=true`
+
+**回傳值** `{"record_id":123,"task_id":101,"tomatoes":1,"duplicate":false}`. 未關聯時 `task_id=0`。`tomatoes` 是紀錄的番茄數，`ui` 只控制提示。
 
 <br/>
 
@@ -1693,7 +1824,7 @@ Android 12 及以上版本中，後臺 ContentProvider 呼叫僅在人升已獲�
 
 **方法名：**edit_pomodoro
 
-**說明：**編輯現有的番茄計時記錄或新增新的記錄，如果提供有效的 `edit_item_id`。
+**說明：** 只能編輯現有紀錄。找不到紀錄時會回傳 `entity_not_found`。省略的時間和任務沿用原值。
 
 **示例：**
 
@@ -1705,28 +1836,31 @@ Android 12 及以上版本中，後臺 ContentProvider 呼叫僅在人升已獲�
 | 引數            | 含義                   | 取值            | 示例          | 是否必須 | 備註                                        |
 | --------------- | ---------------------- | --------------- | ------------- | -------- | ------------------------------------------- |
 | task_id         | 任務 ID                | 大於 0 的數字   | 101           | 否       | 任務的唯一標識                              |
-| task_gid        | 任務組 ID              | 大於 0 的數字   | 5             | 否       | 如果提供，會覆蓋 task_id                    |
-| task_name       | 任務名稱               | 任意文字        | 學習          | 否       | 如果 task_id 或 task_gid 不提供，則必須提供 |
-| start_time      | 計時開始時間           | 時間戳          | 1659322800000 | 否*      | 可以百度瞭解時間戳的定義                    |
-| end_time        | 計時結束時間           | 時間戳          | 1659326400000 | 否*      | -                                           |
-| duration        | 專注時長               | 數字（毫秒）    | 2700000       | 否*      | 至少為 30000 毫秒（30秒）                   |
+| task_gid | 任務組 ID | 大於 0 的數字 | 5 | 否 |  |
+| task_name | 任務名稱 | 任意文字 | 學習 | 否 |  |
+| start_time | 計時開始時間 | 時間戳 | 1659322800000 | 否 | `0 < start_time < end_time` (ms) |
+| end_time | 計時結束時間 | 時間戳 | 1659326400000 | 否 |  |
+| duration | 專注時長 | 數字（毫秒） | 2700000 | 否 | `30000 < duration ≤ end_time - start_time` (ms) |
 | reward_tomatoes | 是否獎勵番茄           | true 或者 false | true          | 否       | 預設為 false                                |
 | edit_item_id    | 編輯項的 ID            | 大於 0 的數字   | 123           | 是       | 指定編輯的記錄 ID                           |
 | ui              | 是否展示獎勵番茄數的UI | true 或者 false | true          | 否       |                                             |
 | delete          | 是否刪除記錄           | true 或者 false | true          | 否       | v1.105.1+。軟刪除該番茄記錄（`isDel`），與 App 內刪除一致 |
+| link_only | 只變更任務關聯 | boolean | true | 否 | 預設值 `false` |
+| clear_task | 解除關聯 | boolean | true | 否 | 預設值 `false` |
 
-**返回值：**
+請先確認 `/info` 的 `capabilities` 包含 `pomodoro.link_only`。 `link_only=true` 時可用 `task_id` 變更關聯，省略則保留。可單獨用 `clear_task=true` 解除關聯，不能同時傳 `task_id`。兩種操作都會保留時長和獎勵，不能同時傳入以下參數。 `duration`, `start_time`, `end_time`, `reward_tomatoes`, `task_gid`, `task_name`, `delete=true`.
 
-| 引數     | 含義                 | 取值 | 示例 | 是否必須 | 備註                     |
-| -------- | -------------------- | ---- | ---- | -------- | ------------------------ |
-| tomatoes | 此次操作獲得的番茄數 | 數字 | 2    | 否       | 如果 `ui` 為 true 時返回 |
+`reward_tomatoes=true` 會先扣除原獎勵（含半顆番茄），再以整顆番茄重新計算。`link_only=true` 不會結算獎勵。
 
-**注意：**
+`lifeup://api/edit_pomodoro?edit_item_id=123&link_only=true&task_id=101`
 
-1. `start_time`, `end_time`, `duration` 必須至少提供一個。
-2. `end_time` 需要大於 `start_time`。
-3. `duration` 應該小於或等於 (`end_time` - `start_time`)。
-4. 如果提供 `edit_item_id` 且找到對應記錄進行編輯；否則根據其他引數建立新記錄。
+`lifeup://api/edit_pomodoro?edit_item_id=123&clear_task=true`
+
+**回傳值** 未關聯時 `task_id=0`。`tomatoes` 是紀錄的番茄數，`ui` 只控制提示。
+
+- `edit_pomodoro` → `record_id`, `task_id`, `tomatoes`
+- `link_only=true` / `clear_task=true` → `record_id`, `task_id`
+- `delete=true` → `id`
 
 <br/>
 
@@ -1758,9 +1892,17 @@ Android 12 及以上版本中，後臺 ContentProvider 呼叫僅在人升已獲�
 
 - 完成或領取 id 為 1 的成就：[lifeup://api/complete_achievement?id=1](lifeup://api/complete_achievement?id=1)
 
+`/info` → `capabilities` → `achievement.claim_only` → `lifeup://api/complete_achievement?id=1&claim_only=true`
+
+只想領獎時請用 `claim_only=true`。如果手機未明確宣告支援這項功能，請勿呼叫，舊版可能同時解鎖成就。
+
+> [!WARNING]
+> `error_code=claim_unconfirmed` — 領獎狀態儲存失敗，獎勵可能已發放。請先核對獎勵，不要自動重試。
+
 | 引數 | 含義   | 取值          | 示例 | 是否必須 | 備註                                          |
 | ---- | ------ | ------------- | ---- | -------- | --------------------------------------------- |
 | id   | 成就id | 大於 0 的數字 | 1    | 是       | 獲取方式請檢視上文 「基礎知識 - 人升資料 ID」 |
+| claim_only | 只領取獎勵 | true / false | true | 否 | 不會解鎖成就。仍鎖定或沒有待領獎勵時回傳零。省略時沿用下方規則。 |
 
 **返回資料：**
 
@@ -1768,6 +1910,7 @@ Android 12 及以上版本中，後臺 ContentProvider 呼叫僅在人升已獲�
 | ------ | ---- | ---- | ---- | ---- |
 | id     | 數字 | 成就ID | 1 | |
 | status | 數字 | 完成後的狀態 | 2 | `0` 未解鎖 · `1` 已解鎖未領獎 · `2` 已解鎖已領獎 |
+| claimedCount | 數字 | 本次實際領取次數 | 0 | ≥ 0 |
 
 **注意：**
 
@@ -1828,7 +1971,7 @@ Android 12 及以上版本中，後臺 ContentProvider 呼叫僅在人升已獲�
 
 **示例：**
 
-- 建立一個新的感想：[lifeup://api/feeling?content=開心&time=1633036800](lifeup://api/feeling?content=開心&time=1633036800)
+- 建立一個新的感想：[lifeup://api/feeling?content=開心&time=1633036800000](lifeup://api/feeling?content=開心&time=1633036800000)
 - 更新特定 id 的感想，並標記為收藏狀態：[lifeup://api/feeling?id=1&is_favorite=true](lifeup://api/feeling?id=1&is_favorite=true)
 - 刪除感想：[lifeup://api/feeling?id=1&delete=true](lifeup://api/feeling?id=1&delete=true)
 
@@ -1836,19 +1979,32 @@ Android 12 及以上版本中，後臺 ContentProvider 呼叫僅在人升已獲�
 | ------------------------ | ---------- | ------------------------------ | -------------- | -------- | ------------------------------------------------------------------------------------------------------ |
 | id                       | 感想記錄id | 大於 0 的數字                  | 1              | 否       | 如果提供，則用於更新特定記錄。刪除時必須提供                                                           |
 | content                  | 內容       | 任意文字                       | 快樂           | 否       | 用於建立記錄或更新記錄的內容                                                                           |
-| time                     | 時間戳     | Unix 時間戳                    | 1633036800     | 否       | 記錄的時間，預設為當前時間                                                                             |
+| time | 時間戳 | Unix (ms) | 1633036800000 | 否 | 記錄的時間，預設為當前時間 |
 | is_favorite              | 是否收藏   | true 或 false                  | true           | 否       | 標記記錄是否為收藏                                                                                     |
 | delete                   | 是否刪除   | true 或 false                  | true           | 否       | v1.105.1+。為 true 時軟刪除該感想（與 App 內刪除一致，會清附件）                                       |
 | relate_type              | 關聯型別   | 數字 0-3                       | 1              | 否       | 指定記錄的關聯型別<br/>0：任務<br/>1：自定義成就<br/>2：無關聯<br/>3：物品使用                         |
-| relate_id                | 關聯id     | 大於 0 的數字                  | 2              | 否       | 指定記錄的關聯id<br/>當 relate_type 為 0 時，代表任務 id<br/>當 relate_type 為 1 時，代表成就 id<br/>當 relate_type 為 3 時，代表物品 id<br/>當 relate_type 為 2，無需提供 |
-| usage_count              | 使用次數   | 大於 1 的整數                  | 1              | 否       | 僅當 relate_type 為 3（物品使用）時有效，記錄該物品的使用次數                                          |
+| relate_id | 關聯id | ≥ 0 | 2 | 否 | `relate_type=2` → `0` |
+| usage_count | 使用次數 | ≥ 1 | 1 | 否 | 僅當 relate_type 為 3（物品使用）時有效，記錄該物品的使用次數 |
 | image_uris               | 圖片 URI   | URI 字串列表                 |                | 否       | 支援本地檔案 URI (file://) 或 遠端網路圖片 (http/https)。支援陣列（如 &image_uris=uri1&image_uris=uri2） |
-| image_uris_update_mode | 更新模式   | APPEND 或者 REPLACE | REPLACE | 否       | 僅當更新現有記錄且提供 image_uris 時有效<br/>APPEND：追加圖片<br/>REPLACE：替換現有圖片（預設）        |
+| image_uris_update_mode | 更新模式   | append 或者 REPLACE | REPLACE | 否       | 僅當更新現有記錄且提供 image_uris 時有效<br/>append：追加圖片<br/>REPLACE：替換現有圖片（預設）        |
+| expected_update_time | 更新時間 | Unix (ms) | 1633036800000 | 否 | `/feelings` → `updateTime` |
+| expected_revision | 內文與關聯版本 | 文字 | r1 | 否 | `/feelings` → `revision` |
+| expected_image_revision | 附件清單版本 | 文字 | r2 | 否 | `/feelings` → `imageRevision` |
+| remove_image_uris | 移除圖片 | URI | content://… | 否 | `/feelings` → `attachments` |
 
-**注意：**
+請先確認 `/info` 的 `capabilities` 包含 `feeling.edit_fields`。 建立、更新及刪除皆回傳 `id`。變更 `relate_type` 時須一併傳入 `relate_id`，解除關聯請用 `relate_type=2&relate_id=0`。物品使用感想請填商品 ID。 `type` → `relate_type`, `relateId` → `relate_id`, `usageCount` → `usage_count`.
 
-1. 如果提供 `id` 引數，則方法會嘗試更新對應的感想記錄。如果沒有找到相應的記錄，將丟擲異常。
-2. 如果不提供 `id`，但提供了 `content`，則方法會建立一個新的感想記錄。
+更新或刪除時，傳入 `id` 及要核對的 `/feelings` 欄位值。時間戳記可能不變，內文及附件的版本各自獨立。任一條件不符時請重新讀取，避免直接覆寫。 `error_code=invalid_parameter`, `error_message` → `feeling_revision_conflict`.
+
+請先確認 `/info` 的 `capabilities` 包含 `feeling.image_patch`。 依 `attachments` 中的 URI 逐一移除，請先做 URL 編碼，每張圖片各傳一次參數。可搭配 `append`，不能搭配取代操作。
+
+為相容舊版，追加圖片請用小寫 `image_uris_update_mode=append`。傳入 `image_uris` 時，指定 `REPLACE` 或省略模式都會取代圖片。新版會拒絕未知模式。核對版本後刪除時，若儲存失敗（`database_error`），感想和圖片都會保留。刪除成功也會保留其他感想仍在使用的圖片。
+
+`image_uris=…&image_uris_update_mode=unknown` → `invalid_parameter`
+
+`lifeup://api/feeling?id=1&relate_type=3&relate_id=42&usage_count=1&expected_revision=r1`
+
+`lifeup://api/feeling?id=1&expected_image_revision=r2&remove_image_uris=content%3A%2F%2Fexample.org%2Fimages%2F7`
 
 <br/>
 
@@ -1894,6 +2050,12 @@ Android 12 及以上版本中，後臺 ContentProvider 呼叫僅在人升已獲�
 - 購買5個ID為1的商品：[lifeup://api/purchase_item?id=1&purchase_quantity=5](lifeup://api/purchase_item?id=1&purchase_quantity=5)
 
 如果商品配置了 `purchase_limit`，且 `limit_scope` 包含 `purchase`，該介面也會校驗這些限制。
+
+`/info` → `capabilities` → `item.purchase_preview`
+
+`/items` → `maxPurchaseNumber`, `purchaseLimitType`. 預計可購買的數量受餘額、信用額度、庫存與限購規則影響。限購進一步降低上限時才會回傳限制類型。請以實際購買結果為準。
+
+當持有上限決定可購買數量時，預覽會回傳 `purchaseLimitType=30`。購買後會超出持有上限的請求會回傳 `result=6`。
 
 | 引數              | 含義     | 取值              | 示例       | 是否必須 | 備註                            |
 | ---------------- | -------- | ----------------- | ---------- | -------- | ------------------------------- |
@@ -1984,13 +2146,22 @@ Android 12 及以上版本中，後臺 ContentProvider 呼叫僅在人升已獲�
   - 這裏的 outputItems 為 `[{"item_id": 295, "amount": 1}]`
 - 刪除配方：[lifeup://api/synthesis_formula?id=1&delete=true](lifeup://api/synthesis_formula?id=1&delete=true)
 
+`/info` → `capabilities` → `synthesis_formula.metadata`
+
+一般編輯只需選擇清單、材料、產物和數量。名稱和說明是選填的 API 欄位，不影響合成數量。新版保留未傳欄位，空字串會清除對應文字。舊版請同時傳送兩組物品，原有文字可能被清除。
+
+- `lifeup://api/synthesis_formula?id=1&category=2`
+- `inputItems` / `input_items`, `outputItems` / `output_items` → `[{"itemId":1,"itemCount":2}]` = `[{"item_id":1,"amount":2}]`
+
 | 引數        | 含義       | 取值                | 示例                               | 是否必須 | 備註                   |
 | ----------- | ---------- | ------------------- | ---------------------------------- | -------- | ---------------------- |
 | id          | 配方ID     | 大於 0 的數字       | 1                                  | 否       | 修改或刪除時必須提供   |
 | delete      | 是否刪除   | true 或者 false     | true                               | 否       | 僅刪除配方時使用       |
-| inputItems  | 材料列表   | 商品陣列，格式見下文 | [{"item_id":1,"amount":2}]          | 是       | 新建或修改時必須提供   |
-| outputItems | 產物列表   | 商品陣列，格式見下文 | [{"item_id":3,"amount":1}]          | 是       | 新建或修改時必須提供   |
+| inputItems | 材料列表 | 商品陣列，格式見下文 | [{"item_id":1,"amount":2}] | 否* | 僅新增時必填 |
+| outputItems | 產物列表 | 商品陣列，格式見下文 | [{"item_id":3,"amount":1}] | 否* | 僅新增時必填 |
 | category    | 分類ID     | 大於 0 的數字       | 1                                  | 否       | 如不提供，預設為預設清單         |
+| name | 配方名稱 | 任意文字 | Tea | 否 | `name=` |
+| desc | 配方說明 | 任意文字 | 🍵 | 否 | `desc=` |
 
 !> inputItems 和 outputItems 的格式為 JSON 陣列，每個商品包含 item_id（商品ID）和 amount（數量）兩個欄位，所有商品ID必須存在且數量必須大於0
 
@@ -2142,6 +2313,19 @@ Android 12 及以上版本中，後臺 ContentProvider 呼叫僅在人升已獲�
 
 #### 1. 成就引數
 
+`/info` → `capabilities` → `achievement.condition_ids` / `achievement.secret_masked`
+
+編輯時送出完整條件清單。沿用此成就的唯一條件 ID 且定義不變時保留進度，變更定義或省略 ID 會從零開始。省略清單保留原條件，空陣列會清除全部條件。
+
+- `/achievement_conditions/1` → `_ID` → `id`
+- `condition_ids=true` + `conditions_json` → `[{"id":12,"type":7,"target":1000000}]`
+- `id ≤ 0` / `id ∉ /achievement_conditions/1` → `invalid_parameter`
+
+`/achievements/{categoryId}` → `secret`, `secretMasked`, `color`, `skills`, `exp`, `coin`, `coinVariable`, `items`, `autoUseItem`, `writeFeeling`, `unclaimedCount`. 秘密成就鎖定時會隱藏內容和獎勵，不會回傳條件。只有將未解鎖的秘密成就改名為 `???` 時才需要 `manage_secret=true`。此參數不會顯示原始內容。
+
+- `secretMasked=1` → `name="???"`, `progress=0`, `items=[]`, `unclaimedCount=0`
+- `secretMasked=1` + `name=???` → `secret_achievement_masked`
+
 | 引數          | 含義           | 取值                | 示例     | 是否必須 | 備註                           |
 | ------------ | -------------- | ------------------ | -------- | -------- | ------------------------------ |
 | edit_id      | 編輯的成就ID   | 大於 0 的數字      | 1        | 否       | 編輯時必須提供                 |
@@ -2155,6 +2339,7 @@ Android 12 及以上版本中，後臺 ContentProvider 呼叫僅在人升已獲�
 | unlock_time  | 解鎖時間       | 時間戳（毫秒）     | 1640995200000 | 否   | 僅當成就已解鎖時有效           |
 | delete       | 是否刪除       | true 或者 false    | false     | 否       |                                |
 | secret       | 是否為隱藏成就 | true 或者 false    | false     | 否       |                                |
+| manage_secret | 編輯隱藏內容 | true / false | true | 否 | `secret_achievement_masked` |
 | write_feeling| 是否記錄感想   | true 或者 false    | false     | 否       |                                |
 | color        | 標題顏色       | 顏色字串         | #66CCFF   | 否       | #需要轉義為%23                  |
 | auto_use_item| 自動使用物品   | true 或者 false    | false     | 否       |                                |
@@ -2165,6 +2350,7 @@ Android 12 及以上版本中，後臺 ContentProvider 呼叫僅在人升已獲�
 | item_amount  | 物品數量       | [1, 99]           | 1         | 否       | 預設為 1                       |
 | items        | 物品獎勵JSON   | JSON文字           | [{"item_id":1,"amount":2}] | 否 | 可一次設定多個物品獎勵，格式見下文 |
 | conditions_json | 解鎖條件JSON | JSON文字          | [{"type":7,"target":1000000}] | 否 | 設定解鎖條件，格式見下文 |
+| condition_ids | 依條件 ID 編輯 | true / false | true | 否 | `conditions_json` |
 | coin         | 金幣獎勵       | [0, 999999]      | 10         | 否       | 解鎖成就時獲得的金幣數量        |
 | coin_var     | 金幣獎勵浮動值 | 整數              | 5          | 否       | 金幣獎勵的浮動範圍             |
 | coin_set_type| 金幣獎勵型別   | 以下數值其一：<br/>absolute<br/>relative | absolute | 否 | absolute - 直接設定金幣為 value<br/>relative - 在原金幣值的基礎上增加或減少 |
@@ -2228,25 +2414,27 @@ Android 12 及以上版本中，後臺 ContentProvider 呼叫僅在人升已獲�
 
 ##### 解鎖條件 (conditions_json)
 
+類型 `10` 表示購買指定物品的次數。`520` 計算當天完成的不同任務數，`524` 計算當天完成的總次數。
+
 ```json
 [
    {
-       "type": 7,           // 條件型別（參考上表）
-       "related_id": null,  // 關聯ID（部分型別必須提供）
-       "target": 1000000    // 目標數值
+       "type": 7,
+       "related_id": null,
+       "target": 1000000
    },
    {
-       "type": 10,          // 示例：購買指定物品
-       "related_id": 1,     // 物品ID
-       "target": 5          // 購買5次
+       "type": 10,
+       "related_id": 1,
+       "target": 5
    },
    {
-       "type": 520,         // 每日完成 N 個不同任務
+       "type": 520,
        "related_id": null,
        "target": 5
    },
    {
-       "type": 524,         // 每日累計完成 N 次任務
+       "type": 524,
        "related_id": null,
        "target": 10
    }
@@ -2255,11 +2443,11 @@ Android 12 及以上版本中，後臺 ContentProvider 呼叫僅在人升已獲�
 
 ##### 物品獎勵 (items)
 
-```
+```json
 [
     {
-        "item_id": 1,    // 物品ID
-        "amount": 2      // 數量
+        "item_id": 1,
+        "amount": 2
     },
     {
         "item_id": 2,
@@ -2284,11 +2472,18 @@ Android 12 及以上版本中，後臺 ContentProvider 呼叫僅在人升已獲�
 - 編輯技能經驗值：[lifeup://api/skill?id=1&exp=100](lifeup://api/skill?id=1&exp=100)
 - 刪除技能：[lifeup://api/skill?id=1&delete=true](lifeup://api/skill?id=1&delete=true)
 
+`/info` → `capabilities` → `skill.clear_desc` → `lifeup://api/skill?id=1&clear_desc=true`
+
+`/info` → `capabilities` → `skill.include_hidden` → `/skills?include_hidden=true`
+
+包含隱藏屬性，排除已刪除的屬性。將狀態從 1 改成 0 可恢復顯示。 `lifeup://api/skill?id=1&status=0`
+
 | 引數         | 含義           | 取值                | 示例       | 是否必須 | 備註                           |
 | ----------- | -------------- | ------------------ | ---------- | -------- | ------------------------------ |
 | id          | 技能ID         | 大於 0 的數字      | 1          | 否       | 編輯時必須提供                 |
 | content     | 技能名稱       | 任意文字           | 程式設計        | 否*      | 新建時必須提供                 |
 | desc        | 技能描述       | 任意文字           | 程式碼能力    | 否       |                               |
+| clear_desc | 清除描述 | true / false | true | 否 | 省略或留空會保留原描述，清除時不可同時傳入非空值。 (`desc`) |
 | icon        | 圖示           | 任意文字           | 💻         | 否       | 可以使用 emoji                 |
 | color       | 顏色           | 顏色字串         | #FF6B6B    | 否       | #需要轉義為%23                 |
 | type        | 型別           | 整數               | 0          | 否       |                               |
@@ -2303,6 +2498,33 @@ Android 12 及以上版本中，後臺 ContentProvider 呼叫僅在人升已獲�
 | 欄位名 | 型別   | 說明     | 示例 | 備註             |
 | ------ | ------ | -------- | ---- | ---------------- |
 | id     | 數字   | 技能ID   | 1000 | 新建或編輯的技能ID |
+
+<br/>
+
+### 等級規則 :id=level_define
+
+**方法名：**level_define
+
+**說明：**預覽、切換或取代等級規則
+
+`/info` → `capabilities` → `level_define.source` → `lifeup://api/level_define?query=true&source=custom`
+
+| 引數 | 含義 | 示例 |
+| --- | --- | --- |
+| query | 唯讀，省略來源時讀取目前的規則。 | true |
+| source | `query=true` → `custom` / `builtin` | custom |
+| custom | 切換至自訂或內建規則。 | `true` / `false` |
+| levels | 儲存並啟用自訂規則，優先於切換選項。區間從 1 開始，不得重疊。空缺沿用前一區間的經驗值，傳送至舊版前請補齊。每級經驗值為正整數，可產生 1 至 10000 級。 | `[{"levelStart":1,"levelEnd":10,"perLevelExp":100}]` |
+
+回傳所讀規則是否為自訂、目前是否啟用自訂規則及區間 JSON。
+
+- `level_define` → `custom`, `activeCustom`, `levels`
+- `GET /level_defines?source=builtin` → `custom`, `activeCustom`, `levels`
+- ContentProvider → `active_custom`
+- `levelStart` / `level_start`, `levelEnd` / `level_end`, `perLevelExp` / `per_level_exp`
+- `source` → `invalid_parameter`
+- `levels` → `invalid_levels` / `invalid_level_row`
+- `error_code=database_error` — 自訂規則或等級表寫入失敗，兩者皆已還原。
 
 <br/>
 
@@ -2356,20 +2578,26 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 
 **方法名：**export_backup
 
-**說明：**建立一個備份檔案並返回其 URI（僅支援透過 Content Provider 呼叫）
-
-!> 此 API 只能透過 Content Provider 方式呼叫，不支援直接使用 URL Scheme 呼叫
+**說明：** 僅支援 Content Provider。每次匯出獨立的 ZIP，僅授權實際呼叫端讀取，無法用 `callingPackage` 指定接收者。請儘快複製檔案。
 
 | 引數          | 含義           | 取值            | 示例  | 是否必須 | 備註                                           |
 | ------------- | -------------- | --------------- | ----- | -------- | ---------------------------------------------- |
 | withMedia     | 是否包含媒體檔案 | true 或者 false | true  | 否       | 是否在備份中包含媒體檔案（圖片、音效等）<br/>預設為 true |
-| callingPackage| 呼叫方包名     | 任意文字        | com.example.app | 否 | Content Provider 呼叫時的包名標識 |
+| includeAccountSensitiveInfo | 包含帳號敏感資訊 | boolean | false | 否 | 預設值 `true` |
+| includeEmojiImages | 包含表情圖片 | boolean | true | 否 | 預設值 `false`, `withMedia=true` |
+
+請先確認 `/info` 的 `capabilities` 包含 `backup.options`。 預設包含帳號敏感資訊。若要排除，請明確傳入小寫 `false`，並核對回傳的實際選項。舊版可能忽略新參數。關閉媒體後不會包含表情圖片。
+
+`lifeup://api/export_backup?withMedia=true&includeAccountSensitiveInfo=false&includeEmojiImages=true`
 
 **返回資料：**
 
 | 欄位名          | 型別   | 說明                 | 示例                                          |
 | --------------- | ------ | -------------------- | --------------------------------------------- |
-| backup_file_uri | 文字   | 備份檔案的 URI 地址  | content://net.sarasarasa.lifeup.api/backup/file.zip |
+| backup_file_uri | 文字 | 備份檔案的 URI 地址 | content://net.sarasarasa.lifeup.provider/cache/LifeUpExport-123.zip |
+| withMedia | boolean | 是否包含媒體檔案 | true |
+| includeAccountSensitiveInfo | boolean | 包含帳號敏感資訊 | false |
+| includeEmojiImages | boolean | 包含表情圖片 | true |
 
 <br/>
 
@@ -2393,6 +2621,12 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 | is_enable_material_you | 是否啟用Material You| true 或者 false | true  | 否       | 啟用 Material You 主題          |
 | restart_activities     | 是否重啟介面       | true 或者 false | true  | 否       | 立即應用介面更改                |
 | broadcast_event        | 人升實驗「廣播事件」 | true 或者 false | true  | 否       | 預設關閉。與設定 → 實驗中的開關相同 |
+| exp_punishment_factor | 經驗懲罰係數 | float [0, 10] | 0.2 | 否 | 預設值 0.2 |
+| coin_punishment_factor | 金幣懲罰係數 | float [0, 10] | 0 | 否 | 預設值 0 |
+
+所有參數通過驗證後才會寫入。係數必須是有限數值，超出範圍時會以 0 或 10 儲存。
+
+`lifeup://api/query?key=punishment` → `exp_factor`, `coin_factor`
 
 **返回資料：**
 
@@ -2419,13 +2653,29 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 
 | 引數        | 含義       | 取值                                                         | 示例 | 是否必須                        | 備註                                                         |
 | ----------- | ---------- | ------------------------------------------------------------ | ---- | ------------------------------- | ------------------------------------------------------------ |
-| key         | 查詢的型別 | 僅限以下數值其一：<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast | coin | 是                              | coin - 當前金幣數<br/>atm - 當前 ATM 存款<br/>item - 指定 `itemId` 的商品資訊<br/>item_id_list - 指定`categoryId`的商品id列表<br/>tomato - 番茄資料<br/>task - 任務資訊(v1.101.0+)<br/>broadcast - 實驗「廣播事件」開關（返回 `{enabled}`） |
+| key         | 查詢的型別 | 僅限以下數值其一：<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities | coin | 是                              | coin - 當前金幣數<br/>atm - 當前 ATM 存款<br/>item - 指定 `itemId` 的商品資訊<br/>item_id_list - 指定`categoryId`的商品id列表<br/>tomato - 番茄資料<br/>task - 任務資訊(v1.101.0+)<br/>broadcast - 實驗「廣播事件」開關（返回 `{enabled}`） |
+| achievement_id | 成就 ID | 整數 | 12 | 僅限 `key=achievement` | > 0 |
 | item_id     | 商品id     | 大於 0 的數字                                                | 1    | 當 key 為 item 時，必須         | 查詢的商品 id                                                |
 | category_id | 清單id     | 大於或者等於 0 的數字                                        | 1    | 當 key 為 item_id_list 時，必須 | 只有當key為`item_id_list`時需要，代表查詢的清單 id           |
 | task_id / taskId | 任務 ID | 大於 0 的數字 | 1 | 當 key 為 task 時，三選一* | 查詢的任務 ID |
 | task_gid / taskGid / task_group_id / taskGroupId | 任務組 ID | 大於 0 的數字 | 1 | 當 key 為 task 時，三選一* | 查詢的任務組 ID |
 | task_name / taskName | 任務名稱 | 任意文字 | 學習 | 當 key 為 task 時，三選一* | 模糊匹配任務名稱 |
 | withSubTasks | 是否包含子任務 | true 或 false | true | 否 | 僅 key 為 task 時可用，預設為 true |
+
+透過已授權的 ContentProvider 呼叫 `lifeup://api/query?key=capabilities`，即可取得手機支援的功能。`capabilities` 會以 JSON 陣列文字回傳。使用雲人升時請以 `/info` 為準。
+
+`lifeup://api/query?key=achievement&achievement_id=12`
+
+- `achievement_id`, `name`, `desc`, `progress`, `status`, `unlocked_time`, `color`, `secret`, `secretMasked`, `unclaimedCount`, `exp`, `coin`, `coinVariable`, `items` (JSON 陣列文字). 秘密成就尚未解鎖時，`secretMasked=true`。請勿將佔位內容寫回。
+- 僅在可查看內容時回傳 — `skills` (JSON 陣列文字), `autoUseItem`, `writeFeeling`.
+- `key=credit_limit` → `value`. `key=punishment` → `exp_factor`, `coin_factor`.
+
+**`key=task` (ContentProvider)** — 已授權的任務查詢也可回傳下列編輯欄位。省略的選填值代表未提供。
+
+- `taskType`, `currentCycle`, `isAutoStart`, `startAtDeadline`, `isTeamTask`, `isFrozen`, `importance`, `difficulty`, `autoUseItem`, `writeFeelings`.
+- `countProgressCurrent`, `countProgressTarget`, `isAffectShopReward`, `enableProportionalSettlement`, `expectedFocusMinutes`.
+- `reminderBeforeStartMillis`, `reminderBeforeDeadlineMillis`.
+- `repeatEndMode` (`COUNT`, `DATE`), `repeatEndBehavior` (`TERMINATE`, `FREEZE`), `repeatEndTargetCycleCount`, `repeatEndDateMillis`, `repeatEndInclusive`.
 
 **返回值：**
 
@@ -2451,6 +2701,10 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 | disable_purchase | 是否禁止購買 | true 或 false | true | 是 | -                              |
 | purchase_limit   | 限制規則     | JSON文字 | [{"limitType":0,"limitNumber":5}] | 是 | 當前商品的限制列表 |
 | limit_scope      | 限制作用範圍 | purchase / use / both | use | 是 | 以 API 文字值返回 |
+| title_color_string | 標題顏色 | string | #66CCFF | 是 |  |
+| action_text | 使用按鈕文字 | string | "" | 是 |  |
+| unlist | 已下架 | boolean | false | 是 |  |
+| disable_use | 禁止使用 | boolean | false | 是 |  |
 
 當查詢 item_id_list 時:
 

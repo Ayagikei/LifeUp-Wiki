@@ -3,11 +3,11 @@
 <p align="center">무한한 가능성을 만들어 보세요! </p>
 
 > [!NOTE]
-> **LifeUp v1.109.6** 및 대응 Cloud 3.0.8 / MCP 0.1.8 읽기 변경은 **개발 중**입니다(문서 날짜 2026-12-18). 심사·단계 배포 시점은 지역마다 다르며, 본 페이지가 App 전체 출시를 뜻하지는 않습니다.
+> **2026-12-31** 이 변경 사항은 LifeUp 1.109.6과 LifeUp Cloud 4.0.0 브랜치에서 개발 중입니다. 배포 시점은 채널별로 다릅니다. 먼저 `GET /info`의 문자열 배열 `capabilities`를 확인하세요. 구버전에 기능이 표시되지 않으면 원래 값을 유지하세요. 쓰기 요청으로 지원 여부를 확인하지 마세요. 기기를 바꾸거나 다시 연결하면 다시 조회하세요.
 
 ?> v1.90 버전부터 `LifeUp`은 다양한 기능 인터페이스를 공개했으며, 외부 App 연동을 환영합니다. <br/>상점 아이템의 "URL" 효과도 제공되어, 사용자가 아이템을 사용해 외부 App 또는 `LifeUp` 인터페이스를 직접 호출할 수 있습니다. <br/>이 기능으로 `LifeUp`의 가능성을 크게 넓힐 수 있지만, 약간의 학습과 직접 실습이 필요합니다.
 
-**최종 업데이트: 2026/12/18**
+**최종 업데이트: 2026/12/31**
 
 이 문서의 API 매개변수와 정의는 **v1.109.6(개발 중)** 을 기준으로 합니다.
 
@@ -279,8 +279,8 @@ URL Scheme은 각 메서드 매개변수 표에 있는 query만 읽습니다. �
 ```json
 [
     {
-        "item_id": 1,    // Item ID
-        "amount": 2      // Quantity
+        "item_id": 1,
+        "amount": 2
     },
     {
         "item_id": 2,
@@ -291,12 +291,14 @@ URL Scheme은 각 메서드 매개변수 표에 있는 query만 읽습니다. �
 
 #### 2. 업적 해제 조건 구조
 
+유형 `7`은 보유 코인이 `target`에 도달했는지 확인합니다. 연결할 대상은 없습니다. `related_id`가 필요한 유형은 조건 표를 참고하세요.
+
 ```json
 [
     {
-        "type": 7,           // Condition type
-        "related_id": null,  // Related ID (some types must provide)
-        "target": 1000000    // Target value
+        "type": 7,
+        "related_id": null,
+        "target": 1000000
     }
 ]
 ```
@@ -358,13 +360,15 @@ URL Scheme은 각 메서드 매개변수 표에 있는 query만 읽습니다. �
 
 #### 4. 아이템 효과 구조
 
+효과 `2`는 코인을 지급합니다. 이 예시에서는 100~200코인을 지급합니다.
+
 ```json
 [
     {
-        "type": 2,           // Effect type
-        "info": {            // Effect parameters, different for different types
-            "min": 100,      // Minimum value (used for gold rewards, etc.)
-            "max": 200       // Maximum value (used for gold rewards, etc.)
+        "type": 2,
+        "info": {
+            "min": 100,
+            "max": 200
         }
     }
 ]
@@ -601,12 +605,27 @@ URL Scheme은 각 메서드 매개변수 표에 있는 query만 읽습니다. �
 **예시:**
 [lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin](lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin)
 
+`lifeup://api/add_task?todo=Yoga&frequency=1&deadline=1924992000000&reminder_before_deadline_ms=600000&repeat_end_mode=0&repeat_target_times=3&repeat_end_behavior=1`
+
+`task.auto_rewards` — 하나 또는 둘 다 `true`로 설정하면 이번에 저장할 `importance`와 `difficulty`로 보상을 계산합니다. 경험치는 선택한 유효 속성(`skills`) 수에도 따라 달라지며 중복은 제외합니다. 계산 결과만 저장합니다. 생략하거나 `false`를 전달하면 기존 숫자 처리 방식을 따릅니다.
+
+속성 2를 사용할 수 있다면 다음 요청은 금화 70개와 경험치 390을 저장합니다.
+
+`lifeup://api/add_task?todo=Study&importance=4&difficulty=2&skills=2&auto_coin=true&auto_exp=true`
+
+`/info` → `capabilities` — 먼저 해당 기능 지원 여부를 확인하세요. 이전 버전에서는 새 매개변수를 무시하고 나머지 변경만 적용할 수 있습니다.
+
+- `remind_time`, 두 가지 상대 알림, 알림 해제 중 하나만 지정하세요. 상대 알림에는 기준 시각이 필요하며 0은 정시 알림입니다.
+- 모드를 지정하면 해당 양수를 사용합니다. 생략하면 추가 시 지정한 날짜, 편집 시 양수인 횟수가 우선합니다. 0만으로는 해제되지 않습니다. 기본적으로 종료 시각을 포함하고 반복을 종료합니다.
+
 | 매개변수 | 의미 | 값 | 예시 | 필수 | 참고 |
 | ---------------- | ------------------- | -------------------- | --------- | -------- | ------------------------------- |
 | todo | 작업 내용 | 임의 텍스트 | Write diary | 예 | |
 | notes | 메모 | 임의 텍스트 | Notes | 아니오 | 기본값 빈 문자열 |
 | coin | 금화 보상 | number >= 0 | 10 | 아니오 | 기본값 0, 시스템 제한 적용 |
 | coin_var | 금화 보상 변동 | number >= 0 | 1 | 아니오 | 기본값 0; >0이면 [coin, coin+coin_var] 사이 무작위 보상 |
+| auto_coin | 이번에만 금화 자동 계산 | `true`, `false` | true | 아니오 | `coin`을 덮어쓰고 `coin_var`를 0으로 설정합니다. |
+| auto_exp | 이번에만 경험치 자동 계산 | `true`, `false` | true | 아니오 | `exp`를 덮어씁니다. 유효한 속성이 없으면 0입니다. |
 | exp | 경험치 보상 | number >= 0 | 100 | 아니오 | 기본값 0, 시스템 제한 적용 |
 | skills | 스킬 ID | 0보다 큰 숫자 배열 | 1 | 아니오 | 배열 지원(예: &skills=1&skills=2) |
 | category | 목록 ID | number >= 0 | 0 | 아니오 | 기본값 0(기본 목록); 스마트 목록 불가 |
@@ -624,6 +643,8 @@ URL Scheme은 각 메서드 매개변수 표에 있는 query만 읽습니다. �
 | start_time | 시작 시간 | 타임스탬프(밀리초) | 1640995200000 | 아니오 | 작업 시작 시간 |
 | auto_use_item | 보상 아이템 자동 사용 | true 또는 false | false | 아니오 | 완료 시 보상 자동 사용 |
 | remind_time | 알림 시간 | 타임스탬프(밀리초) | 1640995200000 | 아니오 | 작업 알림 시간 |
+| reminder_before_start_ms | 시작 전 알림 | ≥ 0 ms | 0 | 아니오 | `task.relative_reminder` |
+| reminder_before_deadline_ms | 마감 전 알림 | ≥ 0 ms | 600000 | 아니오 | `task.relative_reminder` |
 | pin | 작업 고정 | true 또는 false | false | 아니오 | 작업을 상단에 고정 |
 | words | 완료 보상 텍스트 | 임의 텍스트 | Great job! | 아니오 | 작업 완료 시 표시되는 동기 부여 문구 |
 | frozen | 동결 상태 | true 또는 false | false | 아니오 | 기본값 false |
@@ -644,6 +665,7 @@ URL Scheme은 각 메서드 매개변수 표에 있는 query만 읽습니다. �
 | repeat_target_times | 반복 종료 횟수 | number > 0 | 3 | 아니오 | repeat_end_mode=0일 때 사용(또는 이 필드 존재로 추론); target_times와 혼동하지 말 것(v1.102.0+) |
 | repeat_end_date | 반복 종료 날짜 | 타임스탬프(밀리초) | 1640995200000 | 아니오 | repeat_end_mode=1일 때 사용(또는 이 필드 존재로 추론)(v1.102.0+) |
 | repeat_end_behavior | 반복 종료 동작 | 0 또는 1 | 0 | 아니오 | 0 - 종료 조건 도달 후 작업 종료<br/>1 - 종료 조건 도달 후 작업 동결(v1.102.0+) |
+| repeat_end_inclusive | 종료 시각 포함 | `true` / `false` | true | 아니오 | `repeat_end_mode=1`<br/>`task.repeat_end_mode` |
 
 **반환값:**
 
@@ -684,6 +706,14 @@ id 확인 방법: [Labs] 페이지에서 "Developer Mode"를 연 뒤 "Task Detai
 | count_set_type | 카운트 값 설정 방식 | 다음 중 하나:<br/>absolute<br/>relative | absolute | 아니오 | 기본값 relative<br/>absolute - 값을 직접 설정<br/>relative - 원래 값 기준 가감 |
 | count_force_sum_up | 카운트 작업 보상 강제 합산 | true 또는 false | true | 아니오 | |
 | reward_factor | 보상 계수 | 0보다 큰 실수 | 1.1 | 아니오 | 카운트 작업에는 적용되지 않음<br/>보상 계수는 경험치·금화 수량에 영향(아이템 수량에는 영향 없음) |
+
+`/info` → `capabilities` → `complete.freeze`. 일반 로컬 반복 작업이 종료 조건을 충족하면 `repeat_end_behavior=1`은 다음 작업을 만들어 동결하고 0은 반복을 종료합니다.
+
+`lifeup://api/complete?gid=1&ui=false`
+
+`ui=false`로 동기 완료하면 `id`와 `operation=complete`를 반환합니다. 횟수 작업도 실제로 완료될 때만 해당되며 진행 상황만 갱신하면 반환하지 않습니다. 다음 작업을 생성하면 해당 `next_task_id`와 동결 상태 `next_frozen`도 반환합니다.
+
+페널티 작업은 포기 처리되고 `id`, `operation=give_up`, `desc`를 반환합니다.
 
 **주의:**
 
@@ -800,6 +830,25 @@ id 확인 방법: [Labs] 페이지에서 "Developer Mode"를 연 뒤 "Task Detai
 **예시:**
 [lifeup://api/edit_task?id=1&todo=Modified task content&notes=notes&coin=10&exp=20&skills=1&skills=2&category=0](lifeup://api/edit_task?id=1&todo=Modified task content&notes=notes&coin=10&exp=20&skills=1&skills=2&category=0)
 
+`lifeup://api/edit_task?id=1&auto_start=true&clear_reminder=true`
+
+`task.auto_rewards` — 하나 또는 둘 다 `true`로 설정하면 이번에 저장할 `importance`와 `difficulty`로 보상을 계산합니다. 경험치는 선택한 유효 속성(`skills`) 수에도 따라 달라지며 중복은 제외합니다. 계산 결과만 저장합니다. 생략하거나 `false`를 전달하면 기존 숫자 처리 방식을 따릅니다.
+
+이 예시는 금화만 다시 계산합니다. 다음 편집에서도 다시 계산하려면 해당 매개변수를 다시 지정하세요.
+
+`lifeup://api/edit_task?id=1&difficulty=3&auto_coin=true`
+
+매월 또는 매년 반복할 때 바꾼 날짜가 다음 주기에도 적용됩니다. 말일을 선택하면 다음에도 말일이 됩니다.
+
+`/info` → `capabilities` — 먼저 해당 기능 지원 여부를 확인하세요. 이전 버전에서는 새 매개변수를 무시하고 나머지 변경만 적용할 수 있습니다.
+
+- `remind_time`, 두 가지 상대 알림, 알림 해제 중 하나만 지정하세요. 상대 알림에는 기준 시각이 필요하며 0은 정시 알림입니다.
+- 모드를 지정하면 해당 양수를 사용합니다. 생략하면 추가 시 지정한 날짜, 편집 시 양수인 횟수가 우선합니다. 0만으로는 해제되지 않습니다. 횟수는 현재 주기 이상이어야 합니다. 종료 동작과 경계는 생략하면 기존 값을 유지하고, 없으면 종료 시각을 포함하고 종료합니다.
+- 숫자 필드에는 유효한 숫자를, 스위치에는 `true` 또는 `false`를 입력하세요. 예를 들어 `repeat_target_times=abc`는 `invalid_parameter`를 반환하며 함께 보낸 제목과 보상도 변경되지 않습니다.
+- `task.edit_fields` — 생략한 필드는 유지됩니다. `skills=`는 속성을, `items=[]`는 아이템 보상을 지웁니다. 목표 횟수나 보상을 변경하면 진행 상황이 초기화되고 정산된 보상이 회수될 수 있습니다. 목표 횟수나 속성 변경으로 비례 정산 진행 상황이 초기화되면 지급한 경험치를 기존 속성에서 차감합니다.
+- 미완료 상태이고 동결되지 않은 작업은 저장 후 다시 계산한 시각에 알림을 예약합니다. 마감을 삭제하면 기존 마감 알림이 해제됩니다.
+- 마감일에 시작하는 로컬 작업은 `deadline`을 변경하면 시작 시각과 상대 알림을 다시 계산합니다. 시작 모드를 명시적으로 바꾸려면 `start_time` 또는 `auto_start=true`를 지정하세요.
+
 | 매개변수 | 의미 | 값 | 예시 | 필수 | 참고 |
 | ------------------ | -------------------- | -------------------- | --------- | -------- | ------------------------------- |
 | id | 작업 ID | 0보다 큰 숫자 | 1 | 아니오* | id, gid, name 중 하나 필수 |
@@ -809,6 +858,8 @@ id 확인 방법: [Labs] 페이지에서 "Developer Mode"를 연 뒤 "Task Detai
 | notes | 메모 | 임의 텍스트 | Note content | 아니오 | |
 | coin | 금화 보상 | number >= 0 | 10 | 아니오 | 완료 시 획득 금화, 시스템 제한 적용 |
 | coin_var | 금화 변동 | 0보다 큰 숫자 | 1 | 아니오 | [coin, coin+coin_var] 사이 무작위 보상 |
+| auto_coin | 이번에만 금화 자동 계산 | `true`, `false` | true | 아니오 | `coin`을 덮어쓰고 `coin_var`를 0으로 설정합니다. |
+| auto_exp | 이번에만 경험치 자동 계산 | `true`, `false` | true | 아니오 | `exp`를 덮어씁니다. 유효한 속성이 없으면 0입니다. |
 | exp | 경험치 보상 | number >= 0 | 20 | 아니오 | 획득 경험치, 시스템 제한 적용 |
 | skills | 스킬 ID | 0보다 큰 숫자 배열 | 1 | 아니오 | 배열 지원(예: &skills=1&skills=2) |
 | category | 목록 ID | 0 이상 숫자 | 0 | 아니오 | 0은 기본 목록, 스마트 목록 미지원 |
@@ -819,12 +870,17 @@ id 확인 방법: [Labs] 페이지에서 "Developer Mode"를 연 뒤 "Task Detai
 | deadline | 마감일 | 타임스탬프(밀리초) | 1640995200000 | 아니오 | |
 | no_deadline | 마감 없음 | true/false | true | 아니오 | v1.104.0+; 반복 작업에만 유효. `&no_deadline=true` 전달 시 특정 마감 시간 해제 |
 | remind_time | 알림 시간 | 타임스탬프(밀리초) | 1640995200000 | 아니오 | |
+| reminder_before_start_ms | 시작 전 알림 | ≥ 0 ms | 0 | 아니오 | `task.relative_reminder` |
+| reminder_before_deadline_ms | 마감 전 알림 | ≥ 0 ms | 600000 | 아니오 | `task.relative_reminder` |
+| clear_reminder | 알림 해제 | `true` / `false` | true | 아니오 | `remind_time=null`은 기존 알림을 유지합니다.<br/>`edit_task.clear_reminder` |
+| auto_start | 자동 시작 복원 | `true` / `false` | true | 아니오 | 에빙하우스 방식이 아닌 로컬 작업만 가능합니다. 함께 사용할 수 없는 항목 `start_time`<br/>`edit_task.auto_start` |
+| clear_background | 배경 삭제 | `true` / `false` | true | 아니오 | 함께 사용할 수 없는 항목 `background_url`, `background_alpha`, `enable_outline`, `use_light_remark_text_color`<br/>`edit_task.clear_background` |
 | start_time | 시작 시간 | 타임스탬프(밀리초) | 1640995200000 | 아니오 | |
 | color | 태그 색상 | 색상 문자열 | #66CCFF | 아니오 | #는 %23으로 이스케이프 필요 |
 | background_url | 배경 이미지 URL | 웹 URL 주소 | http://example.com/bg.jpg | 아니오 | |
 | background_alpha | 배경 불투명도 | [0, 1] 실수 | 0.5 | 아니오 | |
-| enable_outline | 텍스트 외곽선 활성화 | true 또는 false | false | 아니오 | background_url과 함께만 유효, 가독성을 위해 텍스트 외곽선 추가 |
-| use_light_remark_text_color | 메모에 밝은 텍스트 사용 | true 또는 false | false | 아니오 | background_url과 함께만 유효, 메모 텍스트에 밝은 색 사용 |
+| enable_outline | 텍스트 외곽선 활성화 | true 또는 false | false | 아니오 | 기존 배경의 스타일만 변경할 수 있습니다 |
+| use_light_remark_text_color | 메모에 밝은 텍스트 사용 | true 또는 false | false | 아니오 | 기존 배경의 스타일만 변경할 수 있습니다 |
 | item_id | Item ID | 0보다 큰 숫자 | 1 | 아니오* | item_id 또는 item_name 중 하나 필수 |
 | item_name | Item name | 임의 텍스트 | Treasure | 아니오* | item_id 또는 item_name 중 하나 필수 |
 | item_amount | 아이템 수량 | [1, 99] | 1 | 아니오 | 기본값 1 |
@@ -842,9 +898,12 @@ id 확인 방법: [Labs] 페이지에서 "Developer Mode"를 연 뒤 "Task Detai
 | is_affect_shop_reward | 상점 보상에 영향 | true/false | false | 아니오 | task_type이 1(카운트 작업)일 때만 유효, 아이템 보상 계산에 영향을 줄지 여부 |
 | enable_proportional_settlement | 비례 정산 활성화 | true/false | false | 아니오 | v1.104.0+; task_type이 1(카운트 작업)일 때만 유효. 기존 카운트 작업에서는 이 매개변수만 전달해 비례 정산을 켜거나 끌 수 있음; 이 설정이나 보상 구성을 변경하면 App 규칙에 따라 정산 진행도가 초기화되거나 롤백될 수 있음 |
 | expected_focus_minutes | 예상 집중 시간(분) | number > 0 | 25 | 아니오 | task_type이 4(시간 제한 작업)일 때만 유효; 기본값 25(v1.102.0+) |
-| repeat_target_times | 반복 종료 횟수 | number > 0 | 3 | 아니오 | 반복 작업에만 유효(frequency가 0 / -1이 아님); repeat_target_times와 repeat_end_date를 모두 제공하면 repeat_target_times가 우선(v1.102.0+) |
+| repeat_end_mode | 반복 종료 모드 | 0 또는 1 | 0 | 아니오 | 0 → `repeat_target_times`, 1 → `repeat_end_date`. `task.repeat_end_mode` |
+| repeat_target_times | 반복 종료 횟수 | number > 0 | 3 | 아니오 | `repeat_end_mode=0`, ≥ `current_cycle` (v1.102.0+) |
 | repeat_end_date | 반복 종료 날짜 | 타임스탬프(밀리초) | 1640995200000 | 아니오 | 반복 작업에만 유효(frequency가 0 / -1이 아님)(v1.102.0+) |
 | repeat_end_behavior | 반복 종료 동작 | 0 또는 1 | 0 | 아니오 | 0 - 종료 조건 도달 후 작업 종료<br/>1 - 종료 조건 도달 후 작업 동결(v1.102.0+) |
+| repeat_end_inclusive | 종료 시각 포함 | `true` / `false` | true | 아니오 | `repeat_end_mode=1`<br/>`task.repeat_end_mode` |
+| clear_repeat_end | 반복 종료 조건 해제 | `true` / `false` | true | 아니오 | 에빙하우스 방식이 아닌 로컬 작업만 가능합니다. 종료 조건 해제는 미완료 작업에만 가능합니다. 함께 사용할 수 없는 항목 `repeat_target_times`, `repeat_end_*`<br/>`edit_task.clear_repeat_end` |
 | coin_set_type | 금화 값 설정 방식 | 다음 중 하나:<br/>absolute<br/>relative | absolute | 아니오 | absolute - 금화를 값으로 직접 설정<br/>relative - 원래 금화 값 기준 가감 |
 | exp_set_type | 경험치 값 설정 방식 | 다음 중 하나:<br/>absolute<br/>relative | absolute | 아니오 | absolute - 경험치를 값으로 직접 설정<br/>relative - 원래 경험치 값 기준 가감 |
 
@@ -854,6 +913,16 @@ id 확인 방법: [Labs] 페이지에서 "Developer Mode"를 연 뒤 "Task Detai
 | --------- | ------- | ---------------- | ------- | ---------------- |
 | task_id | Number | 작업 ID | 1000 | |
 | task_gid | Number | 작업 그룹 ID | 1000 | |
+| current_cycle | Number | 현재 주기 | 2 |  |
+| repeat_end_enabled | `true` / `false` | 종료 조건 설정됨 | true |  |
+| repeat_end_mode | Number | 반복 종료 모드 | 0 | `repeat_end_enabled=true` |
+| repeat_end_behavior | Number | 반복 종료 동작 | 1 | `repeat_end_enabled=true` |
+| repeat_end_inclusive | `true` / `false` | 종료 시각 포함 | true | `repeat_end_enabled=true` |
+| repeat_target_times | Number | 반복 종료 횟수 | 3 | `repeat_end_mode=0` |
+| repeat_end_date | Number | 반복 종료 날짜 | 1924992000000 | `repeat_end_mode=1` |
+| auto_start | `true` / `false` | 자동 시작 | true |  |
+| reminder_enabled | `true` / `false` | 알림 설정됨 | true |  |
+| background_enabled | `true` / `false` | 맞춤 배경 설정됨 | false |  |
 
 <br/>
 
@@ -863,7 +932,7 @@ id 확인 방법: [Labs] 페이지에서 "Developer Mode"를 연 뒤 "Task Detai
 
 **메서드 이름:** task_template
 
-**설명:** 작업 템플릿 CRUD.
+**설명:** 템플릿을 관리하고 작업을 미리 보거나 생성합니다.
 
 **예시:**
 
@@ -874,13 +943,26 @@ id 확인 방법: [Labs] 페이지에서 "Developer Mode"를 연 뒤 "Task Detai
 - 템플릿 이름 업데이트: `lifeup://api/task_template?method=update&id=1&name=NewName`
 - 작업에서 템플릿 내용 업데이트: `lifeup://api/task_template?method=update&id=1&from_task_id=1`
 - 템플릿 삭제: `lifeup://api/task_template?method=delete&id=1`
+- 일부 필드 수정 (`task_template.patch`) → `lifeup://api/task_template?method=update&id=1&importance=3`
+- 미리보기 (`task_template.preview`) → `lifeup://api/task_template?method=preview&id=1`
+- 작업 만들기 (`task_template.apply`) → `lifeup://api/task_template?method=apply&id=1`
+
+`/info` → `capabilities` — 먼저 해당 기능 지원 여부를 확인하세요. 이전 버전에서는 새 매개변수를 무시하고 나머지 변경만 적용할 수 있습니다.
+
+`method=update`로 이름을 변경하거나 작업으로 내용을 교체하거나 다음 필드만 부분 수정할 수 있습니다 → `todo`, `notes`, `words`, `category`, `category_id`, `importance`, `difficulty`, `exp`, `coin`, `coin_var`, `frequency`, `weekdays`. 부분 수정은 `from_task_id` 또는 `from_task_gid`와 함께 사용할 수 없습니다. `todo`는 비워 둘 수 없고 보상은 0 이상이며 `weekdays`는 `edit_task` 규칙을 따릅니다.
+
+미리보기는 휴대폰 시간대와 기본값을 적용하며 작업을 저장하지 않습니다. 해당하는 시간 필드만 반환합니다. 적용할 때마다 새 작업이 생성되며 하위 작업은 미완료로 시작합니다.
+
+미리보기는 자동 보상을 포함해 휴대폰에서 계산한 금액을 표시합니다. 일회성 및 무제한 템플릿(`frequency=0`, `frequency=-1`)은 비활성 상태의 반복 종료 목표와 동작을 유지합니다.
+
+마감을 제거해도 사전 알림 간격이 저장될 수 있습니다. 마감을 다시 설정하기 전에는 미리보기에 해당 알림이 표시되지 않으며 적용해도 예약되지 않습니다. 작업을 직접 생성하거나 수정할 때 마감 없이 `reminder_before_deadline_ms`를 지정하면 거부됩니다.
 
 | 매개변수 | 의미 | 값 | 예시 | 필수 | 참고 |
 | --------- | ------- | ----- | ------- | -------- | ----- |
-| method | 작업 | list / get / create / update / delete | list | 예 | - |
-| id | Template id | number > 0 | 1 | 아니오* | get/update/delete에 필수; 별칭: template_id |
+| method | 작업 | list / get / create / update / delete / preview / apply | list | 예 | - |
+| id | Template id | number > 0 | 1 | 아니오* | get/update/delete/preview/apply에 필수 (`template_id`) |
 | template_id | Template id | number > 0 | 1 | 아니오* | id의 별칭 |
-| name | 템플릿 이름 | text | MyTemplate | 아니오* | create에 필수; update에서는 from_task_id/from_task_gid 미사용 시 필수 |
+| name | 템플릿 이름 | text | MyTemplate | 아니오* | create에 필수, update에 선택 |
 | from_task_id | task id로부터 생성 | number > 0 | 1 | 아니오 | create/update용 |
 | from_task_gid | task group id로부터 생성 | number > 0 | 1 | 아니오 | create/update용 |
 | todo | 작업 내용 | text | Write diary | 아니오* | from_task_id/from_task_gid 미사용 create 시 필수 |
@@ -920,6 +1002,17 @@ id 확인 방법: [Labs] 페이지에서 "Developer Mode"를 연 뒤 "Task Detai
 | id | template id | number | get/create/update/delete용 |
 | name | 템플릿 이름 | text | get/create/update용 |
 | success | 성공 여부 | true / false | create/update/delete용 |
+| todo | 작업 내용 | text | `method=preview` |
+| notes | 메모 | text | `method=preview` |
+| time_zone | 휴대폰 시간대 | text | `method=preview` |
+| subtask_count | 하위 작업 수 | number | `method=preview` |
+| coin | 기본 코인 보상 | Long | `method=preview` |
+| coin_var | 추가 변동 폭 | Long | `method=preview` |
+| start_time | 시작 시간 | number (ms) | `method=preview` |
+| deadline | 마감 시간 | number (ms) | `method=preview` |
+| remind_time | 알림 시간 | number (ms) | `method=preview` |
+| task_id | 작업 ID | number | `method=apply` |
+| task_gid | 작업 그룹 ID | number | `method=apply` |
 
 <br/>
 
@@ -1113,11 +1206,21 @@ id 확인 방법: [Labs] 페이지에서 "Developer Mode"를 연 뒤 "Task Detai
 
 **예시:** [lifeup://api/add_item?name=Take a 10-minute break&desc=Go and take a short break!&price=10&action_text=rest&icon=☕](lifeup://api/add_item?name=Take a 10-minute break&desc=Go and take a short break!&price=10&action_text=rest&icon=☕)
 
+`/info` → `capabilities` → `item.upload_media`
+
+Cloud LifeUp에 업로드한 파일의 읽기 권한이 있는 URI를 전달하세요. 이미지는 디코딩할 수 있어야 하며 소리에는 오디오 트랙이 필요합니다. 기존 소리는 경로 없이 파일명만 사용하세요.
+
+- `icon` / `set_icon` → `content://net.lifeupapp.lifeup.http.fileprovider/temp_files/icon.png` (jpg, jpeg, png, webp, gif)
+- `effects` → `[{"type":16,"info":{"uri":"content://net.lifeupapp.lifeup.http.fileprovider/temp_files/bell.mp3"}}]` (mp3, ogg, m4a, flac, wav, aac)
+- `effects` → `[{"type":16,"info":{"file_name":"bell.mp3"}}]`
+
+`purchase_limit` → `[{"limitType":0,"limitNumber":5}]`. 규칙 하나라도 잘못되면 변경 전체를 거부합니다. 각 규칙에 유형을 지정하고 횟수 제한에는 수량도 지정하세요. → `invalid_parameter`
+
 | 매개변수        | 의미                | 값               | 예시       | 필수 | 참고                           |
 | --------------- | --------------------- | -------------------- | ------------- | -------- | ------------------------------- |
 | name            | Item name             | any text             | 10 minute break | 예    |                                 |
 | desc            | Description           | any text             | Take a break  | 아니오       |                                 |
-| icon            | Icon                  | emoji, http(s) URL, or built-in sample name | ☕ | 아니오 | `emoji_*.webp`, `lifeup_sample_*`, 또는 URL로 저장됨. 이름 이모지는 아이콘을 설정하지 않음 |
+| icon | Icon | emoji, http(s) URL, or built-in sample name / `content://…` | ☕ | 아니오 | `emoji_*.webp`, `lifeup_sample_*`, 또는 URL로 저장됨. 이름 이모지는 아이콘을 설정하지 않음 |
 | price           | Price                 | [0, 999999]         | 10            | 아니오       | 기본값 0                    |
 | stock_number    | Stock quantity        | [-1, 99999]         | -1            | 아니오       | -1은 무제한              |
 | action_text     | Action button text    | any text             | rest          | 아니오       |                                 |
@@ -1158,13 +1261,31 @@ id 확인 방법: [Labs] 페이지에서 "Developer Mode"를 연 뒤 "Task Detai
 - 효과 수정: [lifeup://api/item?effects=%5B%7B%22type%22%3A2%2C%22info%22%3A%7B%22min%22%3A100%2C%22max%22%3A200%7D%7D%5D&id=1](lifeup://api/item?effects=%5B%7B%22type%22%3A2%2C%22info%22%3A%7B%22min%22%3A100%2C%22max%22%3A200%7D%7D%5D&id=1)
   - effects 매개변수 디코딩 내용: `[{"type":2,"info":{"min":100,"max":200}}]`
 
+`/info` → `capabilities` → `item.upload_media`
+
+Cloud LifeUp에 업로드한 파일의 읽기 권한이 있는 URI를 전달하세요. 이미지는 디코딩할 수 있어야 하며 소리에는 오디오 트랙이 필요합니다. 기존 소리는 경로 없이 파일명만 사용하세요.
+
+- `icon` / `set_icon` → `content://net.lifeupapp.lifeup.http.fileprovider/temp_files/icon.png` (jpg, jpeg, png, webp, gif)
+- `effects` → `[{"type":16,"info":{"uri":"content://net.lifeupapp.lifeup.http.fileprovider/temp_files/bell.mp3"}}]` (mp3, ogg, m4a, flac, wav, aac)
+- `effects` → `[{"type":16,"info":{"file_name":"bell.mp3"}}]`
+
+`purchase_limit` → `[{"limitType":0,"limitNumber":5}]`. 규칙 하나라도 잘못되면 변경 전체를 거부합니다. 각 규칙에 유형을 지정하고 횟수 제한에는 수량도 지정하세요. → `invalid_parameter`
+
+`/info` → `capabilities` → `item.clear_desc` → `lifeup://api/item?id=1&clear_desc=true`
+
+`/info` → `capabilities` → `item.inventory` / `item.relist`
+
+- `/items?inventory=true` → `ownNumber > 0`. 판매가 중단된 아이템을 포함한 보유 목록을 조회합니다.
+- `lifeup://api/item?id=1&relist=true` → `/items?id=1` → `unlist=0`
+
 | 매개변수         | 의미             | 값               | 예시   | 필수 | 참고                           |
 | ---------------- | ------------------- | -------------------- | --------- | -------- | ------------------------------- |
 | id               | Item ID             | number greater than 0| 1         | 아니오*      | id 또는 name 중 하나 필수      |
 | name             | Item name           | any text             | Treasure  | 아니오*      | 퍼지 검색용, 이름 변경 아님  |
 | set_name         | Set name            | any text             | Treasure  | 아니오       | 비울 수 없음                 |
 | set_desc         | Set description     | any text             | Get gift  | 아니오       |                                |
-| set_icon         | Set icon            | emoji, http(s) URL, or built-in sample name | ☕ | 아니오 | `icon`과 동일. 지원하지 않는 값은 `unsupported_parameter` 반환 |
+| clear_desc | 설명 지우기 | true / false | true | 아니오 | 생략하거나 비워 두면 설명이 유지됩니다. 지울 때는 내용을 함께 보내지 마세요. (`set_desc`) |
+| set_icon | Set icon | emoji, http(s) URL, or built-in sample name / `content://…` | ☕ | 아니오 | `icon`과 동일. 지원하지 않는 값은 `unsupported_parameter` 반환 |
 | set_price        | Adjust price        | integer              | 1         | 아니오       |                                |
 | set_price_type   | Price adjust method | absolute or relative | relative  | 아니오       | absolute-값 직접 설정<br/>relative-가감 |
 | own_number       | Adjust owned quantity| integer             | 1         | 아니오       | relative일 때 음수 지원 |
@@ -1176,11 +1297,12 @@ id 확인 방법: [Labs] 페이지에서 "Developer Mode"를 연 뒤 "Task Detai
 | action_text      | Use button text     | any text             | Use       | 아니오       |                                |
 | title_color_string| Title color        | color string         | #66CCFF   | 아니오       | #는 %23으로 이스케이프 필요<br/>빈 값은 기본값 복원 |
 | effects          | Use effects         | JSON text            | [아이템 효과 구조](#4-item-effects-structure) 참고 | 아니오 | **생략** 시 유지; `[]`로 비움; 비어 있지 않으면 전체 교체. 잘못된/알 수 없는 항목은 `invalid_parameter`(부분 교체 없음) |
-| purchase_limit   | Restriction rules   | JSON text            | [구매 제한 구조](#3-purchase-limit-structure) 참고 | 아니오 | 명시적 `null` 또는 `[]`로 비움; 손상 JSON 또는 유효 규칙 없음은 조용히 비우지 않고 `invalid_parameter` |
+| purchase_limit | Restriction rules | JSON text | [구매 제한 구조](#3-purchase-limit-structure) 참고 | 아니오 | `null` / `[]` → `[]` |
 | limit_scope      | Restriction scope   | purchase / use / both | purchase | 아니오 | 이 필드를 제공할 때만 갱신; `purchase_limit`가 비면 자동 해제 |
 | category_id      | Category ID         | number >= 0          | 1         | 아니오       | 0은 기본 카테고리         |
 | order            | Display order       | integer              | 1         | 아니오       | 카테고리 내 표시 순서           |
 | unlist           | Remove from shop    | true or false        | false     | 아니오       | 기본값 false              |
+| relist | 다시 판매 | true / false | true | 아니오 | 판매 중단 후에도 보유한 아이템만 가능합니다. ID만 함께 보내세요. |
 
 !> 수정할 아이템을 찾으려면 id 또는 name 매개변수 중 하나를 제공해야 합니다
 
@@ -1378,6 +1500,11 @@ id 확인 방법: [Labs] 페이지에서 "Developer Mode"를 연 뒤 "Task Detai
 | task_gid | Task group ID | positive integer | 아니오 | `task_name`과 함께 사용해 매칭 범위 축소 가능 |
 | task_name | Task name | text | 아니오 | 정확 매칭 우선, 퍼지 매칭 폴백 |
 | clear_task | Clear the timer task | `true` or `false` | 아니오 | `true`는 작업 지정자와 함께 사용 불가 |
+| expected_session_id | 대상 세션 | 문자열 | 아니요 | `action=status` → `countdown_session_id` / `count_up_session_id` |
+
+먼저 `/info`의 `capabilities`에서 다음 기능을 확인하세요 `pomodoro.expected_session_id`. `action=status`로 대상 모드의 세션 ID를 읽습니다. 세션이 없으면 `idle`을 사용하고 생략하면 검사하지 않습니다. 이전 세션이면 명령을 실행하지 않고 현재 상태와 `applied=false`를 반환합니다. `skip`은 카운트다운을, `select_task`는 기본적으로 현재 모드를 확인합니다.
+
+`lifeup://api/pomodoro_timer?action=pause&mode=count_up&expected_session_id=up-1659322800000`
 
 `select_task`는 작업 지정자 또는 `clear_task=true` 중 하나가 필요합니다. `start`에도 동일한 작업 선택 매개변수를 포함할 수 있습니다. 사용자 지정 duration 매개변수는 지원하지 않습니다: 카운트다운은 현재 기본 duration 또는 선택한 작업의 Pomodoro duration을 사용합니다.
 
@@ -1404,7 +1531,8 @@ id 확인 방법: [Labs] 페이지에서 "Developer Mode"를 연 뒤 "Task Detai
 | countdown_state | Canonical countdown state | `running`, `paused`, or `stopped` |
 | countdown_phase | Countdown lifecycle phase | `idle`, `running`, `paused`, `completing`, `completed`, or `cancelled` |
 | countdown_stage | Canonical countdown stage | `work`, `short_break`, or `long_break` |
-| countdown_session_id | Canonical countdown session ID | text or null |
+| countdown_session_id | Canonical countdown session ID | 문자열 / `null`<br/>`countdown_state=stopped` + (`null` / HTTP `"null"`) → `expected_session_id=idle` |
+| count_up_session_id | 카운트업 세션 ID | 문자열 / `idle` |
 | countdown_total_millis | Countdown total duration | milliseconds |
 | countdown_remaining_millis | Countdown remaining duration | milliseconds |
 | count_up_state | Canonical count-up state | `running`, `paused`, or `stopped` |
@@ -1456,17 +1584,20 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 | end_time         | timing end time            | timestamp               | 1659326400000 | 아니오*      |       |
 | reward_tomatoes  | whether to reward tomatoes | true or false           | true          | 아니오       | 기본값 false |
 | task_id          | task id                    | a number greater than 0 | 1             | 아니오       |       |
-| task_gid         | task group id              | a number greater than 0 | 1             | 아니오       |       |
-| task_name        | name                       | any text                | learning      | 아니오       | 퍼지 검색, 찾은 작업 중 하나만 |
+| task_gid         | task group id              | a number greater than 0 | 1             | 아니오       | 함께 사용 불가 `client_record_id` |
+| task_name        | name                       | any text                | learning      | 아니오       | 퍼지 검색, 찾은 작업 중 하나만<br/> 함께 사용 불가 `client_record_id` |
 | ui               | Display rewarded tomatoes UI | true or false         | true          | 아니오       | v1.94.0 도입, 기본값 true |
+| client_record_id | 클라이언트 기록 ID | 문자열 | desk-42 | 아니요 | `pomodoro.client_record_id` |
 
-**주의:**
+클라이언트 ID 없이 `start_time` 또는 `duration`만 보내면 현재 시각에 종료됩니다. `end_time`만 보낼 수는 없습니다. `0 < start_time < end_time`, `30000 < duration ≤ end_time - start_time` (ms).
 
-1. start_time, duration, end_time 중 하나는 제공해야 합니다.
-2. duration만 제공하면 기본 end_time은 현재 시각입니다.
-3. end_time은 start_time보다 커야 합니다.
-4. duration은 최소 30000밀리초(30초)입니다.
-5. start_time, duration, end_time을 모두 제공하면 duration은 (end_time - start_time) 이하여야 합니다.
+먼저 `/info`의 `capabilities`에서 다음 기능을 확인하세요 `pomodoro.client_record_id`. 공백이 아닌 ID와 시간 세 항목 중 둘 이상을 양의 정수(밀리초)로 입력합니다. 할 일은 유효한 `task_id`로만 지정합니다. 시작, 종료, 소요 시간, 할 일, `reward_tomatoes`가 같으면 재시도 시 추가 보상 없이 원래 기록과 `duplicate=true`를 반환합니다. 값이 다르거나 삭제된 기록이면 `record_conflict`를 반환합니다. `reward_tomatoes=true` / `false`.
+
+같은 `client_record_id`와 동일한 내용으로 재시도하면 연결된 할 일이 나중에 삭제돼도 원래 기록의 결과를 반환합니다. 새 기록에서 없거나 삭제된 할 일을 지정하면 `task_not_found`을 반환합니다.
+
+`lifeup://api/add_pomodoro?client_record_id=desk-42&start_time=1659322800000&duration=1500000&task_id=101&reward_tomatoes=true`
+
+**응답** `{"record_id":123,"task_id":101,"tomatoes":1,"duplicate":false}`. 연결이 없으면 `task_id=0`입니다. `tomatoes`는 기록의 토마토 수이며 `ui`는 알림만 제어합니다.
 
 <br/>
 
@@ -1475,7 +1606,7 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 > v1.94.0 도입
 > **메서드 이름:** edit_pomodoro
 
-**설명:** 기존 Pomodoro 타이밍 기록을 편집합니다. 유효한 `edit_item_id`가 제공되면 해당 기록을 편집하고, 그렇지 않으면 다른 매개변수로 새 기록을 추가합니다.
+**설명:** 기존 기록만 수정합니다. 기록이 없으면 `entity_not_found`를 반환합니다. 생략한 시간과 할 일은 유지합니다.
 
 **예시:**
 
@@ -1487,28 +1618,31 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 | 매개변수       | 의미                    | 유형                  | 예시       | 필수 | 참고                                            |
 | --------------- | -------------------------- | --------------------- | ------------- | -------- | ------------------------------------------------ |
 | task_id         | Task ID                    | Number greater than 0 | 101           | 아니오       | 작업 고유 식별자                   |
-| task_gid        | Task group ID              | Number greater than 0 | 5             | 아니오       | 제공 시 task_id를 덮어씀                |
-| task_name       | Task name                  | Any text              | Study         | 아니오       | task_id 또는 task_gid가 없으면 제공 필요   |
-| start_time      | Timing start time          | Timestamp             | 1659322800000 | 아니오*      | 타임스탬프가 무엇인지 검색해 이해할 수 있음     |
-| end_time        | Timing end time            | Timestamp             | 1659326400000 | 아니오*      | -                                                |
-| duration        | Focus duration             | Number (milliseconds) | 2700000       | 아니오*      | 최소 30000밀리초(30초) |
+| task_gid | Task group ID | Number greater than 0 | 5 | 아니요 |  |
+| task_name | Task name | Any text | Study | 아니요 |  |
+| start_time | Timing start time | Timestamp | 1659322800000 | 아니요 | `0 < start_time < end_time` (ms) |
+| end_time | Timing end time | Timestamp | 1659326400000 | 아니요 |  |
+| duration | Focus duration | Number (milliseconds) | 2700000 | 아니요 | `30000 < duration ≤ end_time - start_time` (ms) |
 | reward_tomatoes | Whether to reward tomatoes | true or false         | true          | 아니오       | 기본값 false                                 |
 | edit_item_id    | ID of the item to edit     | Number greater than 0 | 123           | 예      | 편집할 기록 ID                  |
 | ui              | Display reward tomatoes UI | true or false         | true          | 아니오       |                                                  |
 | delete          | Delete the record          | true or false         | true          | 아니오       | v1.105.1+. Pomodoro 기록 소프트 삭제(`isDel`), App과 동일 |
+| link_only | 할 일 연결만 변경 | boolean | true | 아니요 | 기본값 `false` |
+| clear_task | 연결 해제 | boolean | true | 아니요 | 기본값 `false` |
 
-**반환값:**
+먼저 `/info`의 `capabilities`에서 다음 기능을 확인하세요 `pomodoro.link_only`. `link_only=true`에서 `task_id`를 보내면 연결을 바꾸고 생략하면 유지합니다. 해제하려면 `task_id` 없이 `clear_task=true`를 보냅니다. 둘 다 시간과 보상을 유지합니다. 다음 항목과 함께 사용할 수 없습니다. `duration`, `start_time`, `end_time`, `reward_tomatoes`, `task_gid`, `task_name`, `delete=true`.
 
-| 매개변수 | 의미                          | 유형   | 예시 | 필수 | 참고                    |
-| --------- | -------------------------------- | ------ | ------- | -------- | ------------------------ |
-| tomatoes  | Tomatoes gained from this action | Number | 2       | 아니오       | `ui`가 true일 때 반환 |
+`reward_tomatoes=true`는 반 개 단위까지 기존 보상을 차감한 뒤 토마토 한 개 단위로 다시 계산합니다. `link_only=true`는 보상을 변경하지 않습니다.
 
-**참고:**
+`lifeup://api/edit_pomodoro?edit_item_id=123&link_only=true&task_id=101`
 
-1. `start_time`, `duration`, `end_time` 중 최소 하나는 제공해야 합니다.
-2. `end_time`은 `start_time`보다 커야 합니다.
-3. `duration`은 (`end_time` - `start_time`) 이하여야 합니다.
-4. `edit_item_id`가 제공되고 해당 기록을 찾으면 편집합니다. 그렇지 않으면 다른 매개변수로 새 기록을 생성합니다.
+`lifeup://api/edit_pomodoro?edit_item_id=123&clear_task=true`
+
+**응답** 연결이 없으면 `task_id=0`입니다. `tomatoes`는 기록의 토마토 수이며 `ui`는 알림만 제어합니다.
+
+- `edit_pomodoro` → `record_id`, `task_id`, `tomatoes`
+- `link_only=true` / `clear_task=true` → `record_id`, `task_id`
+- `delete=true` → `id`
 
 <br/>
 
@@ -1540,9 +1674,17 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 
 - id 1 업적 완료 또는 보상 수령: [lifeup://api/complete_achievement?id=1](lifeup://api/complete_achievement?id=1)
 
+`/info` → `capabilities` → `achievement.claim_only` → `lifeup://api/complete_achievement?id=1&claim_only=true`
+
+수령만 하려면 휴대폰이 지원을 명시한 경우에만 `claim_only=true` 를 사용하세요. 구버전에서는 업적이 해제될 수 있으므로 지원 여부가 불분명하면 호출하지 마세요.
+
+> [!WARNING]
+> `error_code=claim_unconfirmed` — 수령 상태를 저장하지 못했습니다. 이미 보상이 지급됐을 수 있으니 먼저 확인하고 자동으로 재시도하지 마세요.
+
 | 매개변수 | 의미 | 유형 | 예시 | 필수 | 참고 |
 | --------- | -------------- | --------------------- | ------- | -------- | ----- |
 | id        | achievement id | number greater than 0 | 1       | 예      |       |
+| claim_only | 보상만 받기 | true / false | true | 아니오 | 잠금을 해제하지 않습니다. 잠겨 있거나 받을 보상이 없으면 0을 반환합니다. 생략하면 아래 규칙을 따릅니다. |
 
 **반환값:**
 
@@ -1550,6 +1692,7 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 | ------ | ------ | ----------- | ------- | ----- |
 | id     | number | achievement ID | 1 | |
 | status | number | 호출 후 상태 | 2 | `0` 잠금 · `1` 해제, 보상 미수령 · `2` 해제, 보상 수령 |
+| claimedCount | number | 실제 수령 횟수 | 0 | ≥ 0 |
 
 **참고:**
 
@@ -1610,7 +1753,7 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 
 **예시:**
 
-- 새 감정 기록 생성: [lifeup://api/feeling?content=Happy&time=1633036800](lifeup://api/feeling?content=Happy&time=1633036800)
+- 새 감정 기록 생성: [lifeup://api/feeling?content=Happy&time=1633036800000](lifeup://api/feeling?content=Happy&time=1633036800000)
 - 기존 감정 기록 업데이트 및 즐겨찾기 표시: [lifeup://api/feeling?id=1&is_favorite=true](lifeup://api/feeling?id=1&is_favorite=true)
 - 감정 삭제: [lifeup://api/feeling?id=1&delete=true](lifeup://api/feeling?id=1&delete=true)
 
@@ -1618,19 +1761,32 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 | -------------------- | ----------------- | ---------------------------------- | ----------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | id                   | 감정 기록 ID | Number greater than 0 | 1 | 아니오 | 제공 시 해당 기록을 업데이트합니다. 삭제 시 필수. |
 | content              | 내용 | Any text | Happy | 아니오 | 새 기록 생성 또는 기존 기록 내용 업데이트 |
-| time                 | 타임스탬프 | Unix timestamp | 1633036800 | 아니오 | 기록 시각, 기본값은 현재 시각 |
+| time | 타임스탬프 | Unix (ms) | 1633036800000 | 아니요 | 기록 시각, 기본값은 현재 시각 |
 | is_favorite          | 즐겨찾기 여부 | true or false | true | 아니오 | 기록을 즐겨찾기로 표시 |
 | delete               | 삭제 | true or false | true | 아니오 | v1.105.1+. App과 동일하게 감정을 소프트 삭제(첨부 파일 제거). |
 | relate_type          | 연관 유형 | Number between 0 and 3 | 1 | 아니오 | 기록과 연관된 유형:<br/>0: 작업<br/>1: 맞춤 업적<br/>2: 연관 없음<br/>3: 아이템 사용 |
-| relate_id            | 연관 ID | Number greater than 0 | 2 | 아니오 | 연관 항목 ID:<br/>relate_type 0: 작업 ID<br/>relate_type 1: 업적 ID<br/>relate_type 3: 아이템 ID<br/>relate_type 2: ID 불필요 |
-| usage_count          | 사용 횟수 | Integer greater than 1 | 1 | 아니오 | relate_type 3(아이템 사용)일 때만 유효, 아이템 사용 횟수 기록 |
+| relate_id | 연관 ID | ≥ 0 | 2 | 아니요 | `relate_type=2` → `0` |
+| usage_count | 사용 횟수 | ≥ 1 | 1 | 아니요 | relate_type 3(아이템 사용)일 때만 유효, 아이템 사용 횟수 기록 |
 | image_uris           | 이미지 URI | List of URI strings | | 아니오 | 로컬 file URI(file://) 또는 원격 웹 이미지(http/https) 지원. 배열 지원(예: &image_uris=uri1&image_uris=uri2). |
-| image_uris_update_mode | 업데이트 모드 | APPEND or REPLACE | REPLACE | 아니오 | 기존 기록 업데이트 시 image_uris 제공할 때만 유효.<br/>APPEND: 기존 이미지에 추가.<br/>REPLACE: 기존 이미지 교체(기본값). |
-    
-**참고:**
+| image_uris_update_mode | 업데이트 모드 | append or REPLACE | REPLACE | 아니오 | 기존 기록 업데이트 시 image_uris 제공할 때만 유효.<br/>append: 기존 이미지에 추가.<br/>REPLACE: 기존 이미지 교체(기본값). |
+| expected_update_time | 수정 시간 | Unix (ms) | 1633036800000 | 아니요 | `/feelings` → `updateTime` |
+| expected_revision | 본문 및 연결 버전 | 문자열 | r1 | 아니요 | `/feelings` → `revision` |
+| expected_image_revision | 첨부 목록 버전 | 문자열 | r2 | 아니요 | `/feelings` → `imageRevision` |
+| remove_image_uris | 이미지 제거 | URI | content://… | 아니요 | `/feelings` → `attachments` |
 
-1. `id` 매개변수가 제공되면 해당 감정 기록을 업데이트합니다. 일치하는 기록이 없으면 예외가 발생합니다.
-2. `id`가 없고 `content`만 있으면 새 감정 기록을 생성합니다.
+먼저 `/info`의 `capabilities`에서 다음 기능을 확인하세요 `feeling.edit_fields`. 생성, 수정, 삭제 시 `id`를 반환합니다. `relate_type` 변경에는 `relate_id`가 필요합니다. 해제하려면 `relate_type=2&relate_id=0`을 사용합니다. 아이템 사용은 상품 ID를 지정합니다. `type` → `relate_type`, `relateId` → `relate_id`, `usageCount` → `usage_count`.
+
+수정 또는 삭제 시 `id`와 `/feelings`에서 확인할 값을 보냅니다. 수정 시간이 바뀌지 않을 수 있습니다. 본문과 첨부 버전은 독립적입니다. 하나라도 불일치하면 다시 조회하세요. `error_code=invalid_parameter`, `error_message` → `feeling_revision_conflict`.
+
+먼저 `/info`의 `capabilities`에서 다음 기능을 확인하세요 `feeling.image_patch`. `attachments`의 URI를 URL 인코딩하고 제거할 횟수만큼 매개변수를 반복합니다. `append`와 함께 쓸 수 있지만 교체와 함께 쓸 수 없습니다.
+
+이전 버전과 호환되도록 추가할 때는 소문자 `image_uris_update_mode=append`를 사용하세요. `image_uris`와 함께 `REPLACE`를 지정하거나 모드를 생략하면 이미지를 교체합니다. 새 버전은 알 수 없는 모드를 거부합니다. 버전을 확인한 뒤 삭제 내용을 저장하지 못하면(`database_error`) 기록과 이미지가 유지됩니다. 삭제에 성공해도 다른 기록에서 사용하는 이미지는 유지됩니다.
+
+`image_uris=…&image_uris_update_mode=unknown` → `invalid_parameter`
+
+`lifeup://api/feeling?id=1&relate_type=3&relate_id=42&usage_count=1&expected_revision=r1`
+
+`lifeup://api/feeling?id=1&expected_image_revision=r2&remove_image_uris=content%3A%2F%2Fexample.org%2Fimages%2F7`
 
 <br/>
 
@@ -1676,6 +1832,12 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 - 아이템 ID 1을 5개 구매: [lifeup://api/purchase_item?id=1&purchase_quantity=5](lifeup://api/purchase_item?id=1&purchase_quantity=5)
 
 아이템에 `purchase_limit`가 설정되어 있고 `limit_scope`에 `purchase`가 포함되면, 이 API도 해당 제한을 적용합니다.
+
+`/info` → `capabilities` → `item.purchase_preview`
+
+`/items` → `maxPurchaseNumber`, `purchaseLimitType`. 구매 가능 예상 수량은 잔액, 신용 한도, 재고 및 구매 제한을 반영합니다. 제한으로 상한이 더 낮아질 때만 유형을 반환합니다. 실제 구매 결과를 확인하세요.
+
+보유 한도가 구매 가능 수량을 결정하면 미리 보기에 `purchaseLimitType=30` 이 표시됩니다. 한도를 넘는 구매는 `result=6` 을 반환합니다.
 
 | 매개변수 | 의미 | 값 | 예시 | 필수 | 참고 |
 | ----------------- | ---------------- | --------------------- | ------------- | -------- | -------------------------- |
@@ -1766,13 +1928,22 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
   - outputItems는 `[{"item_id": 295, "amount": 1}]`
 - 레시피 삭제: [lifeup://api/synthesis_formula?id=1&delete=true](lifeup://api/synthesis_formula?id=1&delete=true)
 
+`/info` → `capabilities` → `synthesis_formula.metadata`
+
+앱처럼 목록, 재료, 결과물과 수량을 편집합니다. 선택 사항인 API 텍스트는 합성 수량에 영향을 주지 않습니다. 지원 버전에서는 생략한 값을 유지하고 빈 문자열로 텍스트를 지웁니다. 이전 버전에서는 두 배열이 모두 필요하며 기존 텍스트가 지워질 수 있습니다.
+
+- `lifeup://api/synthesis_formula?id=1&category=2`
+- `inputItems` / `input_items`, `outputItems` / `output_items` → `[{"itemId":1,"itemCount":2}]` = `[{"item_id":1,"amount":2}]`
+
 | 매개변수 | 의미 | 값 | 예시 | 필수 | 참고 |
 | ----------- | -------------- | -------------------- | ------------------------------ | -------- | ------------------------------ |
 | id          | Formula ID | number greater than 0 | 1 | 아니오 | 수정 또는 삭제 시 필수 |
 | delete      | 삭제 플래그 | true or false | true | 아니오 | 삭제 시에만 사용 |
-| inputItems  | 입력 아이템 | Item array, see below | [{"item_id":1,"amount":2}] | 예 | 생성 또는 수정 시 필수 |
-| outputItems | 출력 아이템 | Item array, see below | [{"item_id":3,"amount":1}] | 예 | 생성 또는 수정 시 필수 |
+| inputItems | 입력 아이템 | Item array, see below | [{"item_id":1,"amount":2}] | 아니오* | 생성할 때만 필수 |
+| outputItems | 출력 아이템 | Item array, see below | [{"item_id":3,"amount":1}] | 아니오* | 생성할 때만 필수 |
 | category    | Category ID | number greater than 0 | 1 | 아니오 | 기본값은 공통 카테고리 |
+| name | 조합식 이름 | any text | Tea | 아니오 | `name=` |
+| desc | 조합식 설명 | any text | 🍵 | 아니오 | `desc=` |
 
 !> inputItems와 outputItems는 각 항목에 item_id와 amount 필드가 있는 JSON 배열입니다. 모든 item ID가 존재해야 하며 amount는 0보다 커야 합니다.
 
@@ -1877,20 +2048,26 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 
 **메서드 이름:** export_backup
 
-**설명:** 백업 파일을 생성하고 URI를 반환합니다(Content Provider 호출 전용)
-
-!> 이 API는 Content Provider를 통해서만 호출할 수 있으며, URL Scheme 직접 호출은 지원하지 않습니다.
+**설명:** Content Provider 전용입니다. 매번 별도 ZIP을 만들고 실제 호출자에게만 읽기 권한을 줍니다. `callingPackage`로 수신자를 지정할 수 없습니다. 파일을 바로 복사하세요.
 
 | 매개변수 | 의미 | 값 | 예시 | 필수 | 참고 |
 | ------------- | -------------- | --------------- | ------- | -------- | --------------------------------------------- |
 | withMedia     | 미디어 파일 포함 | true or false | true | 아니오 | 백업에 미디어 파일(이미지, 효과음 등) 포함 여부<br/>기본값 true |
-| callingPackage| 호출자 패키지 이름 | any text | com.example.app | 아니오 | Content Provider 호출용 패키지 식별자 |
+| includeAccountSensitiveInfo | 민감한 계정 정보 포함 | boolean | false | 아니요 | 기본값 `true` |
+| includeEmojiImages | 이모지 이미지 포함 | boolean | true | 아니요 | 기본값 `false`, `withMedia=true` |
+
+먼저 `/info`의 `capabilities`에서 다음 기능을 확인하세요 `backup.options`. 기본적으로 민감한 계정 정보가 포함됩니다. 제외하려면 소문자 `false`를 명시하고 응답의 실제 옵션을 확인하세요. 이전 버전은 새 옵션을 무시할 수 있습니다. 미디어를 제외하면 이모지 이미지도 제외됩니다.
+
+`lifeup://api/export_backup?withMedia=true&includeAccountSensitiveInfo=false&includeEmojiImages=true`
 
 **응답:**
 
 | 필드 | 유형 | 설명 | 예시 |
 | -------------- | ------ | -------------------- | --------------------------------------------- |
-| backup_file_uri | Text   | 백업 파일 URI | content://net.sarasarasa.lifeup.api/backup/file.zip |
+| backup_file_uri | Text | 백업 파일 URI | content://net.sarasarasa.lifeup.provider/cache/LifeUpExport-123.zip |
+| withMedia | boolean | 미디어 파일 포함 | true |
+| includeAccountSensitiveInfo | boolean | 민감한 계정 정보 포함 | false |
+| includeEmojiImages | boolean | 이모지 이미지 포함 | true |
 
 <br/>
 
@@ -1947,6 +2124,19 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 
 #### 1. 업적 매개변수
 
+`/info` → `capabilities` → `achievement.condition_ids` / `achievement.secret_masked`
+
+편집 시 전체 조건 목록을 보내세요. 해당 업적의 고유 ID와 정의가 같으면 진행도가 유지됩니다. 정의가 바뀌거나 ID가 없으면 0부터 시작합니다. 목록을 생략하면 유지되고 빈 배열은 모두 지웁니다.
+
+- `/achievement_conditions/1` → `_ID` → `id`
+- `condition_ids=true` + `conditions_json` → `[{"id":12,"type":7,"target":1000000}]`
+- `id ≤ 0` / `id ∉ /achievement_conditions/1` → `invalid_parameter`
+
+`/achievements/{categoryId}` → `secret`, `secretMasked`, `color`, `skills`, `exp`, `coin`, `coinVariable`, `items`, `autoUseItem`, `writeFeeling`, `unclaimedCount`. 잠긴 비밀 업적은 내용과 보상을 숨기고 조건을 반환하지 않습니다. 잠긴 비밀 업적의 이름을 `???`로 저장할 때만 `manage_secret=true`가 필요합니다. 원래 내용은 표시되지 않습니다.
+
+- `secretMasked=1` → `name="???"`, `progress=0`, `items=[]`, `unclaimedCount=0`
+- `secretMasked=1` + `name=???` → `secret_achievement_masked`
+
 | 매개변수 | 의미 | 값 | 예시 | 필수 | 참고 |
 | ------------- | ----------------- | -------------------- | --------- | -------- | ------------------------------- |
 | edit_id       | 편집할 업적 ID | number greater than 0 | 1 | 아니오 | 편집 시 필수 |
@@ -1960,6 +2150,7 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 | unlock_time   | 해제 시각 | timestamp (milliseconds) | 1640995200000 | 아니오 | 이미 해제된 경우에만 적용 |
 | delete        | 삭제 플래그 | true or false | false | 아니오 | |
 | secret        | 숨김 업적 | true or false | false | 아니오 | |
+| manage_secret | 숨겨진 내용 편집 | true / false | true | 아니오 | `secret_achievement_masked` |
 | write_feeling | 감정 기록 | true or false | false | 아니오 | |
 | color         | 제목 색상 | color string | #66CCFF | 아니오 | #는 %23으로 이스케이프 |
 | auto_use_item | 자동 아이템 사용 | true or false | false | 아니오 | |
@@ -1970,6 +2161,7 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 | item_amount   | 아이템 수량 | [1, 99] | 1 | 아니오 | 기본값 1 |
 | items         | 아이템 보상 JSON | JSON text | [{"item_id":1,"amount":2}] | 아니오 | 여러 아이템 보상 설정, 아래 형식 참고 |
 | conditions_json| 해제 조건 JSON | JSON text | [{"type":7,"target":1000000}] | 아니오 | 해제 조건 설정, 아래 형식 참고 |
+| condition_ids | 조건 ID로 편집 | true / false | true | 아니오 | `conditions_json` |
 | coin         | 금화 보상 | [0, 999999] | 10 | 아니오 | 업적 해제 시 획득 금화 |
 | coin_var     | 금화 보상 변동 | integer | 5 | 아니오 | 금화 보상 변동 범위 |
 | coin_set_type| 금화 값 설정 방식 | 다음 중 하나:<br/>absolute<br/>relative | absolute | 아니오 | absolute - 금화를 값으로 직접 설정<br/>relative - 기존 금화에 가감 |
@@ -2034,25 +2226,27 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 
 ##### 해제 조건(conditions_json)
 
+`10`은 지정한 아이템의 구매 횟수입니다. `520`은 하루에 완료한 서로 다른 할 일의 수를, `524`는 하루 동안 완료한 총횟수를 셉니다.
+
 ```json
 [
     {
-        "type": 7,           // Condition type (refer to table above)
-        "related_id": null,  // Related ID (required for some types)
-        "target": 1000000    // Target value
+        "type": 7,
+        "related_id": null,
+        "target": 1000000
     },
     {
-        "type": 10,          // Example: Purchase specific item
-        "related_id": 1,     // Item ID
-        "target": 5          // Purchase 5 times
+        "type": 10,
+        "related_id": 1,
+        "target": 5
     },
     {
-        "type": 520,         // Complete N distinct tasks daily
+        "type": 520,
         "related_id": null,
         "target": 5
     },
     {
-        "type": 524,         // Complete N task completions daily
+        "type": 524,
         "related_id": null,
         "target": 10
     }
@@ -2064,8 +2258,8 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 ```json
 [
     {
-        "item_id": 1,    // Item ID
-        "amount": 2      // Quantity
+        "item_id": 1,
+        "amount": 2
     },
     {
         "item_id": 2,
@@ -2090,11 +2284,18 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 - 스킬 경험치 편집: [lifeup://api/skill?id=1&exp=100](lifeup://api/skill?id=1&exp=100)
 - 스킬 삭제: [lifeup://api/skill?id=1&delete=true](lifeup://api/skill?id=1&delete=true)
 
+`/info` → `capabilities` → `skill.clear_desc` → `lifeup://api/skill?id=1&clear_desc=true`
+
+`/info` → `capabilities` → `skill.include_hidden` → `/skills?include_hidden=true`
+
+숨긴 속성을 포함하고 삭제된 속성은 제외합니다. 상태를 1에서 0으로 바꾸면 다시 표시됩니다. `lifeup://api/skill?id=1&status=0`
+
 | 매개변수 | 의미 | 값 | 예시 | 필수 | 참고 |
 | ----------- | ----------------- | -------------------- | ---------- | -------- | ------------------------------- |
 | id          | Skill ID | number greater than 0 | 1 | 아니오 | 편집 시 필수 |
 | content     | 스킬 이름 | any text | Programming | 아니오* | 새 스킬 생성 시 필수 |
 | desc        | 설명 | any text | Coding ability | 아니오 | |
+| clear_desc | 설명 지우기 | true / false | true | 아니오 | 생략하거나 비워 두면 설명이 유지됩니다. 지울 때는 내용을 함께 보내지 마세요. (`desc`) |
 | icon        | 아이콘 | any text | 💻 | 아니오 | 이모지 사용 가능 |
 | color       | 색상 | color string | #FF6B6B | 아니오 | #는 %23으로 이스케이프 |
 | type        | 유형 | integer | 0 | 아니오 | |
@@ -2109,6 +2310,33 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 | 필드 | 유형 | 설명 | 예시 | 참고 |
 | ------ | ------- | -------------- | ------- | ------------------------ |
 | id     | Number  | Skill ID | 1000 | 새로 생성하거나 편집한 스킬 ID |
+
+<br/>
+
+### 레벨 규칙 :id=level_define
+
+**메서드 이름:** level_define
+
+**설명:** 레벨 규칙 미리 보기, 전환 또는 교체
+
+`/info` → `capabilities` → `level_define.source` → `lifeup://api/level_define?query=true&source=custom`
+
+| 매개변수 | 의미 | 예시 |
+| --- | --- | --- |
+| query | 읽기 전용입니다. 출처를 생략하면 현재 규칙을 읽습니다. | true |
+| source | `query=true` → `custom` / `builtin` | custom |
+| custom | 사용자 지정 또는 기본 규칙으로 전환합니다. | `true` / `false` |
+| levels | 전환 설정보다 우선하여 사용자 지정 규칙을 저장하고 활성화합니다. 구간은 1부터 시작하며 겹칠 수 없습니다. 빈 구간은 앞 구간의 경험치를 따릅니다. 이전 버전에 보내기 전에는 빈 구간을 채우세요. 레벨별 경험치는 양의 정수이며 생성 가능한 레벨 수는 1~10,000개입니다. | `[{"levelStart":1,"levelEnd":10,"perLevelExp":100}]` |
+
+조회한 규칙의 사용자 지정 여부, 현재 사용자 지정 규칙 사용 여부 및 구간 JSON을 반환합니다.
+
+- `level_define` → `custom`, `activeCustom`, `levels`
+- `GET /level_defines?source=builtin` → `custom`, `activeCustom`, `levels`
+- ContentProvider → `active_custom`
+- `levelStart` / `level_start`, `levelEnd` / `level_end`, `perLevelExp` / `per_level_exp`
+- `source` → `invalid_parameter`
+- `levels` → `invalid_levels` / `invalid_level_row`
+- `error_code=database_error` — 사용자 지정 규칙 또는 레벨 표 저장에 실패해 두 변경 사항을 모두 되돌렸습니다.
 
 <br/>
 
@@ -2176,6 +2404,12 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 | is_enable_material_you| Material You 활성화| true or false  | true    | 아니오       | Material You 테마 활성화       |
 | restart_activities    | 인터페이스 재시작 | true or false   | true    | 아니오       | 인터페이스 변경 즉시 적용 |
 | broadcast_event | LifeUp Labs 브로드캐스트 이벤트 | true or false | true | 아니오 | 기본값 꺼짐. 설정 → Labs의 동일 스위치 |
+| exp_punishment_factor | 경험치 페널티 계수 | float [0, 10] | 0.2 | 아니오 | 기본값 0.2 |
+| coin_punishment_factor | 금화 페널티 계수 | float [0, 10] | 0 | 아니오 | 기본값 0 |
+
+모든 매개변수를 검사한 후에 저장합니다. 계수는 유한한 숫자여야 합니다. 0 미만은 0으로, 10 초과는 10으로 저장합니다.
+
+`lifeup://api/query?key=punishment` → `exp_factor`, `coin_factor`
 
 **응답:**
 
@@ -2198,13 +2432,29 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 
 | 매개변수   | 의미              | 유형                                                         | 예시 | 필수                                    | 참고                                                        |
 | ----------- | -------------------- | ------------------------------------------------------------ | ------- | ------------------------------------------- | ------------------------------------------------------------ |
-| key         | 조회 유형        | 다음 값 중 하나만:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast | coin    | 예                                         | coin - 현재 금화 수<br/>atm - 현재 ATM 잔액<br/>item - 지정 `itemId`의 아이템 정보<br/>item_id_list - `categoryId`로 지정한 아이템 ID 목록<br/>tomato - 토마토 데이터<br/>task - 작업 정보 (v1.101.0+)<br/>broadcast - Labs 브로드캐스트 이벤트 스위치 (`{enabled}`) |
+| key         | 조회 유형        | 다음 값 중 하나만:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities | coin    | 예                                         | coin - 현재 금화 수<br/>atm - 현재 ATM 잔액<br/>item - 지정 `itemId`의 아이템 정보<br/>item_id_list - `categoryId`로 지정한 아이템 ID 목록<br/>tomato - 토마토 데이터<br/>task - 작업 정보 (v1.101.0+)<br/>broadcast - Labs 브로드캐스트 이벤트 스위치 (`{enabled}`) |
+| achievement_id | 업적 ID | 정수 | 12 | 다음에만 해당 `key=achievement` | > 0 |
 | item_id     | 아이템 id   | a number greater than 0                                      | 1       | key가 `item`일 때 필수 |                                                              |
 | category_id | 상점 카테고리 id | Number greater than or equal to 0                            | 0       | 아니오*                                         | key가 `item_id_list`일 때만 필수, 조회할 목록 ID |
 | task_id / taskId | 작업 ID          | Number greater than 0                                        | 1       | key가 `task`일 때 셋 중 하나* 필수 | 조회할 작업 ID |
 | task_gid / taskGid / task_group_id / taskGroupId | 작업 그룹 ID | Number greater than 0 | 1 | key가 `task`일 때 셋 중 하나* 필수 | 조회할 작업 그룹 ID |
 | task_name / taskName | 작업 이름      | Any text                                                     | Study   | key가 `task`일 때 셋 중 하나* 필수 | 퍼지 매칭 작업 이름 |
 | withSubTasks | 하위 작업 포함   | true or false                                                | true    | 아니오                                          | key가 `task`일 때만 사용 가능; 기본값 true |
+
+권한이 있는 ContentProvider 호출자는 `lifeup://api/query?key=capabilities`로 휴대전화의 지원 기능을 확인할 수 있습니다. `capabilities`는 JSON 배열을 나타내는 문자열입니다. Cloud를 사용한다면 `/info`를 기준으로 하세요.
+
+`lifeup://api/query?key=achievement&achievement_id=12`
+
+- `achievement_id`, `name`, `desc`, `progress`, `status`, `unlocked_time`, `color`, `secret`, `secretMasked`, `unclaimedCount`, `exp`, `coin`, `coinVariable`, `items` (JSON 배열 문자열). 잠긴 비밀 업적은 `secretMasked=true`입니다. 가려진 내용을 그대로 저장하지 마세요.
+- 내용이 표시될 때만 — `skills` (JSON 배열 문자열), `autoUseItem`, `writeFeeling`.
+- `key=credit_limit` → `value`. `key=punishment` → `exp_factor`, `coin_factor`.
+
+**`key=task` (ContentProvider)** — 권한이 있는 작업 조회는 다음 편집 필드도 반환합니다. 생략된 선택 항목은 알 수 없는 값으로 처리하세요.
+
+- `taskType`, `currentCycle`, `isAutoStart`, `startAtDeadline`, `isTeamTask`, `isFrozen`, `importance`, `difficulty`, `autoUseItem`, `writeFeelings`.
+- `countProgressCurrent`, `countProgressTarget`, `isAffectShopReward`, `enableProportionalSettlement`, `expectedFocusMinutes`.
+- `reminderBeforeStartMillis`, `reminderBeforeDeadlineMillis`.
+- `repeatEndMode` (`COUNT`, `DATE`), `repeatEndBehavior` (`TERMINATE`, `FREEZE`), `repeatEndTargetCycleCount`, `repeatEndDateMillis`, `repeatEndInclusive`.
 
 **반환값:**
 
@@ -2232,6 +2482,10 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 | disable_purchase | 구매 비활성화 여부     | true or false | true | 예 |       |
 | purchase_limit   | 제한 규칙               | JSON text | [{"limitType":0,"limitNumber":5}] | 예 | 현재 제한 목록 |
 | limit_scope      | 제한 범위               | purchase / use / both | use | 예 | API 텍스트 값으로 반환 |
+| title_color_string | 제목 색상 | string | #66CCFF | 예 |  |
+| action_text | 사용 버튼 문구 | string | "" | 예 |  |
+| unlist | 판매 중지 | boolean | false | 예 |  |
+| disable_use | 사용 불가 | boolean | false | 예 |  |
 
 item_id_list 조회 시:
 

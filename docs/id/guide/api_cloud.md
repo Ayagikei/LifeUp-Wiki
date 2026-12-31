@@ -5,7 +5,7 @@
 </p>
 
 > [!NOTE]
-> Kami sedang meluncurkan **LifeUp v1.106.0** dan **LifeUp Cloud v3.0.0** secara bertahap. Karena jadwal tinjauan platform bervariasi, dokumentasi ini mungkin diperbarui sebelum App tersedia secara luas; tanggal rilis aktual bisa lebih lambat dari yang tampil di sini.
+> **Untuk pengembang** — Periksa `data.capabilities` dalam respons [`GET /info`](/guide/api-reference?id=get-info) untuk melihat fitur yang tersedia dengan ponsel yang terhubung dan LifeUp Cloud. Jika fitur yang diperlukan tidak tercantum, pertahankan nilai yang ada. Jangan pernah menulis data untuk menguji dukungan fitur.
 
 LifeUp Cloud adalah salah satu toolkit API inti untuk LifeUp. Cloud mengubah ponsel Anda menjadi **jembatan API**: kendalikan LifeUp dari **komputer atau perangkat lain**, bangun **integrasi kustom** (desktop, web, skrip otomatis), atau pasangkan dengan **agen AI**.
 

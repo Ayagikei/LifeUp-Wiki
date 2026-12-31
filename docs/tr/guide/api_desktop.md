@@ -24,6 +24,9 @@ LifeUp API'lerine dayalı hafif bir masaüstü istemcisi geliştirdik. Windows, 
   - Duyguları Markdown dosyalarına dışa aktarma
   - Görev ekleme (App içindeki tüm seçenekler henüz kapsanmıyor)
 
+> [!NOTE]
+> **Önizleme** — LifeUp Desktop 2.0 hâlâ geliştirme aşamasında. Bilgisayardaki odaklanma zamanlayıcısı çevrimdışı çalışır. Verileri eşitlemek ve okumak için eşleştirilmiş telefona bağlanmanız gerekir. Eski sürümlerde, yinelenen bir görevin bitiş koşulunu kaldırma gibi işlemleri telefondan yapın.
+
 <br/>
 
 ## İndirme

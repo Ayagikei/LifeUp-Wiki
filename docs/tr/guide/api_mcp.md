@@ -10,7 +10,7 @@ Yapay zekânın LifeUp ile çalışmasını mı istiyorsunuz? İki katman vardı
 Bilgisayarınızdaki ajan LAN üzerinden telefonunuzdaki LifeUp Cloud'a ulaşır, ardından LifeUp ile konuşur. HTTP ayrıntıları [LifeUp Cloud API](guide/api_cloud.md) belgesindedir. MCP kaynağı: [LifeUp-SDK/mcp](https://github.com/Ayagikei/LifeUp-SDK/tree/main/mcp).
 
 > [!NOTE]
-> **LifeUp 1.106.0**+ ve **LifeUp Cloud 3.0.0**+ gerektirir. Eski derlemeler hâlâ bağlanabilir, ancak günlükler, istatistikler ve Seviye eğrisi eksiktir. `status.update` kullanıcıyı yükseltmeye yönlendirebilir.
+> **LifeUp 1.106.0**+ ve **LifeUp Cloud 3.0.1**+ gerektirir. Eski derlemeler hâlâ bağlanabilir, ancak günlükler, istatistikler ve Seviye eğrisi eksiktir. `status.update` kullanıcıyı yükseltmeye yönlendirebilir.
 
 MCP ajana **okuma/yazma API'leri** verir; AI katmanı **akıl yürütme** ekler — bugünün birikimini önceliklendirme, günlüklerden haftalık istatistikleri özetleme, Özellik Seviyelerinize göre Görevler tasarlamak veya **tek prompt ile tam temalı oyunlaştırma kurulumu** (indie oyun geliştirme, büyü akademisi ve daha fazlası) — yalnızca ham listeleri çekmekten fazlası.
 
@@ -149,11 +149,13 @@ macOS GUI App'lerinde genellikle `PATH`'te `npx` yoktur — mutlak `npx`/`node` 
 
 1. `discover` — mDNS `_lifeup._tcp`; TXT `port` HTTP portudur. Tam olarak bir Cloud örneği bulunursa otomatik bağlanır.
 2. `connect` — sıfır veya birden fazla örnek bulunduğunda `host` geçirin.
-3. `status` — sürümleri kontrol edin; 1.106.0 / 3.0.0 altındaysa `update`'e dikkat edin.
+3. `status` — sürümleri kontrol edin; 1.106.0 / 3.0.1 altındaysa `update`'e dikkat edin.
 4. Listeler: `list_data` (varsayılan olarak kompakt alanlar).
 5. Yazma: `complete_task` / `add_task` / `reward` / `purchase_item`; geri kalanı `call_api` ile. App UI'ını açmak için `via=launch` kullanın.
 
 Yıkıcı çağrılar `confirm: true` gerektirir. Parametre değerlerini önceden kodlamayın.
+
+Telefon değiştirdikten veya güncelleme yaptıktan sonra yeniden bağlanıp `status.info.capabilities` listesini kontrol edin. Yalnızca listede `achievement.claim_only` varsa `claim_only` parametresini gönderin. Liste alma adımları için `help query`, query metodunun parametreleri için `help method/query`, HTTP sorgu parametreleri ve yanıt alanları için `help query-index` konusuna bakın. Yazma işleminin sonucu `unknown` ise başka değişiklik yapmadan önce sonucu telefondan doğrulayın. İsteklerin tamamını topluca yeniden göndermeyin.
 
 ## Events
 

@@ -10,7 +10,7 @@ Quer que a IA trabalhe com o LifeUp? Há duas camadas:
 O agente no seu computador alcança o LifeUp Cloud no celular pela LAN e então conversa com o LifeUp. Detalhes HTTP ficam na [API do LifeUp Cloud](guide/api_cloud.md). Código-fonte MCP: [LifeUp-SDK/mcp](https://github.com/Ayagikei/LifeUp-SDK/tree/main/mcp).
 
 > [!NOTE]
-> Requer **LifeUp 1.106.0**+ e **LifeUp Cloud 3.0.0**+. Builds mais antigos ainda podem conectar, mas diários, estatísticas e a curva de Níveis ficam incompletos. `status.update` pode pedir ao usuário para atualizar.
+> Requer **LifeUp 1.106.0**+ e **LifeUp Cloud 3.0.1**+. Builds mais antigos ainda podem conectar, mas diários, estatísticas e a curva de Níveis ficam incompletos. `status.update` pode pedir ao usuário para atualizar.
 
 O MCP dá ao agente **APIs de leitura/escrita**; a camada de IA adiciona **raciocínio** — priorizar o backlog de hoje, resumir estatísticas semanais a partir de diários, projetar Tarefas a partir dos seus Níveis de Atributos ou **montar uma configuração gamificada temática completa em um prompt** (dev indie, academia de magia e mais) — não apenas buscar listas brutas.
 
@@ -149,11 +149,13 @@ Apps GUI no macOS frequentemente não têm `npx` no `PATH` — use caminho absol
 
 1. `discover` — mDNS `_lifeup._tcp`; o TXT `port` é a porta HTTP. Conecta automaticamente se exatamente uma instância Cloud for encontrada.
 2. `connect` — passe `host` quando zero ou várias instâncias forem encontradas.
-3. `status` — verifique versões; se abaixo de 1.106.0 / 3.0.0, observe `update`.
+3. `status` — verifique versões; se abaixo de 1.106.0 / 3.0.1, observe `update`.
 4. Listas: `list_data` (campos compactos por padrão).
 5. Escritas: `complete_task` / `add_task` / `reward` / `purchase_item`; todo o resto via `call_api`. Use `via=launch` para abrir a UI do App.
 
 Chamadas destrutivas precisam de `confirm: true`. Não pré-codifique valores de parâmetros.
+
+Depois de trocar de celular ou atualizar os aplicativos, reconecte-se e consulte `status.info.capabilities`. Envie `claim_only` somente se `achievement.claim_only` estiver na lista. Consulte `help query` para saber como obter listas, `help method/query` para ver os parâmetros do método query e `help query-index` para ver os parâmetros de consulta HTTP e os campos da resposta. Se uma gravação retornar `unknown`, confira o resultado no celular antes de fazer outras alterações. Nunca reenvie o lote inteiro.
 
 ## Eventos
 

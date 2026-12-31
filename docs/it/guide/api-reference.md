@@ -1,5 +1,7 @@
 # Riferimento API HTTP :id=http-query-reference
 
+**2026-12-29 / LifeUp 1.109.6 / Cloud 4.0.0** — Ramo di sviluppo. Consulta prima `/info`. La versione `3.0.8` mantiene il comportamento precedente.
+
 Questo riferimento descrive i parametri delle richieste LifeUp Cloud e i modelli completi di risposta HTTP. Per installazione, autorizzazione e connessione, iniziare da [LifeUp Cloud](/guide/api_cloud). I nuovi endpoint dei registri richiedono LifeUp **1.106.0+** e LifeUp Cloud **3.0.0+**; usare `/info` per identificare le versioni installate. Descrive i contratti del codice attuale, senza dimostrarne la disponibilità in una specifica versione.
 
 `effects`, `background`, `schemeFrequency`: **LifeUp 1.109.6+ / Cloud 3.0.8+**. `iconUrl`, `backgroundUrl`: **@lifeup/mcp 0.1.8+** (`detail=true`).
@@ -28,6 +30,8 @@ Questo riferimento descrive i parametri delle richieste LifeUp Cloud e i modelli
 MCP usa una rappresentazione separata per client/strumenti; vedere [differenze MCP](#mcp-differences) e la [guida MCP](/guide/api_mcp).
 
 ## Trasporto e rappresentazione :id=representations
+
+Cloud annuncia `_lifeup._tcp` tramite mDNS. Il campo TXT `port` indica la porta HTTP. `ipv4` è presente solo se esiste un indirizzo IPv4 locale. Quando aggiungi una porta a un indirizzo IPv6, usa le parentesi quadre, ad esempio `[fd00::31]:13276`. Il rilevamento automatico su desktop usa IPv4 sulla LAN. Puoi anche incollare indirizzo e porta insieme.
 
 | Interfaccia | Rappresentazione | Differenza importante |
 | --- | --- | --- |
@@ -102,7 +106,7 @@ La paginazione è una capacità dell'endpoint, non una proprietà di ogni elenco
 | Endpoint HTTP | Paginazione | Intervallo di date | Altri filtri |
 | --- | --- | --- | --- |
 | `/tasks`, `/tasks/{categoryId}` | No; array completo | No | Categoria facoltativa nel percorso |
-| `/history` | `offset` / `limit` lato server | No | `gid` facoltativo |
+| `/history` | `offset` / `limit`, `before_time` + `before_id` | `time_range_start` / `time_range_end` | `gid`, `q`, `include_rewards` [→](#get-history) |
 | `/feelings` | `offset` / `limit` lato server | No | Vedi il [sensazioni](#get-feelings) |
 | `/pomodoro_records`, `/coin_records`, `/inventory_records`, `/exp_records`, `/step_records` | `offset` / `limit` lato server | `time_range_start` / `time_range_end` | Vedi l'endpoint specifico |
 | `/statistics` | No; un oggetto | `time_range_start` / `time_range_end` | Query aggregata |
@@ -112,7 +116,9 @@ Per gli endpoint paginati, i valori HTTP predefiniti sono `offset=0` e `limit=10
 
 Salvo il [limite del pomodoro filtrato per tempo](#get-pomodoro-records), dopo ogni pagina riuscita aumentare `offset` del numero di record restituiti. Fermarsi quando è inferiore alla dimensione effettiva della pagina (il `limit` richiesto con `1..100`, escluso il pomodoro filtrato per tempo). Non confondere una pagina limitata dal provider con l’ultima pagina. Una pagina vuota oltre la fine è normale. Più pagine non formano uno snapshot: i record possono cambiare durante la query.
 
-Nell'SDK HTTP attuale, i limiti temporali vengono inoltrati solo se **entrambi** sono interpretabili come interi e `start < end`. Un limite singolo, non interpretabile o invertito produce una query senza filtro; non affidarti a un errore per rilevarlo. Valida entrambi i limiti prima dell'invio. Il riferimento dei registri specifica il comportamento inclusivo dei limiti dei relativi endpoint.
+- [`/history`](#get-history) — Ogni estremo può essere inviato da solo. Entrambi sono inclusi.
+- `/exp_records`, `/coin_records`, `/inventory_records`, `/step_records` — Nell'SDK HTTP attuale, i limiti temporali vengono inoltrati solo se **entrambi** sono interpretabili come interi e `start < end`. Un limite singolo, non interpretabile o invertito produce una query senza filtro; non affidarti a un errore per rilevarlo. Valida entrambi i limiti prima dell'invio. Il riferimento dei registri specifica il comportamento inclusivo dei limiti dei relativi endpoint.
+- [`/pomodoro_records`](#get-pomodoro-records), [`/statistics`](#get-statistics) — Con `include_start=true`, indica entrambi i timestamp come interi validi che soddisfino `time_range_start < time_range_end`. L’inizio può essere `0`. Se l’intervallo manca o non è valido, la richiesta fallisce. Se ometti `include_start` o imposti `false`, si applicano le seguenti regole predefinite. `start < end` → `(start, end]`.
 
 ## Differenze MCP :id=mcp-differences
 
@@ -132,7 +138,7 @@ L'SDK usa un'unica classe serializzata `Task` per due viste. Qui `Task` indica l
 
 ### Campi di Task / HistoryRecord :id=task-fields
 
-Tutti i campi seguenti compaiono nell'oggetto HTTP attuale. I valori mancanti del provider vengono spesso convertiti nei valori di ripiego elencati; un valore di ripiego non dimostra che il dato originale contenesse quel valore.
+`Task` / `HistoryRecord`
 
 | Campo | Tipo JSON | Significato / valore di ripiego |
 | --- | --- | --- |
@@ -166,6 +172,18 @@ Tutti i campi seguenti compaiono nell'oggetto HTTP attuale. I valori mancanti de
 | `countProgress` | `TaskCountProgress` o `null` | Istantanea del progresso del conteggio quando disponibile; può comparire in entrambe le viste. |
 | `repeatEndCondition` | `TaskRepeatEndCondition` o `null` | Regola di fine ripetizione in `/tasks`; sempre `null` in `/history`. |
 | `background` | `TaskBackground` o omesso | **v1.109.6+**, **solo `/tasks`**. Sfondo personalizzato del compito (non globale/storico). Omesso se non esportato; assenza non prova assenza di sfondo nell’App. `/history` non include la chiave. |
+
+`/tasks`, `/tasks/{categoryId}`, `/smart_lists/{type}/tasks` — `task.edit_fields`, `task.relative_reminder`. Campi di modifica facoltativi. Conserva i valori esistenti se assenti.
+
+| Campo | Tipo JSON | Significato / valore di ripiego |
+| --- | --- | --- |
+| `taskType` | integer | `0`–`4` → Normale, conteggio, penalità, API, a tempo |
+| `startAtDeadline` | boolean | `task.edit_fields` — Inizio il giorno della scadenza. L’orario di inizio viene ricalcolato se la data cambia. |
+| `currentCycle`, `isAutoStart`, `isTeamTask` | integer, boolean, boolean | Ciclo attuale, avvio automatico, attività di squadra |
+| `isAffectShopReward`, `enableProportionalSettlement` | boolean | `taskType=1` — Il conteggio influisce sugli oggetti premio, calcolo proporzionale |
+| `expectedFocusMinutes` | integer | `taskType=4` — Minuti di concentrazione previsti |
+| `reminderBeforeStartMillis`, `reminderBeforeDeadlineMillis` | integer | Anticipo dei promemoria rispetto a inizio e scadenza in millisecondi |
+| `autoUseItem`, `writeFeelings` | boolean | Usare automaticamente gli oggetti, scrivere una riflessione |
 
 > [!NOTE]
 > **Campi opzionali v1.109.6+:** su serializzatori vecchi, `effects` può essere JSON `null` (non disponibile) o `[]` (nessun effetto). `background` e `schemeFrequency` omessi se non esportati; `background` assente non prova assenza di sfondo nell’App. `/history` invariato.
@@ -282,7 +300,7 @@ Leggi le [convenzioni comuni](/guide/api-reference?id=http-query-reference) e il
 
 ### GET /tasks e /tasks/{categoryId} :id=get-tasks
 
-Interroga l'elenco attuale dei compiti **non completati**, eventualmente limitato a una categoria/lista. Il risultato è un array completo, non una risposta paginata dal server. I record completati, scaduti e abbandonati appartengono a `/history`.
+Interroga l'elenco attuale dei compiti **non completati**, eventualmente limitato a una categoria/lista. Il risultato è un array completo, non una risposta paginata dal server. I record completati, scaduti e abbandonati appartengono a `/history`. [`task.edit_fields`](#task-fields)
 
 | Parametro | Posizione | Tipo | Obbligatorio | Predefinito / comportamento |
 | --- | --- | --- | --- | --- |
@@ -321,7 +339,7 @@ GET http://{host:port}/tasks/1
 
 ### GET /smart_lists/{type}/tasks :id=get-smart-list-tasks
 
-Interroga le attività **non completate** dell’elenco intelligente giornaliero, settimanale o mensile secondo le regole data/settimana/mese dell’App. Gli elenchi intelligenti non devono essere abilitati nell’App e non serve un ID categoria elenco intelligente. La risposta è lo stesso `Task[]` piatto di [GET /tasks](#get-tasks); ogni record mantiene il `categoryId` dell’elenco normale originale. Questa route è in sola lettura: non crea, abilita o ripristina categorie di elenchi intelligenti né modifica le preferenze degli elenchi; le regole dell’App su inizio settimana, date e attività congelate restano invariate.
+Interroga le attività **non completate** dell’elenco intelligente giornaliero, settimanale o mensile secondo le regole data/settimana/mese dell’App. Gli elenchi intelligenti non devono essere abilitati nell’App e non serve un ID categoria elenco intelligente. La risposta è lo stesso `Task[]` piatto di [GET /tasks](#get-tasks); ogni record mantiene il `categoryId` dell’elenco normale originale. Questa route è in sola lettura: non crea, abilita o ripristina categorie di elenchi intelligenti né modifica le preferenze degli elenchi; le regole dell’App su inizio settimana, date e attività congelate restano invariate. [`task.edit_fields`](#task-fields)
 
 | Parametro | Posizione | Tipo | Obbligatorio | Predefinito / comportamento |
 | --- | --- | --- | --- | --- |
@@ -348,19 +366,25 @@ SDK: `TasksApi.listSmartListTasks(SmartListType.DAILY)` (anche `WEEKLY`, `MONTHL
 
 ### GET /history :id=get-history
 
-Interroga i record visibili dei compiti terminati, inclusi compiti completati, scaduti e abbandonati. La cronologia eliminata è esclusa.
+Interroga i record visibili dei compiti terminati, inclusi compiti completati, scaduti e abbandonati. La cronologia eliminata è esclusa. `history.search` → `q`, `include_rewards`, `time_range_start`, `time_range_end`, `before_time`, `before_id`.
 
 | Parametro | Posizione | Tipo | Obbligatorio | Predefinito / comportamento |
 | --- | --- | --- | --- | --- |
 | `offset` | Query | integer | No | `0`; numero di record da saltare, con indice iniziale zero. |
 | `limit` | Query | integer | No | `100`; richiedi una dimensione di pagina positiva, preferibilmente `1..100`. |
 | `gid` | Query | integer | No | Nessun filtro di gruppo; se presente, seleziona quel gruppo di compiti attraverso i cicli. |
+| `q` | Query | string | No | Cerca in nomi delle attività, note e sottoattività. Ignora gli spazi iniziali e finali. |
+| `include_rewards` | Query | boolean | No | `false`. Con `q` non vuoto cerca anche i nomi di attributi e oggetti premio. |
+| `time_range_start`, `time_range_end` | Query | int64 | No | `start <= end`. Ora di fine in millisecondi Unix. Ogni estremo è facoltativo e incluso. |
+| `before_time`, `before_id` | Query | int64 | No | `endTime`, `id`. Invia entrambi i valori dell’ultima riga per la pagina successiva. Tale riga viene esclusa e `offset` ignorato. |
 
-Il parser HTTP usa `0` / `100` per `offset` / `limit` non interpretabili e ignora un `gid` non interpretabile. Questa route non limita i numeri analizzati. Valida tu stesso offset non negativi e limiti positivi. `time_range_start` / `time_range_end` **non sono supportati**; fornirli non filtra la cronologia.
+`history.search` — Tempi o cursori non interi e coppie incomplete restituiscono HTTP 400. I dati possono cambiare tra pagine. Elimina i duplicati tramite `id`. `offset` → `0`, `limit` → `100`, `gid` → `null`.
 
 ```text
 GET http://{host:port}/history?offset=0&limit=100
 GET http://{host:port}/history?offset=0&limit=100&gid=10
+GET http://{host:port}/history?q=Read&include_rewards=true&time_range_start=1792022400000&time_range_end=1792108799999&limit=20
+GET http://{host:port}/history?q=Read&include_rewards=true&time_range_start=1792022400000&time_range_end=1792108799999&limit=20&before_time=1792072800000&before_id=100
 ```
 
 **Risposta:** `HttpResponse<HistoryRecord[]>`, con i [campi di trasporto Task/History](/guide/api-reference?id=task-fields). `HistoryRecord` è il nome documentale della vista cronologia del modello `Task` dell'SDK. In questa vista `repeatEndCondition` è `null`; `countProgress` può essere presente. L'`endTime` salvato va interpretato con `status`.
@@ -382,7 +406,7 @@ GET http://{host:port}/history?offset=0&limit=100&gid=10
 }
 ```
 
-**Ordinamento:** data di fine salvata decrescente, dalla più recente. Non è documentato un criterio di spareggio per date uguali. La paginazione non è un'istantanea; evita di modificare i dati durante la raccolta di un rapporto e deduplica i record per `id` quando unisci le pagine.
+`history.search` — `endTime DESC, id DESC`. `before_time` + `before_id` → `(endTime, id) < (before_time, before_id)`.
 
 **Paginazione e risultati vuoti:** usa la [procedura di paginazione condivisa](/guide/api-reference?id=pagination). Un array vuoto restituito correttamente indica che nessun record visibile corrisponde alla pagina/gruppo, anche quando `offset` supera la fine. Non certifica che non sia mai avvenuta alcuna attività: i record eliminati sono esclusi e manca un indicatore di completezza. Se una richiesta fallisce, segnala dati non disponibili/incompleti anziché zero compiti. Si applicano gli [errori comuni](/guide/api-reference?id=response-errors).
 
@@ -518,6 +542,8 @@ Per un giorno di calendario, calcola `dayStart` e `nextDayStart` locali, poi ric
 
 `GET /items` restituisce `ShopItem[]`. Il parametro facoltativo ripetuto `id` seleziona gli ID degli oggetti: `/items?id=1&id=2`. I valori non interi vengono scartati. Gli ID inesistenti vengono saltati; quelli validi mantengono l’ordine richiesto, inclusi i duplicati. Se sono tutti non validi, l’SDK non invia il filtro e restituisce l’elenco normale. Nessuna paginazione.
 
+`item.inventory` — `GET /items?inventory=true`, `GET /items/{listId}?inventory=true`. `ownNumber > 0`. Solo oggetti posseduti, anche fuori catalogo. Vale anche per la selezione tramite `id`.
+
 `GET /items/{listId}` restituisce `ShopItem[]` di una **categoria**, non un singolo oggetto. `listId` è un ID di categoria intero con segno a 64 bit; `-1` indica tutte. Un valore non valido seleziona tutte. L’elenco normale esclude oggetti rimossi/eliminati (`isDel=0`) e segue l’ordinamento configurato di negozio/categoria. La selezione per ID può recuperare un oggetto indipendentemente da tale filtro.
 
 ```json
@@ -539,7 +565,8 @@ Per un giorno di calendario, calcola `dayStart` e `nextDayStart` locali, poi ric
 | `price` | integer | Prezzo in monete. |
 | `order` | integer | Ordine memorizzato nella categoria. |
 | `disablePurchase` | boolean | Indicatore di acquisto disabilitato. |
-| `maxPurchaseNumber` | integer o null | Calcolato da monete disponibili più credito e scorte finite; gli acquisti disabilitati danno 0, le scorte gratuite illimitate possono dare 2147483647. Non valuta tutte le regole sui limiti di acquisto. |
+| `maxPurchaseNumber` | integer o null | `item.purchase_preview` — Stima basata su saldo, credito, scorte e restrizioni di acquisto. Nuova verifica all’acquisto. |
+| `purchaseLimitType` | integer / `null` | Tipo di limite che ha ridotto ulteriormente la stima. `purchaseLimitType=30` — Lo spazio residuo nell’inventario limita gli acquisti. Se è pieno, la quantità acquistabile è zero. |
 | `titleColorString` | string o null | Colore personalizzato del titolo. |
 | `actionText` | string o null | Testo personalizzato del pulsante di utilizzo. |
 | `unlist` | boolean | Indicatore di rimozione/eliminazione; normalmente false negli elenchi. |
@@ -590,7 +617,7 @@ Restituisce `TaskCategory[]`, inclusa la categoria «Tutte» e quelle archiviate
 
 ## Attributi e gruppi di attributi :id=get-skills
 
-`GET /skills` restituisce `Skill[]`, senza parametri o paginazione. Esclude gli attributi nascosti/eliminati e usa l’ordine memorizzato. **v1.109.6+** espone anche `groupId` e `status`; provider vecchi omettono le colonne → HTTP `null` (sconosciuto, non `0`).
+`GET /skills` → `Skill[]`. `skill.include_hidden` — `GET /skills?include_hidden=true`. Per impostazione predefinita restituisce gli attributi visibili nell’ordine salvato, senza paginazione. Può includere gli attributi predefiniti nascosti da versioni precedenti. Esclude gli attributi personalizzati eliminati. `groupId`, `status` (1.109.6+).
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"name":"Strength","desc":"","icon":"","order":0,"color":-65536,"exp":150,"level":2,"untilNextLevelExp":50,"currentLevelExp":50,"type":1}]}
@@ -661,6 +688,10 @@ Restituisce `SkillGroup[]`. `include_hidden` usa la stessa analisi booleana rigo
 | `unlockedTime` | integer o null | Ora di sblocco in millisecondi Unix. |
 | `items` | RewardItem[] o null | Elenco completo degli oggetti ricompensa; il parser attuale restituisce un array vuoto se il JSON è assente o malformato. |
 | `color` | string o null | Colore personalizzato del titolo. |
+| `secret`, `secretMasked` | boolean / `null` | `achievement.secret_masked` — `secret=true` + `status=0` → `secretMasked=true`. Gli obiettivi segreti bloccati mostrano `???`, valori segnaposto per avanzamento e premi e un elenco di condizioni vuoto. |
+| `skills` | integer[] / `null` | ID delle attributi premiate |
+| `autoUseItem`, `writeFeeling` | boolean / `null` | Usare automaticamente gli oggetti, scrivere una riflessione |
+| `unclaimedCount` | integer / `null` | Numero di premi da ritirare |
 
 Gli oggetti ricompensa usano il modello condiviso [RewardItem](#reward-item).
 
@@ -698,7 +729,7 @@ Restituisce `AchievementCondition[]` per l’ID di **obiettivo** `id`. Un ID non
 
 | Campo | Tipo JSON | Significato |
 | --- | --- | --- |
-| `id` | integer o null | ID della condizione. |
+| `id` | integer o null | ID della condizione. `achievement.condition_ids`. `secretMasked=true` → `[]`. |
 | `type` | integer | Codice della condizione; vedere sotto. |
 | `relatedId` | integer | Identificatore di attività/oggetto/attributo correlato secondo la condizione. |
 | `target` | integer | Valore obiettivo. |
@@ -760,6 +791,10 @@ Entrambi restituiscono `SynthesisCategory[]`. Il parametro di percorso facoltati
 
 `GET /feelings` restituisce `Feelings[]`. `offset` vale 0 e `limit` 100 per impostazione predefinita; valori assenti o non interi usano tali valori. Nessun limite esplicito. Usare offset non negativi e limiti positivi. Le sensazioni eliminate sono escluse. L’ordine segue la preferenza dell’App (`createTime` crescente o decrescente), non un parametro. Nessun filtro temporale disponibile.
 
+Se l’obiettivo segreto collegato è ancora bloccato, i telefoni che supportano `achievement.secret_masked` restituiscono `???` in `title` e mantengono invariato il testo personale in `content`. Le connessioni precedenti senza questa funzione possono rivelare il titolo.
+
+`feeling.edit_fields`, `feeling.image_patch` — `type=3` → `relateId` + `usageCount`.
+
 ```json
 {"code":200,"message":"success","data":[{"id":1,"content":"A good day","isFav":false,"title":"Read","time":1700000000000,"attachments":[],"type":0}]}
 ```
@@ -775,15 +810,28 @@ Entrambi restituiscono `SynthesisCategory[]`. Il parametro di percorso facoltati
 | `time` | integer | Ora di creazione in millisecondi Unix. |
 | `attachments` | string[] | URI leggibili degli allegati per file esistenti non vuoti. |
 | `type` | integer | 0 attività; 1 obiettivo; 2 voce indipendente. |
+| `relateId` | integer / `null` | ID associato. ID dell’oggetto utilizzato oppure `null` per voci indipendenti. |
+| `usageCount` | integer / `null` | `type=3` — Quantità utilizzata |
+| `updateTime` | integer / `null` | Unix ms. Ora di aggiornamento. Usa i token di revisione per controllare le modifiche. |
+| `revision` | string / `null` | Testo e collegamenti → `expected_revision` |
+| `imageRevision` | string / `null` | Elenco immagini → `expected_image_revision` `3` — Uso di oggetti |
 
 ## Record del pomodoro :id=get-pomodoro-records
 
-`GET /pomodoro_records` restituisce `PomodoroRecord[]`. Valori predefiniti: `offset` 0, `limit` 100; nessun limite esplicito. `time_range_start` e `time_range_end` facoltativi sono millisecondi Unix. L’SDK inoltra l’intervallo solo se entrambi sono interi a 64 bit e l’inizio è minore della fine; altrimenti lo omette silenziosamente.
+Se ometti `include_start` o imposti `false`, si applicano le seguenti regole predefinite. `GET /pomodoro_records` restituisce `PomodoroRecord[]`. Valori predefiniti: `offset` 0, `limit` 100; nessun limite esplicito. `time_range_start` e `time_range_end` facoltativi sono millisecondi Unix. L’SDK inoltra l’intervallo solo se entrambi sono interi a 64 bit e l’inizio è minore della fine; altrimenti lo omette silenziosamente.
 
-Senza intervallo, restituisce i record completati non eliminati con `startTime != endTime` e `endTime` positivo, ordinati per `endTime DESC, startTime DESC, id DESC`. Un intervallo valido seleziona `start < endTime <= end` ed esclude le righe eliminate.
+Senza intervallo, restituisce i record completati non eliminati con `startTime != endTime` e `endTime` positivo, ordinati per `endTime DESC, startTime DESC, id DESC`. Un intervallo valido seleziona `start < endTime <= end` (`include_start=false`) ed esclude le righe eliminate.
+
+Con `include_start=true`, indica entrambi i timestamp come interi validi che soddisfino `time_range_start < time_range_end`. L’inizio può essere `0`. Se l’intervallo manca o non è valido, la richiesta fallisce.
+
+`pomodoro.include_start` — Si applica solo alle sessioni di concentrazione in un intervallo valido. L’inizio è escluso per impostazione predefinita e incluso attivando l’opzione. `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
+
+```text
+GET /pomodoro_records?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
+```
 
 > [!WARNING]
-> Le implementazioni precedenti passavano `limit` e `offset` al DAO in posizioni invertite nelle query per intervallo, senza specificare l’ordine. Il codice locale di LifeUp ora usa argomenti con nome e ordina i risultati paginati per `endTime DESC, startTime DESC, id DESC`; questa correzione locale non è ancora stata pubblicata. Finché non si conferma che la versione installata di LifeUp la include, omettere l’intervallo e filtrare le righe nel client per una paginazione affidabile.
+> Alcune versioni precedenti possono saltare record nella paginazione per data. In caso di dubbio, ometti l’intervallo e filtra localmente dopo la lettura.
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"startTime":1700000000000,"endTime":1700001500000,"duration":1500000,"reward":1.0}]}
@@ -798,6 +846,7 @@ Senza intervallo, restituisce i record completati non eliminati con `startTime !
 | `endTime` | integer o null | Fine in millisecondi Unix. |
 | `duration` | integer | Millisecondi: `lastTime` memorizzato se diverso da zero, altrimenti fine meno inizio. |
 | `reward` | number | Pomodori guadagnati: abbandonato = 0; metà = 0,5 × moltiplicatore; altrimenti moltiplicatore. |
+| `taskId` | integer / `null` | ID attività collegata |
 
 ## Record dell’inventario :id=get-inventory-records
 
@@ -844,17 +893,18 @@ Codici motivo: 0 acquisto; 1 utilizzo; 2 attività completata; 3 annulla complet
 
 ## Definizioni dei livelli :id=get-level-defines
 
-`GET /level_defines` restituisce un singolo oggetto `LevelDefines`. Nessun parametro. Usa definizioni personalizzate quando la relativa modalità livelli è attiva, altrimenti quelle integrate.
+`GET /level_defines` → `LevelDefines`. `level_define.source` — `GET /level_defines?source=builtin`, `GET /level_defines?source=custom`. Per impostazione predefinita legge i livelli attivi. Consulta quelli integrati o personalizzati senza cambiare modalità.
 
 ```json
-{"code":200,"message":"success","data":{"custom":true,"levels":[{"id":1,"levelStart":1,"levelEnd":10,"perLevelExp":100}]}}
+{"code":200,"message":"success","data":{"custom":true,"activeCustom":false,"levels":[{"id":1,"levelStart":1,"levelEnd":10,"perLevelExp":100}]}}
 ```
 
 ### LevelDefines :id=model-level-defines
 
 | Campo | Tipo JSON | Significato |
 | --- | --- | --- |
-| `custom` | boolean | Modalità livelli personalizzati. |
+| `custom` | boolean | I livelli restituiti sono personalizzati. |
+| `activeCustom` | boolean | I livelli personalizzati sono attivi. |
 | `levels` | LevelDefine[] | Intervalli di livelli. |
 
 ### LevelDefine :id=model-level-define
@@ -870,10 +920,18 @@ Il JSON dei livelli malformato diventa attualmente un array `levels` vuoto senza
 
 ## Statistiche :id=get-statistics
 
-`GET /statistics` restituisce un oggetto `Statistics`. `time_range_start` e `time_range_end` facoltativi usano millisecondi Unix e la stessa regola SDK: entrambi validi e inizio < fine, altrimenti nessun intervallo. Senza intervallo l’App usa dal primo timestamp registrato a oggi; se assente, gli ultimi 30 giorni. `usingDays` e `companionDays` restano valori complessivi anche con un intervallo. Le altre metriche sono calcolate dai rispettivi metodi statistici; non presumere che tutte le query sottostanti abbiano identiche regole di inclusione degli estremi.
+Se ometti `include_start` o imposti `false`, si applicano le seguenti regole predefinite. `GET /statistics` restituisce un oggetto `Statistics`. `time_range_start` e `time_range_end` facoltativi usano millisecondi Unix e la stessa regola SDK: entrambi validi e inizio < fine, altrimenti nessun intervallo. Senza intervallo l’App usa dal primo timestamp registrato a oggi; se assente, gli ultimi 30 giorni. `usingDays` e `companionDays` restano valori complessivi anche con un intervallo. Le altre metriche sono calcolate dai rispettivi metodi statistici; non presumere che tutte le query sottostanti abbiano identiche regole di inclusione degli estremi.
+
+Con `include_start=true`, indica entrambi i timestamp come interi validi che soddisfino `time_range_start < time_range_end`. L’inizio può essere `0`. Se l’intervallo manca o non è valido, la richiesta fallisce.
+
+`pomodoro.include_start` — Si applica solo alle sessioni di concentrazione in un intervallo valido. L’inizio è escluso per impostazione predefinita e incluso attivando l’opzione. `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
+
+```text
+GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
+```
 
 ```json
-{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":4,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
+{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
 ```
 
 ### Statistics :id=model-statistics
@@ -883,6 +941,7 @@ Il JSON dei livelli malformato diventa attualmente un array `levels` vuoto senza
 | `start` | integer o null | Inizio effettivo dell’intervallo in millisecondi Unix. |
 | `end` | integer o null | Fine effettiva dell’intervallo in millisecondi Unix. |
 | `tomatoes` | integer | Statistica dei pomodori guadagnati. |
+| `tomatoesExact` | number / `null` | Include i mezzi pomodori. Il campo precedente arrotonda per difetto. `tomatoesExact=3.5` → `tomatoes=3`. |
 | `pomodoroMinutes` | integer | Durata della concentrazione in minuti. |
 | `focusCount` | integer | Numero di sessioni di concentrazione. |
 | `tasksCompleted` | integer | Numero di attività completate usato nella statistica di completamento. |
@@ -899,7 +958,7 @@ Il JSON dei livelli malformato diventa attualmente un array `levels` vuoto senza
 `GET /info` restituisce `Info`. LifeUp Cloud aggiunge la propria versione installata alle informazioni dell’App/provider. Nessun parametro.
 
 ```json
-{"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example"}}
+{"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example","capabilities":["history.search","cloud.batch_results"]}}
 ```
 
 ### Info :id=model-info
@@ -911,6 +970,7 @@ Il JSON dei livelli malformato diventa attualmente un array `levels` vuoto senza
 | `apiVersion` | integer | Versione API LifeUp. |
 | `cloudVersion` | integer | Codice della versione LifeUp Cloud installata. |
 | `cloudVersionName` | string | Nome della versione LifeUp Cloud installata. |
+| `capabilities` | string[] | Funzioni supportate sia dal telefono sia da Cloud, più `cloud.batch_results` di Cloud. Se il campo manca, non presumere il supporto. |
 
 ### GET /coin :id=get-coin
 
@@ -930,6 +990,8 @@ Il [catalogo API degli schemi URL](/guide/api) definisce nomi dei metodi, parame
 | `POST /api` | JSON `RawQueryVo` | Avvia prima tutte le voci `urls`, poi `url` se presente. Restituisce la stringa `success`. Anche un oggetto vuoto dà successo. |
 | `GET /api/contentprovider` | Parametro ripetuto `url` con codifica URL | Chiama il provider in modo sincrono e restituisce `CallUrlResult[]` nell’ordine fornito. L’assenza di URL dà un involucro di errore (`No url found`). |
 | `POST /api/contentprovider` | JSON `RawQueryVo` | Chiama prima tutte le voci `urls`, poi `url`; restituisce `CallUrlResult[]`. Un oggetto vuoto restituisce un array vuoto. |
+
+Per note lunghe, effetti degli oggetti e operazioni in blocco usa `POST` con JSON. I client precedenti includono un URL codificato in `GET`. Questa versione di Cloud accetta righe di richiesta fino a 64 KiB. Le precedenti possono restituire HTTP 400 prima dell’inoltro. Se non ricevi risposta, verifica il risultato prima di inviare di nuovo la richiesta.
 
 Impostare `Content-Type: application/json` per i POST JSON. Codificare l’intero URL quando viene inserito in una query GET, conservando `&`, `?`, `+` e codifiche percentuali interne. Una risposta riuscita del ponte Activity conferma l’invio, non il completamento dell’azione LifeUp. I metodi ContentProvider richiedono l’autorizzazione di Cloud in LifeUp e il supporto dipende dal metodo dello schema URL. Le chiamate sono sequenziali; se una successiva genera un’eccezione, gli effetti precedenti non vengono annullati.
 
@@ -955,6 +1017,7 @@ Risposta del ponte provider (risultato illustrativo):
 | --- | --- | --- |
 | `url` | string o null | Singolo URL facoltativo. |
 | `urls` | string[] o null | Elenco facoltativo di URL; elaborato prima di `url`. |
+| `detailed` | boolean | `POST /api/contentprovider`, `cloud.batch_results`, `false`. Ordine di chiamata da zero. Attiva solo nel corpo della richiesta. Disattivato per impostazione predefinita. |
 
 ### CallUrlResult :id=model-call-url-result
 
@@ -962,6 +1025,21 @@ Risposta del ponte provider (risultato illustrativo):
 | --- | --- | --- |
 | `url` | string | URL inviato. |
 | `result` | object o null | Bundle del provider convertito; null da solo non provoca il fallimento dell’involucro HTTP. |
+| `index` | integer | `detailed=true`. `urls[0]` → `0`, …, `url` → `urls.length` |
+| `state` | string | `detailed=true`. `returned`, `failed`, `unknown`, `skipped` |
+
+```json
+{"detailed":true,"urls":["lifeup://api/query?key=coin","lifeup://api/query?key=atm"]}
+```
+
+```json
+{"code":200,"message":"success","data":[{"index":0,"state":"returned","url":"lifeup://api/query?key=coin","result":{"value":50,"api_result":true}},{"index":1,"state":"unknown","url":"lifeup://api/query?key=atm","result":null}]}
+```
+
+- `returned` — Risposta ricevuta. Controlla il risultato del metodo. `result.error_code`, `result.api_result`.
+- `failed` — `api_result=false`. Errore esplicito del metodo. L’elaborazione continua.
+- `unknown` — `result=null`. Esito sconosciuto. L’elaborazione si ferma. Verifica prima di riprovare ed evita di ripetere tutto il gruppo.
+- `skipped` — Non eseguito.
 
 La conversione Bundle conserva valori Int/Long/Double/String/Boolean e Bundle annidati. Gli array diventano array di stringhe. Gli altri tipi diventano la relativa stringa `toString()` (incluso null di Bundle, che diventa la stringa `"null"`). Controllare i campi di errore dentro `result` anche quando il codice esterno è 200.
 
@@ -979,14 +1057,14 @@ curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin
 
 ### POST /files/upload :id=files-upload
 
-Inviare `multipart/form-data`. Ogni parte file è accettata indipendentemente dal nome del campo; le altre parti vengono ignorate. Il nome originale viene usato per il file nella cache; se assente Cloud sceglie `uploaded_image_<time>.jpg`. Restituisce un array di stringhe URI di contenuto leggibili. Il caricamento fornisce un URI per chiamate successive, senza allegare automaticamente il file a un oggetto o attività. Senza file restituisce un involucro di errore con `No files received`.
+`multipart/form-data` → `string[]`. Ogni file viene trasmesso in streaming alla cache con un nome univoco, anche in caso di omonimia. Gli altri campi vengono ignorati. Allega separatamente gli URI restituiti. `upload-*.jpg` / `upload-*.png`. `0` → `No files received`.
 
 ```bash
 curl -X POST "$BASE/files/upload" -F 'file=@image.png'
 ```
 
 ```json
-{"code":200,"message":"success","data":["content://example.fileprovider/cache/image.png"]}
+{"code":200,"message":"success","data":["content://net.lifeupapp.lifeup.http.fileprovider/temp_files/upload-123.png"]}
 ```
 
 ## Esportare e importare backup :id=files-backup
@@ -995,13 +1073,21 @@ curl -X POST "$BASE/files/upload" -F 'file=@image.png'
 
 Avvia la creazione di un backup tramite provider. `withMedia` è facoltativo, predefinito `true`; se presente, `true` senza distinzione tra maiuscole/minuscole significa vero, ogni altro valore falso. Restituisce il Bundle convertito, attualmente con `backup_file_uri`; scaricare tale URI tramite `/files/{url}`. Crea un’esportazione pur usando GET. Possono essere presenti campi di stato/errore del provider da controllare. Un `backup_file_uri` vuoto indica che non è stato prodotto un file utilizzabile. Un risultato null diventa un errore.
 
+`backup.options` — Valori predefiniti → `withMedia=true`, `includeAccountSensitiveInfo=true`, `includeEmojiImages=false`. Le due nuove opzioni richiedono booleani minuscoli, altrimenti HTTP 400. Nelle versioni precedenti omettile entrambe e conserva i valori predefiniti. Potrebbero rimanere dati sensibili. Se ne specifichi una, Cloud richiede il supporto del telefono e verifica tutti e tre i valori effettivi. Conferme mancanti o diverse causano un errore. Disattivando i contenuti multimediali si escludono le immagini emoji.
+
+```text
+GET /data/export?withMedia=true&includeAccountSensitiveInfo=false&includeEmojiImages=true
+```
+
 ```json
-{"code":200,"message":"success","data":{"backup_file_uri":"content://example.provider/backup/LifeUpExportBackup.zip","api_result":true}}
+{"code":200,"message":"success","data":{"withMedia":true,"includeAccountSensitiveInfo":false,"includeEmojiImages":true,"backup_file_uri":"content://example.provider/cache/LifeUpExport-123.zip","api_result":true}}
 ```
 
 ### POST /data/import :id=files-import
 
-Inviare `multipart/form-data` con un file di backup. Se vi sono più parti file, prevale l’ultima; il nome del campo non viene controllato. Il nome predefinito è `backup.lfbak`. Il campo facoltativo `description` viene letto ma non ha effetto. Cloud memorizza il file nella cache e avvia l’Activity di backup LifeUp; la risposta conferma caricamento e avvio, **non il ripristino completato**. Senza file restituisce `No file received`.
+Invia il file come `multipart/form-data`. Ogni caricamento viene salvato separatamente. Viene consegnato solo l’ultimo file e gli altri campi vengono ignorati. I database conservano `.db` (`import-*.db`), gli archivi usano `.lfbak` (`import-*.lfbak`).
+
+Usa `.lfbak` come formato predefinito. Offri i formati precedenti `.db` e `.zip` solo se `/info` include `backup.import_legacy`. Tieni LifeUp Cloud in primo piano. HTTP 200 con `code=200` indica che è stato chiesto ad Android di aprire il file. Conferma il ripristino sul telefono e verifica il risultato. HTTP 422 indica che non è stato possibile aprire il file in LifeUp. Se il modulo non contiene un campo file, viene restituito `No file received`.
 
 ```bash
 curl -X POST "$BASE/data/import" -F 'file=@backup.lfbak'

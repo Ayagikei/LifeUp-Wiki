@@ -10,7 +10,7 @@ Vuoi far lavorare l'IA con LifeUp? Ci sono due livelli:
 L'agente sul computer raggiunge LifeUp Cloud sul telefono via LAN, poi comunica con LifeUp. I dettagli HTTP restano nell'[API LifeUp Cloud](guide/api_cloud.md). Codice sorgente MCP: [LifeUp-SDK/mcp](https://github.com/Ayagikei/LifeUp-SDK/tree/main/mcp).
 
 > [!NOTE]
-> Richiede **LifeUp 1.106.0**+ e **LifeUp Cloud 3.0.0**+. Versioni precedenti possono ancora connettersi, ma diari, statistiche e curva dei Livelli sono incompleti. `status.update` può chiedere all'utente di aggiornare.
+> Richiede **LifeUp 1.106.0**+ e **LifeUp Cloud 3.0.1**+. Versioni precedenti possono ancora connettersi, ma diari, statistiche e curva dei Livelli sono incompleti. `status.update` può chiedere all'utente di aggiornare.
 
 MCP offre all'agente **API lettura/scrittura**; il livello IA aggiunge **ragionamento** — prioritizzare il backlog di oggi, riassumere statistiche settimanali dai diari, progettare Compiti in base ai Livelli Attributi, o **costruire una gamification tematica completa in un prompt** (sviluppo indie, accademia di magia e altro) — non solo recuperare elenchi grezzi.
 
@@ -149,11 +149,13 @@ Le app GUI su macOS spesso non hanno `npx` nel `PATH` — usa un percorso assolu
 
 1. `discover` — mDNS `_lifeup._tcp`; il `port` nel TXT è la porta HTTP. Connessione automatica se trova esattamente un'istanza Cloud.
 2. `connect` — passa `host` quando ci sono zero o più istanze.
-3. `status` — controlla versioni; se sotto 1.106.0 / 3.0.0, attendi `update`.
+3. `status` — controlla versioni; se sotto 1.106.0 / 3.0.1, attendi `update`.
 4. Elenchi: `list_data` (campi compatti di default).
 5. Scritture: `complete_task` / `add_task` / `reward` / `purchase_item`; tutto il resto via `call_api`. Usa `via=launch` per aprire l'interfaccia dell'App.
 
 Le chiamate distruttive richiedono `confirm: true`. Non pre-codificare i valori dei parametri.
+
+Dopo un aggiornamento o un cambio di telefono, riconnettiti e controlla `status.info.capabilities`. Invia `claim_only` solo se è presente `achievement.claim_only`. Consulta `help query` per il recupero degli elenchi, `help method/query` per i parametri del metodo query e `help query-index` per i parametri delle query HTTP e i campi della risposta. Se una scrittura restituisce `unknown`, verifica il risultato sul telefono prima di apportare altre modifiche. Non inviare mai di nuovo l’intero lotto.
 
 ## Eventi
 

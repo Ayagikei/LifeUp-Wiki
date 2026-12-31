@@ -24,6 +24,9 @@ Hemos creado un cliente de escritorio ligero para LifeUp basado en las API de Li
   - Exportar Reflexiones a archivos Markdown
   - Añadir Tareas (aún no cubre todas las opciones de la app)
 
+> [!NOTE]
+> **Vista previa** — LifeUp Desktop 2.0 sigue en desarrollo. El temporizador de concentración funciona sin conexión en el ordenador. Para sincronizar y leer datos necesitas conectarte al teléfono vinculado. En versiones anteriores, haz cambios como quitar la condición de fin de una tarea recurrente desde el teléfono.
+
 <br/>
 
 ## Descarga

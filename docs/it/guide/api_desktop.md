@@ -24,6 +24,9 @@ Abbiamo creato un client desktop leggero per LifeUp basato sulle API LifeUp. Sup
   - Esportare Riflessioni in file Markdown
   - Aggiungere Compiti (non copre ancora tutte le opzioni in-app)
 
+> [!NOTE]
+> **Anteprima** — LifeUp Desktop 2.0 è ancora in fase di sviluppo. Il timer di concentrazione funziona anche offline sul computer. Per sincronizzare e leggere i dati devi connetterti al telefono associato. Con le versioni precedenti, esegui sul telefono modifiche come la rimozione della condizione di fine di un’attività ricorrente.
+
 <br/>
 
 ## Download
