@@ -544,6 +544,8 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 `item.inventory` — `GET /items?inventory=true`, `GET /items/{listId}?inventory=true`. `ownNumber > 0`. 只列持有的物品，包含已下架的物品。指定 `id` 时也会过滤。
 
+`item.profile_guard`（预览）— 通过已授权的 ContentProvider 调用 `query?key=profile` 和带校验的 `use_item` 前，请先确认 `/info` → `capabilities` 包含此项。
+
 `GET /items/{listId}` 返回某个**分类**下的 `ShopItem[]`，并非单件商品。`listId` 是有符号 64 位分类 ID，`-1` 表示全部；路径值无效时回退为全部。普通列表排除下架/删除商品（`isDel=0`），并按 App 配置的商店/分类排序。按商品 ID 查询可独立于普通列表过滤取得商品。
 
 ```json

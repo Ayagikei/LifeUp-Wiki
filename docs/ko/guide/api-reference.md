@@ -544,6 +544,8 @@ EXP `value`는 속성별 값입니다. EXP `totalValue`를 기록 간에 무조�
 
 `item.inventory` — `GET /items?inventory=true`, `GET /items/{listId}?inventory=true`. `ownNumber > 0`. 판매가 끝난 아이템을 포함해 보유한 아이템만 표시합니다. `id` 선택에도 적용됩니다.
 
+`item.profile_guard`(미리 보기) — 접근 권한을 받은 ContentProvider를 통해 `query?key=profile`과 검증 기능이 있는 `use_item`을 사용하기 전에 `/info` → `capabilities`에 이 항목이 있는지 확인하세요.
+
 `GET /items/{listId}`는 단일 상품이 아닌 **카테고리 내** `ShopItem[]`를 반환합니다. `listId`는 부호 있는 64비트 카테고리 ID이며, `-1`과 잘못된 경로 값은 전체를 의미합니다. 일반 목록은 판매 중지·삭제 상품을 제외하고(`isDel=0`) 상점·카테고리 설정에 따라 정렬합니다. ID 선택은 일반 목록 필터와 독립적으로 상품을 가져올 수 있습니다.
 
 ```json

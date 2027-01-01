@@ -544,6 +544,8 @@ Para un día natural, calcula `dayStart` y `nextDayStart` locales y solicita `[d
 
 `item.inventory` — `GET /items?inventory=true`, `GET /items/{listId}?inventory=true`. `ownNumber > 0`. Solo objetos en posesión, incluso retirados. Se aplica también al filtrar por `id`.
 
+`item.profile_guard` (versión preliminar) — Comprueba que figure en `/info` → `capabilities` antes de usar `query?key=profile` y el modo protegido de `use_item` con acceso autorizado al ContentProvider.
+
 `GET /items/{listId}` devuelve `ShopItem[]` de una **categoría**, no un objeto individual. `listId` es un ID de categoría entero de 64 bits con signo; `-1` significa todas. Un valor de ruta inválido usa todas. La lista normal excluye objetos retirados/eliminados (`isDel=0`) y sigue el orden configurado de tienda/categoría. La selección por ID puede recuperar objetos independientemente de ese filtro normal.
 
 ```json

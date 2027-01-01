@@ -1,31 +1,60 @@
 <h1 align="center" padding="100">Yerel Ağ (API) Masaüstü İstemcisi 🖥</h1>
 
-<p align="center">
- <img src="guide/_media/api/desktop.png" />
-</p>
-
-LifeUp API'lerine dayalı hafif bir masaüstü istemcisi geliştirdik. Windows, Linux ve macOS desteklenir.
+LifeUp API'lerine dayalı hafif bir masaüstü istemcisi geliştirdik. Windows, Linux ve macOS desteklenir. Tamamen açık kaynak. Arayüzü özelleştirebilir ve kendi özelliklerinizi uygulayabilirsiniz.
 
 **Bağımsız bir App değildir.** API erişimiyle telefonunuzdaki LifeUp çevrimdışı verilerini okur.
 
-<br/>
-
-## İşlevler
+## LifeUp Desktop 2.0 önizlemesi :id=desktop_preview
 
 > [!NOTE]
-> Mevcut sürüm esas olarak API yeteneklerinin teknik önizlemesidir. Temel gezinme işlemlerine odaklanır ve App içindeki her özelliği kapsamaz.
+> **2.0 hâlâ geliştirme aşamasında ve henüz yayımlanmadı.** Bilgisayardaki odaklanma zamanlayıcısı çevrimdışı çalışır. Verileri eşitlemek ve okumak için eşleştirilmiş telefona bağlanmanız gerekir. Eski sürümlerde, yinelenen bir görevin bitiş koşulunu kaldırma gibi işlemleri telefondan yapın.
 
-- Tamamen açık kaynak. Arayüzü özelleştirebilir ve kendi özelliklerinizi uygulayabilirsiniz.
-- Mevcut temel yetenekler:
-  - Görev listesini sorgulama ve Görevleri tamamlama
-  - Özellik listesini ve Seviyeleri sorgulama
-  - Eşya listesini sorgulama ve Eşya satın alma
-  - Duyguları sorgulama ve masaüstünde tam boyutlu görselleri görüntüleme
-  - Duyguları Markdown dosyalarına dışa aktarma
-  - Görev ekleme (App içindeki tüm seçenekler henüz kapsanmıyor)
+**Ayarlar → Dil** bölümünde sistem dilini kullanabilir veya 14 dil arasından seçim yapabilirsiniz. Değişiklik için uygulamayı yeniden başlatın.
 
-> [!NOTE]
-> **Önizleme** — LifeUp Desktop 2.0 hâlâ geliştirme aşamasında. Bilgisayardaki odaklanma zamanlayıcısı çevrimdışı çalışır. Verileri eşitlemek ve okumak için eşleştirilmiş telefona bağlanmanız gerekir. Eski sürümlerde, yinelenen bir görevin bitiş koşulunu kaldırma gibi işlemleri telefondan yapın.
+Görselleri yana kaydırın, büyütmek için tıklayın. Örnekler İngilizce arayüzü gösterir.
+
+<link rel="stylesheet" href="../_media/screenshots/desktop-2/gallery.css">
+
+<div class="desktop-gallery" tabindex="0" style="--previous:'Önceki görsel';--next:'Sonraki görsel'">
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/tasks.png" alt="Ana ekranda listelerinizi, görevlerinizi, son tarihleri ve ödülleri bir arada görün.">
+    <figcaption>Ana ekranda listelerinizi, görevlerinizi, son tarihleri ve ödülleri bir arada görün.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/steam-use.png" alt="Steam oyun kuponunu kullanmadan önce etkileri kontrol edin.">
+    <figcaption>Steam oyun kuponunu kullanmadan önce etkileri kontrol edin.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/steam-editor.png" alt="Steam’e 30 dakikalık bir geri sayım ekleyin.">
+    <figcaption>Steam’e 30 dakikalık bir geri sayım ekleyin.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/feeling.png" alt="Bir izlenimi kart olarak kopyalamak veya paylaşmak için ayrıntılarını açın.">
+    <figcaption>Bir izlenimi kart olarak kopyalamak veya paylaşmak için ayrıntılarını açın.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/connection.png" alt="Otomatik bağlantı kurulamazsa LifeUp Cloud’da gösterilen hizmet IP adresini girin.">
+    <figcaption>Otomatik bağlantı kurulamazsa LifeUp Cloud’da gösterilen hizmet IP adresini girin.</figcaption>
+  </figure>
+</div>
+
+<small>Steam™ (Valve) — <a href="https://fontawesome.com/icons/steam?f=brands">Font Awesome Free 6.7.2</a> / Fonticons, Inc. / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> / SVG → PNG, #173e61</small>
+
+### Kuponla Steam’i başlatma :id=desktop_effects
+
+1. **Envanter** bölümünde Steam oyun kuponunun **Kullan** seçeneğine tıklayın.
+2. **Masaüstü etkileri** altında **Efekt ekle** veya **Düzenle** seçeneğine tıklayın. Bu bilgisayarda yüklü Steam uygulamasını seçin ve **30 dakikalık geri sayım** ekleyin.
+3. **Test et** seçeneği kuponu harcamadan etkileri gerçekten çalıştırır. Ayarları bu bilgisayara kaydedin, etkileri gözden geçirin ve **Kullan** ile onaylayın.
+
+Etkileri **Dükkan** içindeki satın alma penceresinde de ayarlayabilirsiniz. Satın almak tek başına etkileri tetiklemez. Bu bilgisayarda her kullanım onayında, aynı anda birden fazla kupon kullansanız bile etkiler bir kez çalışır. Telefonda veya başka bir bilgisayarda kullanım buradaki etkileri tetiklemez. Telefondaki etkiler de çalışmaya devam eder. Aynı URL’yi iki kez açmamaya dikkat edin.
+
+Yerel ayarların `item.profile_guard` ile doğru profile ve öğeye bağlanması için LifeUp ve LifeUp Cloud’u güncelleyin. Eski sürümlerde temel işlevler çalışmaya devam eder. Geri sayım telefondaki Pomodoro’dan bağımsızdır. Bitene kadar LifeUp Desktop’ı açık tutun.
+
+Ders çalışma kuponuyla yerel bir uygulama, HTTP(S) sayfası, dosya veya klasör açabilir ya da desteklenen bir uygulama bağlantısıyla Obsidian notuna gidebilirsiniz. Özel mesaj gösterebilir, macOS kestirmesi çalıştırabilir veya yerel geri döngü adresindeki bir webhook’a HTTP POST isteği gönderebilirsiniz.
+
+### Görevi tamamladıktan sonra :id=desktop_activity
+
+Özellik seviyelerinize bakın veya dükkandaki öğeleri inceleyip satın alın. **İzlenimler** bölümünde fotoğrafları tam boyutta görebilir, kayıtları Markdown olarak dışa aktarabilirsiniz. Veriler yüklenmezse iki cihazın aynı Wi-Fi ağında olduğunu ve LifeUp Cloud hizmetinin çalıştığını kontrol edin.
 
 <br/>
 
@@ -92,7 +121,7 @@ Paket geçici olarak eksikse daha sonra yenileyin. Release varlıkları hâlâ y
 3. LifeUp Cloud'u açın ve gerekli izinleri verin:
    - Yüzen pencere / diğer App'lerin üzerinde gösterme izni
    - LifeUp veri okuma izni
-4. LifeUp Cloud'da **Start Service**'e dokunun.
+4. LifeUp Cloud'da **Start Service**'e dokunun. Geri sayım bittiğinde bilgisayar sesli uyarı verir ve bir hatırlatma gösterir.
 
 **Önerilen ek kurulum**
 

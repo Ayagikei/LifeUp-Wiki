@@ -1404,6 +1404,8 @@ Gunakan URI unggahan Cloud LifeUp dengan izin baca. Gambar harus dapat didekode 
 | name      | Nama Item   | Any text                | coin_box | Tidak*      | Untuk ID tidak diketahui; melakukan pencarian fuzzy Item      |
 | use_times | Jumlah penggunaan | a number greater than 0 | 1        | Tidak       | Default 1 kali<br/>Untuk Item biasa atau membuka kotak, sesuai dengan jumlah Item<br/>Untuk Item Sintesis sederhana, nilai ini sesuai dengan "jumlah sintesis" bukan jumlah Item yang dikonsumsi |
 
+Mode terlindungi `use_item` (pratinjau) memerlukan `item.profile_guard` dan hanya dapat dipanggil melalui ContentProvider dengan izin akses. Gunakan `guarded_item_id` sebagai pengganti `id` atau `name`, lalu sertakan `expected_profile_id` dan `expected_item_created_at`. Kirim ketiga parameter tersebut masing-masing tepat satu kali. Jika data tidak cocok, panggilan ditolak dengan `profile_mismatch` atau `item_mismatch` sebelum barang digunakan. Pastikan respons berisi `api_result: true` dan `result=0`, serta nilai `profile_id` dan `item_created_at` sesuai dengan yang diharapkan. Penggunaan biasa tidak berubah.
+
 **Balik:**
 
 !> API ini dapat gagal karena beberapa alasan, dan alasan kegagalan spesifik dapat disediakan dalam nilai balik.
@@ -2450,7 +2452,7 @@ Semua parameter diperiksa sebelum disimpan. Faktor harus berupa angka berhingga.
 
 | Parameter   | Arti              | Tipe                                                         | Contoh | Wajib                                    | Catatan                                                        |
 | ----------- | -------------------- | ------------------------------------------------------------ | ------- | ------------------------------------------- | ------------------------------------------------------------ |
-| key         | jenis kueri        | Hanya salah satu nilai berikut:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities | coin    | ya                                         | coin - jumlah koin saat ini<br/>atm - saldo ATM saat ini<br/>item - Informasi Item untuk `itemId` yang ditentukan<br/>item_id_list - Daftar ID Item yang ditentukan oleh `categoryId`<br/>tomato - Data tomato<br/>task - Informasi Tugas (v1.101.0+)<br/>broadcast - Switch peristiwa broadcast Labs (`{enabled}`) |
+| key         | jenis kueri        | Hanya salah satu nilai berikut:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities<br/>profile | coin    | ya                                         | coin - jumlah koin saat ini<br/>atm - saldo ATM saat ini<br/>item - Informasi Item untuk `itemId` yang ditentukan<br/>item_id_list - Daftar ID Item yang ditentukan oleh `catego...
 | achievement_id | ID pencapaian | bilangan bulat | 12 | Hanya untuk `key=achievement` | > 0 |
 | item_id     | id Item   | a number greater than 0                                      | 1       | Wajib jika key adalah `item` |                                                              |
 | category_id | id kategori Toko | Number greater than or equal to 0                            | 0       | tidak*                                         | Wajib hanya jika key adalah `item_id_list`, mewakili ID daftar yang akan dikueri. |
@@ -2460,6 +2462,8 @@ Semua parameter diperiksa sebelum disimpan. Faktor harus berupa angka berhingga.
 | withSubTasks | Sertakan sub-tugas   | true or false                                                | true    | Tidak                                          | Hanya tersedia jika key adalah `task`; default true |
 
 Klien dengan izin ContentProvider dapat membaca fitur ponsel melalui `lifeup://api/query?key=capabilities`. `capabilities` berisi larik JSON dalam bentuk teks. Untuk permintaan melalui Cloud, gunakan `/info`.
+
+Dengan izin akses ke ContentProvider, `lifeup://api/query?key=profile` mengembalikan `profile_id`, yaitu UUID data simpanan saat ini. Anda juga dapat mengisi `item_id` dengan bilangan bulat positif untuk mendapatkan `item_name` dan `item_created_at` (milidetik sejak epoch Unix) jika tersedia.
 
 `lifeup://api/query?key=achievement&achievement_id=12`
 

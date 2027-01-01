@@ -1402,6 +1402,8 @@ Pass a Cloud LifeUp upload URI with read access. Images must decode and sounds m
 | name      | Item name   | Any text                | coin_box | No*      | Used for unknown IDs; performs a fuzzy search for items      |
 | use_times | Usage times | a number greater than 0 | 1        | No       | Default is 1 time<br/>For regular items or opening boxes, it corresponds to the quantity of the item<br/>For simple synthesis items, this value corresponds to the "synthesis quantity" rather than the number of consumed items |
 
+Guarded `use_item` (preview) requires `item.profile_guard` and authorized ContentProvider access. Replace `id` or `name` with `guarded_item_id` and include `expected_profile_id` and `expected_item_created_at`. Send all three exactly once each. A mismatch returns `profile_mismatch` or `item_mismatch` before any item is consumed. Verify `api_result: true`, `result=0`, and that the returned `profile_id` and `item_created_at` match the expected values. Ordinary `use_item` calls are unchanged.
+
 **Return:**
 
 !> This API may fail for some reasons, and specific failure reasons may be provided in the return values.
@@ -2448,7 +2450,7 @@ All settings are validated before saving. Factors must be finite. Values below 0
 
 | Parameter   | Meaning              | Type                                                         | Example | Required                                    | Notes                                                        |
 | ----------- | -------------------- | ------------------------------------------------------------ | ------- | ------------------------------------------- | ------------------------------------------------------------ |
-| key         | type of query        | Only one of the following values:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities | coin    | yes                                         | coin - current amount of coins<br/>atm - current ATM balance<br/>item - Item information for the specified `itemId`<br/>item_id_list - List of item IDs specified by `categoryId`<br/>tomato - Tomato data<br/>task - Task information (v1.101.0+)<br/>broadcast - Labs broadcast events switch (`{enabled}`) |
+| key         | type of query        | Only one of the following values:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities<br/>profile | coin    | yes                                         | coin - current amount of coins<br/>atm - current ATM balance<br/>item - Item information for the specified `itemId`<br/>item_id_list - List of item IDs specified by `categoryI...
 | achievement_id | Achievement ID | integer | 12 | Only for `key=achievement` | > 0 |
 | item_id     | the id of the item   | a number greater than 0                                      | 1       | When the key is `item`, it must be provided |                                                              |
 | category_id | the Shop category id | Number greater than or equal to 0                            | 0       | no*                                         | Required only when the key is `item_id_list`, representing the ID of the list to be queried. |
@@ -2458,6 +2460,8 @@ All settings are validated before saving. Factors must be finite. Values below 0
 | withSubTasks | Include sub-tasks   | true or false                                                | true    | No                                          | Available only when key is `task`; defaults to true |
 
 An authorized ContentProvider caller can use `lifeup://api/query?key=capabilities` to read phone features. The `capabilities` extra is a JSON array encoded as text. For Cloud requests use `/info`, which accounts for the bridge.
+
+With authorized ContentProvider access, `lifeup://api/query?key=profile` returns `profile_id`, the UUID of the current save. Optionally pass a positive `item_id` to also get `item_name` and `item_created_at` (milliseconds since the Unix epoch) when available.
 
 `lifeup://api/query?key=achievement&achievement_id=12`
 

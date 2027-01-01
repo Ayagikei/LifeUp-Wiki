@@ -544,6 +544,8 @@ EXP の `value` は属性ごとの量です。EXP の `totalValue` を記録間�
 
 `item.inventory` — `GET /items?inventory=true`, `GET /items/{listId}?inventory=true`. `ownNumber > 0`. 販売終了分を含む所持品のみ。`id` 指定時も適用します。
 
+`item.profile_guard`（プレビュー）— アクセス許可を得た ContentProvider 経由で `query?key=profile` と照合付きの `use_item` を使う前に、`/info` → `capabilities` にこの項目があることを確認してください。
+
 `GET /items/{listId}` は**カテゴリ内**の `ShopItem[]` を返し、単一アイテムの取得ではありません。`listId` は符号付き 64 ビットのカテゴリ ID で、`-1` や無効な値は全件扱いです。通常一覧は非表示・削除済みアイテムを除外（`isDel=0`）し、ショップ・カテゴリの設定順に並びます。ID 指定取得はこの通常一覧のフィルターから独立しています。
 
 ```json

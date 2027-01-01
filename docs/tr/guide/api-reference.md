@@ -547,6 +547,8 @@ Bir takvim günü için yerel `dayStart` ve `nextDayStart` hesaplayıp `[dayStar
 
 `item.inventory` — `GET /items?inventory=true`, `GET /items/{listId}?inventory=true`. `ownNumber > 0`. Yalnızca sahip olunan eşyalar, satıştan kalkanlar dahil. `id` seçiminde de geçerlidir.
 
+`item.profile_guard` (önizleme) — ContentProvider üzerinden yetkili erişimle `query?key=profile` ve korumalı `use_item` çağrılarını yapmadan önce `/info` → `capabilities` altında bu özelliğin listelendiğini doğrulayın.
+
 `GET /items/{listId}`, tek bir eşya yerine bir **kategorideki** `ShopItem[]` değerini döndürür. `listId` işaretli 64 bit kategori ID'sidir; `-1` tümü demektir. Geçersiz yol değeri tümüne döner. Normal liste, listeden kaldırılmış/silinmiş eşyaları dışlar (`isDel=0`) ve yapılandırılmış mağaza/kategori sıralamasını izler. ID seçimi bu normal liste filtresinden bağımsız eşya getirebilir.
 
 ```json

@@ -1404,6 +1404,8 @@ JSON-массив, задающий Награды предметами; каж�
 | name      | имя предмета   | любой текст                | coin_box | Нет*      | При неизвестном ID — нечёткий поиск предметов      |
 | use_times | количество использований | число больше 0 | 1        | Нет       | По умолчанию 1 раз<br/>Для обычных предметов или открытия сундуков соответствует количеству предмета<br/>Для простых предметов Синтеза это «количество синтеза», а не число потреблённых предметов |
 
+Для вызова `use_item` с проверкой (предварительная версия) требуется `item.profile_guard`. Вызов доступен только через ContentProvider при наличии разрешения. Вместо `id` или `name` укажите `guarded_item_id` и добавьте `expected_profile_id` и `expected_item_created_at`. Передайте каждый из трёх параметров ровно один раз. При несовпадении запрос отклоняется с ошибкой `profile_mismatch` или `item_mismatch` до расходования предмета. Проверьте, что в ответе указаны `api_result: true` и `result=0`, а значения `profile_id` и `item_created_at` совпадают с ожидаемыми. Обычный вызов не изменился.
+
 **Ответ:**
 
 !> Этот API может завершиться ошибкой по разным причинам; конкретная причина может быть указана в возвращаемых значениях.
@@ -2450,7 +2452,7 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 
 | Параметр   | Значение              | Тип                                                         | Пример | Обязательно                                    | Примечания                                                        |
 | ----------- | -------------------- | ------------------------------------------------------------ | ------- | ------------------------------------------- | ------------------------------------------------------------ |
-| key         | тип запроса        | Только одно из следующих значений:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities | coin    | да                                         | coin — текущее количество монет<br/>atm — текущий баланс ATM<br/>item — информация о Предмете для указанного `itemId`<br/>item_id_list — список ID Предметов, указанный `categoryId`<br/>tomato — данные томатов<br/>task — информация о Задаче (v1.101.0+)<br/>broadcast — переключатель broadcast-событий Labs (`{enabled}`) |
+| key         | тип запроса        | Только одно из следующих значений:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities<br/>profile | coin    | да                                         | coin — текущее количество монет<br/>atm — текущий баланс ATM<br/>item — информация о Предмете для указан...
 | achievement_id | ID достижения | целое число | 12 | Только для `key=achievement` | > 0 |
 | item_id     | id Предмета   | число больше 0                                      | 1       | Когда key — `item`, обязателен |                                                              |
 | category_id | id категории Магазина | число больше или равно 0                            | 0       | нет*                                         | Обязателен только когда key — `item_id_list`; ID списка для запроса. |
@@ -2460,6 +2462,8 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 | withSubTasks | Включить подзадачи   | true or false                                                | true    | Нет                                          | Доступно только когда key — `task`; по умолчанию true |
 
 При наличии доступа к ContentProvider запрос `lifeup://api/query?key=capabilities` возвращает функции телефона. Поле `capabilities` содержит массив JSON в виде строки. Для запросов через Cloud используйте `/info`.
+
+При наличии разрешения на доступ к ContentProvider запрос `lifeup://api/query?key=profile` возвращает `profile_id` — UUID текущего сохранения. Можно передать положительное целое число в `item_id`, чтобы также получить `item_name` и `item_created_at` (миллисекунды с начала эпохи Unix), если эти данные доступны.
 
 `lifeup://api/query?key=achievement&achievement_id=12`
 

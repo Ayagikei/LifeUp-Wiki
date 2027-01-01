@@ -544,6 +544,8 @@ Per un giorno di calendario, calcola `dayStart` e `nextDayStart` locali, poi ric
 
 `item.inventory` — `GET /items?inventory=true`, `GET /items/{listId}?inventory=true`. `ownNumber > 0`. Solo oggetti posseduti, anche fuori catalogo. Vale anche per la selezione tramite `id`.
 
+`item.profile_guard` (in anteprima) — Verifica che sia presente in `/info` → `capabilities` prima di usare `query?key=profile` e la modalità protetta di `use_item` tramite accesso autorizzato al ContentProvider.
+
 `GET /items/{listId}` restituisce `ShopItem[]` di una **categoria**, non un singolo oggetto. `listId` è un ID di categoria intero con segno a 64 bit; `-1` indica tutte. Un valore non valido seleziona tutte. L’elenco normale esclude oggetti rimossi/eliminati (`isDel=0`) e segue l’ordinamento configurato di negozio/categoria. La selezione per ID può recuperare un oggetto indipendentemente da tale filtro.
 
 ```json

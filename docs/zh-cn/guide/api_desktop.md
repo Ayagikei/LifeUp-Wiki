@@ -1,35 +1,64 @@
 <h1 align="center" padding="100">局域网（API） 桌面端</h1>
 
-<p align="center">
- <img src="guide/_media/api/desktop.png" />
-</p>
-
-
-我们基于《人升》API 开发了一款简易的局域网桌面端，支持 Windows、Linux、macOS。
+在 Windows、Linux 或 macOS 上管理手机里的任务、感想和商店。桌面端开源，通过局域网连接《云人升》。
 
 **请注意：它不是独立运行的完整客户端，需要通过 API 读取你手机中《人升》的离线数据。**
 
-<br/>
-
-## 特性
+## 桌面端 2.0 开发预览 :id=desktop_preview
 
 > [!NOTE]
-> 当前版本主要用于 API 能力演示与预览，仅覆盖部分基础信息浏览功能，尚未覆盖全部应用能力。<br/>
+> **2.0 仍在开发中，尚未发布。** 专注计时器可在电脑上离线计时，同步和读取数据则需要连接已配对的手机。旧版如需移除任务的重复结束条件，请在手机上操作。
 
-- 完全开源，你可以自由修改 UI 并实现自己需要的功能
-- 基础功能：
-  - 查询任务列表、完成任务
-  - 查询属性列表、等级
-  - 查询商品列表、购买商品
-  - 查询感想列表，并可通过电脑图片浏览器查看大图
-  - 导出感想（Markdown）
-  - 添加任务（暂未覆盖应用内全部选项）
-  - ...
+在「设置」中选择语言，重启桌面端后生效。支持跟随系统或手动选择 14 种语言。
+
+左右滑动查看示例，点击图片可放大。
+
+<link rel="stylesheet" href="../_media/screenshots/desktop-2/gallery.css">
+
+<div class="desktop-gallery" tabindex="0" style="--previous:'上一张';--next:'下一张'">
+  <figure>
+    <img src="../_media/screenshots/desktop-2/zh/tasks.png" alt="我的任务、清单、截止时间和奖励一目了然。">
+    <figcaption>我的任务、清单、截止时间和奖励一目了然。</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/zh/steam-use.png" alt="使用 Steam 游戏券前，先核对将要执行的效果。">
+    <figcaption>使用 Steam 游戏券前，先核对将要执行的效果。</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/zh/steam-editor.png" alt="选择本机的 Steam，再加上 30 分钟倒计时。">
+    <figcaption>选择本机的 Steam，再加上 30 分钟倒计时。</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/zh/feeling.png" alt="打开感想详情，将感想复制或分享为卡片。">
+    <figcaption>打开感想详情，将感想复制或分享为卡片。</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/zh/connection.png" alt="自动连接失败时，手动填入《云人升》显示的服务 IP 地址。">
+    <figcaption>自动连接失败时，手动填入《云人升》显示的服务 IP 地址。</figcaption>
+  </figure>
+</div>
+
+<small>Steam™ (Valve) — <a href="https://fontawesome.com/icons/steam?f=brands">Font Awesome Free 6.7.2</a> / Fonticons, Inc. / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> / SVG → PNG, #173e61</small>
+
+### 用一张游戏券启动 Steam :id=desktop_effects
+
+先在商店创建一件「Steam 游戏券」，定好价格，买一张放进背包。要做一张只在电脑上启动游戏的券，手机端不用添加网页或应用跳转。
+
+1. 在**背包**中找到游戏券，点击**使用**。这时只会打开确认窗口，还没消耗物品。
+2. 在**桌面端扩展效果**下点**添加效果**，选择**在电脑上启动应用**，再选这台电脑上安装的 Steam。
+3. 再添加一个**在电脑上启动倒计时**，填入 `30` 分钟。可以用上下箭头调整顺序。**测试**会实际执行对应效果，但不会消耗游戏券。
+4. 点击**保存**，回到确认窗口。核对物品数量和电脑上的效果，再点**使用**。手机确认使用成功后，电脑会打开 Steam 并开始倒计时。时间到时，电脑会播放提示音并显示提醒，不会强制退出游戏。
+
+倒计时与手机番茄钟相互独立，计时期间请保持桌面端运行。也可以在商店的购买窗口里提前设置效果。购买本身不会触发这些动作，一次使用多张券也只执行一遍。
 
 > [!NOTE]
-> **开发预览**　桌面端 2.0 仍在开发中。专注计时器可在电脑上离线计时，同步和读取数据则需要连接已配对的手机。使用旧版时，请在手机上移除任务的重复结束条件。
+> 设置只保存在这台电脑，按档案和商品区分。请将《人升》和《云人升》更新到支持档案校验的版本。旧版仍可使用基础功能。在手机或另一台电脑上使用物品，不会触发本机动作。**手机端原有效果仍会执行**，请勿在两端重复配置同一个网址。
 
+换成学习券，可以打开本机应用、HTTP(S) 网页、文件或文件夹，也可以通过受支持的应用链接打开 Obsidian 笔记。还可以显示自定义消息、运行 macOS 快捷指令，或向本机回环地址上的 Webhook 发送 HTTP POST 请求。
 
+### 完成任务后 :id=desktop_activity
+
+查看属性等级，或去商店挑选、购买商品。在**感想**里可以查看原图，也可以把记录导出为 Markdown。读不到数据时，先检查手机和电脑是否连接了同一 Wi-Fi，以及《云人升》是否已开启服务。
 
 <br/>
 

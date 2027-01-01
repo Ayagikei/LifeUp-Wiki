@@ -1607,6 +1607,8 @@ id 的獲取方法為「實驗」頁面開啟「開發者模式」，然後在�
 | name      | 商品名稱   | 任意文字      | 金幣箱 | 否*      | 用於未知 id 時，模糊搜尋商品，並非修改名稱                   |
 | use_times | 使用的次數 | 大於 0 的數字 | 1      | 否       | 預設為 1 次<br/>對於普通商品、開箱而言，對應商品的數量<br/>對於簡易合成商品，該值對應的是【合成數量】，而非消耗的商品數量 |
 
+具備驗證功能的 `use_item`（預覽版）需要 `item.profile_guard`，且只能透過已授權的 ContentProvider 呼叫。請以 `guarded_item_id` 取代 `id` 或 `name`，並一併傳入 `expected_profile_id` 和 `expected_item_created_at`，三個參數都必須各出現一次。若資料不符，會在消耗物品前傳回 `profile_mismatch` 或 `item_mismatch`。請確認 `api_result: true`、`result=0`，並核對傳回的 `profile_id` 和 `item_created_at` 是否符合預期。一般用法不變。
+
 **返回值：**
 
 !> 該 API 可能會由於部分原因失敗，部分特殊失敗原因會以返回值的形式提供。
@@ -2653,7 +2655,7 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 
 | 引數        | 含義       | 取值                                                         | 示例 | 是否必須                        | 備註                                                         |
 | ----------- | ---------- | ------------------------------------------------------------ | ---- | ------------------------------- | ------------------------------------------------------------ |
-| key         | 查詢的型別 | 僅限以下數值其一：<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities | coin | 是                              | coin - 當前金幣數<br/>atm - 當前 ATM 存款<br/>item - 指定 `itemId` 的商品資訊<br/>item_id_list - 指定`categoryId`的商品id列表<br/>tomato - 番茄資料<br/>task - 任務資訊(v1.101.0+)<br/>broadcast - 實驗「廣播事件」開關（返回 `{enabled}`） |
+| key         | 查詢的型別 | 僅限以下數值其一：<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities<br/>profile | coin | 是                              | coin - 當前金幣數<br/>atm - 當前 ATM 存款<br/>item - 指定 `itemId` 的商品資訊<br/>item_id_list - 指定`categoryId`的商品id列表<br/>tomato - 番茄資料<br/>task - 任務資訊(v1.101.0+)<br/>broadcast - 實驗「廣...
 | achievement_id | 成就 ID | 整數 | 12 | 僅限 `key=achievement` | > 0 |
 | item_id     | 商品id     | 大於 0 的數字                                                | 1    | 當 key 為 item 時，必須         | 查詢的商品 id                                                |
 | category_id | 清單id     | 大於或者等於 0 的數字                                        | 1    | 當 key 為 item_id_list 時，必須 | 只有當key為`item_id_list`時需要，代表查詢的清單 id           |
@@ -2663,6 +2665,8 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 | withSubTasks | 是否包含子任務 | true 或 false | true | 否 | 僅 key 為 task 時可用，預設為 true |
 
 透過已授權的 ContentProvider 呼叫 `lifeup://api/query?key=capabilities`，即可取得手機支援的功能。`capabilities` 會以 JSON 陣列文字回傳。使用雲人升時請以 `/info` 為準。
+
+透過已授權的 ContentProvider 呼叫 `lifeup://api/query?key=profile`，可取得目前存檔的 UUID（`profile_id`）。也可以傳入正整數 `item_id`，如有對應資料，還會傳回 `item_name` 和 `item_created_at`（Unix 時間戳記，單位為毫秒）。
 
 `lifeup://api/query?key=achievement&achievement_id=12`
 

@@ -1399,6 +1399,8 @@ Cloud LifeUp でアップロードし、読み取りを許可した URI を指�
 | name      | アイテム名   | Any text                | coin_box | No*      | id 不明時；アイテムのあいまい検索      |
 | use_times | 使用回数 | a number greater than 0 | 1        | No       | デフォルトは 1 回<br/>通常アイテムまたは箱を開く場合、アイテム数量に対応<br/>単純合成アイテムの場合、「合成数量」に対応し、消費アイテム数ではない |
 
+照合付きの `use_item`（プレビュー）には `item.profile_guard` が必要で、アクセス許可を得た ContentProvider 経由でのみ呼び出せます。`id` や `name` の代わりに `guarded_item_id` を使い、`expected_profile_id`、`expected_item_created_at` と合わせて 3 つをそれぞれ 1 回ずつ指定します。不一致の場合、アイテムを消費する前に `profile_mismatch` または `item_mismatch` が返ります。`api_result: true`、`result=0` に加え、返された `profile_id` と `item_created_at` が期待値と一致することを確認してください。通常の使い方に変更はありません。
+
 **Return:**
 
 !> この API は理由により失敗する場合があり、戻り値に具体的な失敗理由が含まれることがあります。
@@ -2430,7 +2432,7 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 
 | Parameter   | Meaning              | Type                                                         | Example | Required                                    | Notes                                                        |
 | ----------- | -------------------- | ------------------------------------------------------------ | ------- | ------------------------------------------- | ------------------------------------------------------------ |
-| key         | クエリの種類        | 次のいずれか 1 つのみ：<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities | coin    | yes                                         | coin - 現在のコイン数<br/>atm - 現在の ATM 残高<br/>item - 指定 `itemId` のアイテム情報<br/>item_id_list - `categoryId` で指定したアイテム ID 一覧<br/>tomato - トマトデータ<br/>task - タスク情報（v1.101.0+）<br/>broadcast - Labs ブロードキャストイベントスイッチ（`{enabled}`） |
+| key         | クエリの種類        | 次のいずれか 1 つのみ：<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities<br/>profile | coin    | yes                                         | coin - 現在のコイン数<br/>atm - 現在の ATM 残高<br/>item - 指定 `itemId` のアイテム情報<br/>item_id_list - `categoryId` で指定したアイテム ID 一覧<br/>tomato - トマトデー...
 | achievement_id | 実績 ID | 整数 | 12 | 次の場合のみ `key=achievement` | > 0 |
 | item_id     | アイテム id   | 0 より大きい数値                                      | 1       | key が `item` の場合は必須 |                                                              |
 | category_id | ショップカテゴリ id | 0 以上の数値                            | 0       | no*                                         | key が `item_id_list` の場合のみ必須。クエリ対象リストの ID を表す。 |
@@ -2440,6 +2442,8 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 | withSubTasks | サブタスクを含める   | true or false                                                | true    | No                                          | key が `task` の場合のみ利用可能。デフォルトは true |
 
 許可された ContentProvider の呼び出し元は `lifeup://api/query?key=capabilities` で端末の対応機能を取得できます。`capabilities` は JSON 配列を表す文字列です。Cloud 経由では `/info` を参照してください。
+
+アクセス許可を得た ContentProvider 経由で `lifeup://api/query?key=profile` を呼び出すと、現在のセーブデータの UUID（`profile_id`）が返ります。任意で正の整数 `item_id` を指定すると、取得できる場合は `item_name` と `item_created_at`（Unix エポックからの経過ミリ秒）も返ります。
 
 `lifeup://api/query?key=achievement&achievement_id=12`
 

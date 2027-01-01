@@ -547,6 +547,8 @@ Untuk satu hari kalender, hitung `dayStart` dan `nextDayStart` lokal, lalu minta
 
 `item.inventory` — `GET /items?inventory=true`, `GET /items/{listId}?inventory=true`. `ownNumber > 0`. Hanya barang yang dimiliki, termasuk yang tidak lagi dijual. Berlaku juga untuk pilihan berdasarkan `id`.
 
+`item.profile_guard` (pratinjau) — Pastikan fitur ini tercantum di `/info` → `capabilities` sebelum menggunakan `query?key=profile` dan mode terlindungi `use_item` melalui ContentProvider dengan izin akses.
+
 `GET /items/{listId}` mengembalikan `ShopItem[]` dalam **kategori**, bukan satu item. `listId` adalah ID kategori bertanda 64-bit; `-1` berarti semua. Nilai jalur tidak valid kembali ke semua. Daftar normal mengecualikan item tidak ditampilkan/dihapus (`isDel=0`) dan mengikuti pengurutan toko/kategori yang dikonfigurasi. Pemilihan ID dapat mengambil item secara terpisah dari filter daftar normal tersebut.
 
 ```json

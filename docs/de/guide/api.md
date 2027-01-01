@@ -1404,6 +1404,8 @@ Verwende die URI eines Cloud-LifeUp-Uploads mit Leseberechtigung. Bilder müssen
 | name      | Gegenstandsname   | Beliebiger Text                | coin_box | Nein*      | Bei unbekannter ID; unscharfer Abgleich für Gegenstände      |
 | use_times | Nutzungsanzahl | Zahl größer als 0 | 1        | Nein       | Standard ist 1<br/>Bei normalen Gegenständen oder Kistenöffnung entspricht dies der Gegenstandsmenge<br/>Bei einfacher Synthese entspricht der Wert der „Synthesemenge“, nicht der verbrauchten Gegenstandsanzahl |
 
+Der geschützte Aufruf von `use_item` (Vorschau) setzt `item.profile_guard` voraus und ist nur mit autorisiertem Zugriff über den ContentProvider möglich. Verwende `guarded_item_id` statt `id` oder `name` und gib zusätzlich `expected_profile_id` und `expected_item_created_at` an. Jeder der drei Parameter muss genau einmal vorkommen. Bei einer Abweichung wird der Aufruf vor dem Verbrauch des Gegenstands mit `profile_mismatch` oder `item_mismatch` abgelehnt. Prüfe, ob die Antwort `api_result: true` und `result=0` enthält und ob `profile_id` und `item_created_at` den erwarteten Werten entsprechen. Der normale Aufruf bleibt unverändert.
+
 **Rückgabe:**
 
 !> Diese API kann aus verschiedenen Gründen fehlschlagen; konkrete Fehlerursachen können in den Rückgabewerten stehen.
@@ -2450,7 +2452,7 @@ Vor dem Speichern werden alle Parameter geprüft. Die Faktoren müssen endliche 
 
 | Parameter   | Bedeutung              | Typ                                                         | Beispiel | Erforderlich                                    | Hinweise                                                        |
 | ----------- | -------------------- | ------------------------------------------------------------ | ------- | ------------------------------------------- | ------------------------------------------------------------ |
-| key         | Abfragetyp        | Nur einer der folgenden Werte:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities | coin    | ja                                         | coin – aktuelle Münzanzahl<br/>atm – aktueller ATM-Saldo<br/>item – Gegenstandsinformationen für die angegebene `itemId`<br/>item_id_list – Liste der Gegenstands-IDs, angegeben durch `categoryId`<br/>tomato – Tomaten-Daten<br/>task – Aufgabeninformationen (v1.101.0+)<br/>broadcast – Labs-Broadcast-Ereignis-Schalter (`{enabled}`) |
+| key         | Abfragetyp        | Nur einer der folgenden Werte:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities<br/>profile | coin    | ja                                         | coin – aktuelle Münzanzahl<br/>atm – aktueller ATM-Saldo<br/>item – Gegenstandsinformationen für die angegebene `itemId`<br/>item_id_list – Liste der Gegenstands-IDs, angegeben...
 | achievement_id | Erfolgs-ID | Ganzzahl | 12 | Nur für `key=achievement` | > 0 |
 | item_id     | Gegenstands-ID   | Zahl größer als 0                                      | 1       | Wenn key `item` ist, erforderlich |                                                              |
 | category_id | Shop-Kategorie-ID | Zahl größer oder gleich 0                            | 0       | nein*                                         | Nur erforderlich, wenn key `item_id_list` ist; ID der abzufragenden Liste. |
@@ -2460,6 +2462,8 @@ Vor dem Speichern werden alle Parameter geprüft. Die Faktoren müssen endliche 
 | withSubTasks | Unteraufgaben einschließen   | true or false                                                | true    | Nein                                          | Nur verfügbar, wenn key `task` ist; Standard ist true |
 
 Autorisierte ContentProvider-Clients lesen die Funktionen des Telefons mit `lifeup://api/query?key=capabilities` aus. `capabilities` enthält ein JSON-Array als Text. Nutze für Cloud-Anfragen `/info`.
+
+Bei autorisiertem Zugriff über den ContentProvider liefert `lifeup://api/query?key=profile` die UUID des aktuellen Spielstands als `profile_id`. Gib optional eine positive ganze Zahl als `item_id` an, um, sofern verfügbar, auch `item_name` und `item_created_at` (Millisekunden seit der Unix-Epoche) abzurufen.
 
 `lifeup://api/query?key=achievement&achievement_id=12`
 

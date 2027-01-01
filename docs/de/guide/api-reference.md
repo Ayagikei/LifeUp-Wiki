@@ -544,6 +544,8 @@ Berechne für einen Kalendertag das lokale `dayStart` und `nextDayStart` und for
 
 `item.inventory` — `GET /items?inventory=true`, `GET /items/{listId}?inventory=true`. `ownNumber > 0`. Nur eigene Gegenstände, auch ausgelistete. Gilt auch bei Auswahl per `id`.
 
+`item.profile_guard` (Vorschau) — Prüfe vorab, ob `/info` → `capabilities` diesen Eintrag enthält. Für `query?key=profile` und den geschützten Aufruf von `use_item` ist autorisierter Zugriff über den ContentProvider erforderlich.
+
 `GET /items/{listId}` liefert `ShopItem[]` einer **Kategorie**, keinen einzelnen Gegenstand. `listId` ist eine vorzeichenbehaftete 64-Bit-Kategorie-ID; `-1` bedeutet alle. Ein ungültiger Pfadwert fällt auf alle zurück. Die normale Liste schließt ausgelistete/gelöschte Gegenstände aus (`isDel=0`) und verwendet die konfigurierte Shop-/Kategoriesortierung. Eine ID-Auswahl kann Gegenstände unabhängig von diesem normalen Listenfilter abrufen.
 
 ```json

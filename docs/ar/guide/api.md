@@ -1405,6 +1405,8 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | name      | Item name   | Any text                | coin_box | No*      | عند id مجهول؛ يُجرى بحث تقريبي عن العناصر      |
 | use_times | Usage times | a number greater than 0 | 1        | No       | الافتراضي مرة واحدة<br/>للعناصر العادية أو فتح الصناديق، يُطابق كمية العنصر<br/>لعناصر التركيب البسيط، تُطابق هذه القيمة «كمية التركيب» وليس عدد العناصر المستهلكة |
 
+يتطلب الوضع المحمي لـ `use_item` (معاينة) توفر `item.profile_guard`، ولا يمكن استدعاؤه إلا عبر ContentProvider بإذن وصول. استخدم `guarded_item_id` بدلًا من `id` أو `name`، وأرفق معه `expected_profile_id` و`expected_item_created_at`. مرّر كلًّا من المعاملات الثلاثة مرة واحدة فقط. عند عدم التطابق، يُرفض الطلب مع الخطأ `profile_mismatch` أو `item_mismatch` قبل استهلاك العنصر. تحقّق من أن الاستجابة تتضمن `api_result: true` و`result=0` وأن قيمتَي `profile_id` و`item_created_at` تطابقان القيمتين المتوقعتين. لا يتغير الاستخدام العادي.
+
 **Return:**
 
 !> قد تفشل هذه الواجهة لأسباب متعددة، وقد تُقدَّم أسباب محددة في قيم الإرجاع.
@@ -2451,7 +2453,7 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 
 | Parameter   | Meaning              | Type                                                         | Example | Required                                    | Notes                                                        |
 | ----------- | -------------------- | ------------------------------------------------------------ | ------- | ------------------------------------------- | ------------------------------------------------------------ |
-| key         | type of query        | Only one of the following values:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities | coin    | yes                                         | coin - عدد العملات الحالي<br/>atm - رصيد الصراف الآلي الحالي<br/>item - معلومات العنصر للـ `itemId` المحدد<br/>item_id_list - قائمة معرّفات العناصر حسب `categoryId`<br/>tomato - بيانات الطماطم<br/>task - معلومات المهمة (v1.101.0+)<br/>broadcast - مفتاح أحداث بث Labs (`{enabled}`) |
+| key         | type of query        | Only one of the following values:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities<br/>profile | coin    | yes                                         | coin - عدد العملات الحالي<br/>atm - رصيد الصراف الآلي الحالي<br/>item - معلومات العنصر للـ `itemId` المحدد<br/>item_id_list - قائمة معرّفات ا...
 | achievement_id | معرّف الإنجاز | عدد صحيح | 12 | فقط عند `key=achievement` | > 0 |
 | item_id     | the id of the item   | a number greater than 0                                      | 1       | When the key is `item`, it must be provided |                                                              |
 | category_id | the Shop category id | Number greater than or equal to 0                            | 0       | no*                                         | مطلوب فقط عندما يكون key هو `item_id_list`، ويمثل معرّف القائمة المراد استعلامها. |
@@ -2461,6 +2463,8 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 | withSubTasks | Include sub-tasks   | true or false                                                | true    | No                                          | متاح فقط عندما يكون key هو `task`؛ الافتراضي true |
 
 يمكن للعملاء المصرح لهم باستخدام ContentProvider معرفة ميزات الهاتف عبر `lifeup://api/query?key=capabilities`. يحتوي الحقل `capabilities` على مصفوفة JSON بصيغة نصية. عند استخدام Cloud، راجع `/info`.
+
+عند الحصول على إذن الوصول إلى ContentProvider، يُرجع `lifeup://api/query?key=profile` الحقل `profile_id`، وهو المعرّف الفريد (UUID) لملف الحفظ الحالي. يمكنك تمرير عدد صحيح موجب في `item_id` للحصول أيضًا على `item_name` و`item_created_at` (بالمللي ثانية منذ بداية توقيت Unix) عند توفرهما.
 
 `lifeup://api/query?key=achievement&achievement_id=12`
 

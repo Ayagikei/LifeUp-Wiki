@@ -544,6 +544,8 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 `item.inventory` — `GET /items?inventory=true`, `GET /items/{listId}?inventory=true`. `ownNumber > 0`. العناصر المملوكة فقط، بما فيها المسحوبة من البيع. ينطبق أيضًا على الاختيار حسب `id`.
 
+`item.profile_guard` (معاينة) — تأكّد من وجود هذه الميزة في `/info` → `capabilities` قبل استخدام `query?key=profile` والوضع المحمي لـ `use_item` عبر ContentProvider بإذن وصول.
+
 يعيد `GET /items/{listId}` عناصر `ShopItem[]` **داخل فئة**، وليس عنصرًا واحدًا. `listId` معرّف فئة صحيح موقّع من 64 بت؛ تعني `-1` الكل، وكذلك القيمة غير الصالحة. تستبعد القائمة العادية العناصر الملغاة/المحذوفة (`isDel=0`) وتتبع ترتيب المتجر/الفئة المضبوط. يمكن للاختيار بالمعرّف استرجاع عنصر دون مرشح القائمة العادية.
 
 ```json

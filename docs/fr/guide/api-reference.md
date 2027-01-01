@@ -544,6 +544,8 @@ Pour un jour calendaire, calculez les valeurs locales `dayStart` et `nextDayStar
 
 `item.inventory` — `GET /items?inventory=true`, `GET /items/{listId}?inventory=true`. `ownNumber > 0`. Objets possédés uniquement, même retirés de la vente. Vaut aussi pour la sélection par `id`.
 
+`item.profile_guard` (en aperçu) — Vérifiez sa présence dans `/info` → `capabilities` avant d’utiliser `query?key=profile` et le mode protégé de `use_item` via un accès autorisé au ContentProvider.
+
 `GET /items/{listId}` renvoie `ShopItem[]` d’une **catégorie**, pas un objet unique. `listId` est un identifiant de catégorie entier signé sur 64 bits ; `-1` signifie toutes. Une valeur de chemin invalide sélectionne toutes les catégories. La liste normale exclut les objets retirés/supprimés (`isDel=0`) et suit le tri configuré de boutique/catégorie. La sélection par identifiant peut récupérer un objet indépendamment de ce filtre normal.
 
 ```json

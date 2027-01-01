@@ -1405,6 +1405,8 @@ Use o URI de um arquivo enviado pelo Cloud LifeUp com permissão de leitura. As 
 | name      | Nome do Item   | Any text                | coin_box | Não*      | Para IDs desconhecidos; realiza busca aproximada de Itens      |
 | use_times | Vezes de uso | a number greater than 0 | 1        | Não       | Padrão é 1 vez<br/>Para Itens normais ou ao abrir caixas, corresponde à quantidade do Item<br/>Para Itens de Síntese simples, este valor corresponde à "quantidade de síntese" e não ao número de Itens consumidos |
 
+O modo protegido de `use_item` (prévia) exige `item.profile_guard` e só funciona com acesso autorizado ao ContentProvider. Use `guarded_item_id` no lugar de `id` ou `name` e inclua `expected_profile_id` e `expected_item_created_at`. Envie cada um dos três parâmetros exatamente uma vez. Em caso de divergência, a chamada retorna `profile_mismatch` ou `item_mismatch` antes de consumir o item. Confira se a resposta indica `api_result: true` e `result=0` e se `profile_id` e `item_created_at` correspondem aos valores esperados. O uso normal não muda.
+
 **Retorno:**
 
 !> Esta API pode falhar por diversos motivos; os valores de retorno podem incluir o motivo específico da falha.
@@ -2451,7 +2453,7 @@ Todos os parâmetros são validados antes de salvar. Os fatores devem ser númer
 
 | Parâmetro   | Significado              | Tipo                                                         | Exemplo | Obrigatório                                    | Notas                                                        |
 | ----------- | -------------------- | ------------------------------------------------------------ | ------- | ------------------------------------------- | ------------------------------------------------------------ |
-| key         | tipo de consulta        | Apenas um dos seguintes valores:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities | coin    | sim                                         | coin - quantidade atual de moedas<br/>atm - saldo atual do caixa eletrônico<br/>item - informações do Item para o `itemId` especificado<br/>item_id_list - lista de IDs de Itens especificada por `categoryId`<br/>tomato - dados de tomate<br/>task - informações da Tarefa (v1.101.0+)<br/>broadcast - interruptor de eventos de broadcast do Labs (`{enabled}`) |
+| key         | tipo de consulta        | Apenas um dos seguintes valores:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities<br/>profile | coin    | sim                                         | coin - quantidade atual de moedas<br/>atm - saldo atual do caixa eletrônico<br/>item - informações do Item para o `itemId` especificado<br/>item_id_list - lista de IDs de Iten...
 | achievement_id | ID da conquista | inteiro | 12 | Apenas para `key=achievement` | > 0 |
 | item_id     | id do Item   | a number greater than 0                                      | 1       | Quando key é `item`, deve ser informado |                                                              |
 | category_id | id da categoria da Loja | Number greater than or equal to 0                            | 0       | não*                                         | Obrigatório apenas quando key é `item_id_list`, representando o ID da lista a consultar. |
@@ -2461,6 +2463,8 @@ Todos os parâmetros são validados antes de salvar. Os fatores devem ser númer
 | withSubTasks | Incluir subtarefas   | true or false                                                | true    | Não                                          | Disponível apenas quando key é `task`; padrão é true |
 
 Com a permissão do ContentProvider, `lifeup://api/query?key=capabilities` informa os recursos do telefone. `capabilities` contém uma matriz JSON em texto. Para chamadas via Cloud, consulte `/info`.
+
+Com acesso autorizado ao ContentProvider, `lifeup://api/query?key=profile` retorna `profile_id`, o UUID do arquivo de progresso atual. Se quiser, informe um número inteiro positivo em `item_id` para obter também `item_name` e `item_created_at` (milissegundos desde a época Unix), quando disponíveis.
 
 `lifeup://api/query?key=achievement&achievement_id=12`
 

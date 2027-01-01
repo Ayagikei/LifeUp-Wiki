@@ -1402,6 +1402,8 @@ Cloud LifeUp에 업로드한 파일의 읽기 권한이 있는 URI를 전달하�
 | name      | Item name   | Any text                | coin_box | 아니오*      | id를 모를 때 사용; 아이템 퍼지 검색      |
 | use_times | Usage times | a number greater than 0 | 1        | 아니오       | 기본값 1회<br/>일반 아이템 또는 상자 열기 시 아이템 수량에 해당<br/>단순 합성 아이템은 소모 아이템 수가 아니라 "합성 수량"에 해당 |
 
+검증 기능이 있는 `use_item`(미리 보기)은 `item.profile_guard`가 필요하며 접근 권한을 받은 ContentProvider를 통해서만 호출할 수 있습니다. `id`나 `name` 대신 `guarded_item_id`를 사용하고 `expected_profile_id`와 `expected_item_created_at`을 함께 전달하세요. 세 매개변수는 각각 정확히 한 번씩 지정해야 합니다. 값이 일치하지 않으면 아이템을 소모하기 전에 `profile_mismatch` 또는 `item_mismatch`를 반환합니다. `api_result: true`, `result=0`인지 확인하고 반환된 `profile_id`와 `item_created_at`이 예상값과 일치하는지 확인하세요. 일반적인 사용법은 그대로입니다.
+
 **반환:**
 
 !> 이 API는 여러 이유로 실패할 수 있으며, 반환값에 구체적인 실패 사유가 포함될 수 있습니다.
@@ -2432,7 +2434,7 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 
 | 매개변수   | 의미              | 유형                                                         | 예시 | 필수                                    | 참고                                                        |
 | ----------- | -------------------- | ------------------------------------------------------------ | ------- | ------------------------------------------- | ------------------------------------------------------------ |
-| key         | 조회 유형        | 다음 값 중 하나만:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities | coin    | 예                                         | coin - 현재 금화 수<br/>atm - 현재 ATM 잔액<br/>item - 지정 `itemId`의 아이템 정보<br/>item_id_list - `categoryId`로 지정한 아이템 ID 목록<br/>tomato - 토마토 데이터<br/>task - 작업 정보 (v1.101.0+)<br/>broadcast - Labs 브로드캐스트 이벤트 스위치 (`{enabled}`) |
+| key         | 조회 유형        | 다음 값 중 하나만:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities<br/>profile | coin    | 예                                         | coin - 현재 금화 수<br/>atm - 현재 ATM 잔액<br/>item - 지정 `itemId`의 아이템 정보<br/>item_id_list - `categoryId`로 지정한 아이템 ID 목록<br/>tomato - 토마토 데이터<br/>task - 작업 정...
 | achievement_id | 업적 ID | 정수 | 12 | 다음에만 해당 `key=achievement` | > 0 |
 | item_id     | 아이템 id   | a number greater than 0                                      | 1       | key가 `item`일 때 필수 |                                                              |
 | category_id | 상점 카테고리 id | Number greater than or equal to 0                            | 0       | 아니오*                                         | key가 `item_id_list`일 때만 필수, 조회할 목록 ID |
@@ -2442,6 +2444,8 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 | withSubTasks | 하위 작업 포함   | true or false                                                | true    | 아니오                                          | key가 `task`일 때만 사용 가능; 기본값 true |
 
 권한이 있는 ContentProvider 호출자는 `lifeup://api/query?key=capabilities`로 휴대전화의 지원 기능을 확인할 수 있습니다. `capabilities`는 JSON 배열을 나타내는 문자열입니다. Cloud를 사용한다면 `/info`를 기준으로 하세요.
+
+접근 권한을 받은 ContentProvider를 통해 `lifeup://api/query?key=profile`을 호출하면 현재 저장 데이터의 UUID인 `profile_id`가 반환됩니다. 선택 사항인 `item_id`에 양의 정수를 지정하면 데이터가 있는 경우 `item_name`과 `item_created_at`(Unix epoch 이후 경과한 밀리초)도 반환됩니다.
 
 `lifeup://api/query?key=achievement&achievement_id=12`
 

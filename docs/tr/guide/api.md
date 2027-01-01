@@ -1404,6 +1404,8 @@ Cloud LifeUp ile yüklenen dosyanın okuma izinli URI’sini kullanın. Görünt
 | name      | Eşya adı   | Herhangi bir metin                | coin_box | Hayır*      | Bilinmeyen kimlikler için; eşyalar üzerinde bulanık arama yapar      |
 | use_times | Kullanım sayısı | 0'dan büyük sayı | 1        | Hayır       | Varsayılan 1 kez<br/>Normal eşyalar veya kutu açma için eşya miktarına karşılık gelir<br/>Basit Sentez eşyaları için bu değer tüketilen eşya sayısı yerine "sentez miktarına" karşılık gelir |
 
+Korumalı `use_item` çağrısı (önizleme) için `item.profile_guard` gerekir. Bu çağrı yalnızca ContentProvider üzerinden yetkili erişimle yapılabilir. `id` veya `name` yerine `guarded_item_id` kullanın ve `expected_profile_id` ile `expected_item_created_at` parametrelerini ekleyin. Üç parametrenin her birini tam bir kez gönderin. Değerler eşleşmezse eşya tüketilmeden önce `profile_mismatch` veya `item_mismatch` döner. Yanıtta `api_result: true` ve `result=0` olduğunu, ayrıca `profile_id` ve `item_created_at` değerlerinin beklenenlerle eşleştiğini doğrulayın. Normal kullanım değişmez.
+
 **Dönüş:**
 
 !> Bu API çeşitli nedenlerle başarısız olabilir; belirli hata nedenleri dönüş değerlerinde sağlanabilir.
@@ -2434,7 +2436,7 @@ Kaydetmeden önce tüm parametreler doğrulanır. Katsayılar sonlu sayı olmal�
 
 | Parametre   | Anlam              | Tür                                                         | Örnek | Gerekli                                    | Notlar                                                        |
 | ----------- | -------------------- | ------------------------------------------------------------ | ------- | ------------------------------------------- | ------------------------------------------------------------ |
-| key         | sorgu türü        | Yalnızca şu değerlerden biri:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities | coin    | evet                                         | coin - güncel jeton miktarı<br/>atm - güncel ATM bakiyesi<br/>item - Belirtilen `itemId` için Eşya bilgisi<br/>item_id_list - `categoryId` ile belirtilen Eşya kimliği listesi<br/>tomato - Domates verileri<br/>task - Görev bilgisi (v1.101.0+)<br/>broadcast - Labs yayın olayları anahtarı (`{enabled}`) |
+| key         | sorgu türü        | Yalnızca şu değerlerden biri:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities<br/>profile | coin    | evet                                         | coin - güncel jeton miktarı<br/>atm - güncel ATM bakiyesi<br/>item - Belirtilen `itemId` için Eşya bilgisi<br/>item_id_list - `categoryId` ile belirtilen Eşya kimliği listesi...
 | achievement_id | Başarım kimliği | tam sayı | 12 | Yalnızca şu durumda `key=achievement` | > 0 |
 | item_id     | eşyanın kimliği   | 0'dan büyük sayı                                      | 1       | key `item` olduğunda sağlanmalıdır |                                                              |
 | category_id | Mağaza kategori kimliği | 0 veya daha büyük sayı                            | 0       | hayır*                                         | Yalnızca key `item_id_list` olduğunda gerekli; sorgulanacak listenin kimliğini temsil eder. |
@@ -2444,6 +2446,8 @@ Kaydetmeden önce tüm parametreler doğrulanır. Katsayılar sonlu sayı olmal�
 | withSubTasks | Alt görevleri dahil et   | true or false                                                | true    | Hayır                                          | Yalnızca key `task` olduğunda kullanılabilir; varsayılan true |
 
 ContentProvider izni olan istemciler `lifeup://api/query?key=capabilities` ile telefonun özelliklerini öğrenebilir. `capabilities` bir JSON dizisini metin olarak içerir. Cloud çağrıları için `/info` kullanın.
+
+ContentProvider üzerinden yetkili erişimle yapılan `lifeup://api/query?key=profile` çağrısı, geçerli kayıt dosyasının UUID değerini `profile_id` alanında döndürür. İsteğe bağlı olarak `item_id` için pozitif bir tam sayı belirtirseniz varsa `item_name` ve `item_created_at` (Unix başlangıcından bu yana geçen milisaniye) alanları da döner.
 
 `lifeup://api/query?key=achievement&achievement_id=12`
 

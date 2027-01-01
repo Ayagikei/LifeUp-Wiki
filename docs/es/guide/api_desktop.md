@@ -1,31 +1,60 @@
 <h1 align="center" padding="100">Cliente de escritorio (API) en red local 🖥</h1>
 
-<p align="center">
- <img src="guide/_media/api/desktop.png" />
-</p>
-
-Hemos creado un cliente de escritorio ligero para LifeUp basado en las API de LifeUp. Es compatible con Windows, Linux y macOS.
+Hemos creado un cliente de escritorio ligero para LifeUp basado en las API de LifeUp. Es compatible con Windows, Linux y macOS. Totalmente de código abierto. Puedes personalizar la interfaz e implementar tus propias funciones.
 
 **No es una app independiente.** Lee los datos offline de LifeUp desde tu teléfono mediante acceso por API.
 
-<br/>
-
-## Funcionalidades
+## Vista previa de LifeUp Desktop 2.0 :id=desktop_preview
 
 > [!NOTE]
-> La versión actual es principalmente una vista previa técnica de las capacidades de la API. Se centra en operaciones básicas de consulta y no cubre todas las funciones de la app.
+> **La versión 2.0 sigue en desarrollo y aún no se ha publicado.** El temporizador de concentración funciona sin conexión en el ordenador. Para sincronizar y leer datos necesitas conectarte al teléfono vinculado. En versiones anteriores, haz cambios como quitar la condición de fin de una tarea recurrente desde el teléfono.
 
-- Totalmente de código abierto. Puedes personalizar la interfaz e implementar tus propias funciones.
-- Capacidades básicas actuales:
-  - Consultar la lista de Tareas y completarlas
-  - Consultar la lista de Atributos y Niveles
-  - Consultar la lista de Objetos y comprarlos
-  - Consultar Reflexiones y ver imágenes a tamaño completo en el escritorio
-  - Exportar Reflexiones a archivos Markdown
-  - Añadir Tareas (aún no cubre todas las opciones de la app)
+En **Ajustes → Idioma**, usa el idioma del sistema o elige entre 14 idiomas. Reinicia la aplicación para aplicar el cambio.
 
-> [!NOTE]
-> **Vista previa** — LifeUp Desktop 2.0 sigue en desarrollo. El temporizador de concentración funciona sin conexión en el ordenador. Para sincronizar y leer datos necesitas conectarte al teléfono vinculado. En versiones anteriores, haz cambios como quitar la condición de fin de una tarea recurrente desde el teléfono.
+Desliza las imágenes hacia los lados y haz clic para ampliarlas. Los ejemplos están en inglés.
+
+<link rel="stylesheet" href="../_media/screenshots/desktop-2/gallery.css">
+
+<div class="desktop-gallery" tabindex="0" style="--previous:'Imagen anterior';--next:'Imagen siguiente'">
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/tasks.png" alt="Consulta tus listas, tareas, plazos y recompensas en la pantalla principal.">
+    <figcaption>Consulta tus listas, tareas, plazos y recompensas en la pantalla principal.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/steam-use.png" alt="Revisa los efectos antes de usar tu vale para jugar en Steam.">
+    <figcaption>Revisa los efectos antes de usar tu vale para jugar en Steam.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/steam-editor.png" alt="Combina Steam con una cuenta atrás de 30 minutos.">
+    <figcaption>Combina Steam con una cuenta atrás de 30 minutos.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/feeling.png" alt="Abre el detalle de una reflexión para copiarla o compartirla como tarjeta.">
+    <figcaption>Abre el detalle de una reflexión para copiarla o compartirla como tarjeta.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/connection.png" alt="Si falla la conexión automática, introduce la IP del servicio que aparece en LifeUp Cloud.">
+    <figcaption>Si falla la conexión automática, introduce la IP del servicio que aparece en LifeUp Cloud.</figcaption>
+  </figure>
+</div>
+
+<small>Steam™ (Valve) — <a href="https://fontawesome.com/icons/steam?f=brands">Font Awesome Free 6.7.2</a> / Fonticons, Inc. / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> / SVG → PNG, #173e61</small>
+
+### Abrir Steam con un vale :id=desktop_effects
+
+1. En el **Inventario**, selecciona **Usar** en tu vale para jugar en Steam.
+2. En **Efectos de escritorio**, pulsa **Añadir efecto** o **Editar**. Elige la aplicación de Steam instalada en este ordenador y añade una **cuenta atrás de 30 minutos**.
+3. **Probar** ejecuta los efectos de verdad sin gastar el vale. Guarda los ajustes en este ordenador, revisa los efectos y confirma con **Usar**.
+
+También puedes configurarlos en la ventana de compra de la **Tienda**. Comprar por sí solo nunca los activa. Se ejecutan una vez por cada uso confirmado en este ordenador, aunque uses varios vales a la vez. Usarlos en el teléfono u otro ordenador no activa nada aquí. Los efectos del teléfono se mantienen, así que evita abrir la misma URL dos veces.
+
+Actualiza LifeUp y LifeUp Cloud para que `item.profile_guard` vincule los ajustes locales al perfil y al objeto correctos. Las versiones anteriores conservan las funciones básicas. La cuenta atrás es independiente del Pomodoro del teléfono. Mantén LifeUp Desktop abierto hasta que termine.
+
+Un vale de estudio puede abrir una aplicación local, una página HTTP(S), un archivo, una carpeta o una nota de Obsidian mediante un enlace de aplicación compatible. También puedes mostrar un mensaje personalizado, ejecutar un atajo de macOS o enviar una solicitud HTTP POST a un webhook en la dirección de bucle local.
+
+### Al terminar una tarea :id=desktop_activity
+
+Consulta los niveles de tus atributos o explora la tienda para comprar objetos. En **Reflexiones**, abre las fotos a tamaño completo o exporta tus entradas a Markdown. Si no se cargan los datos, comprueba que ambos dispositivos estén en la misma red Wi-Fi y que el servicio de LifeUp Cloud esté activo.
 
 <br/>
 
@@ -92,7 +121,7 @@ Si falta algún paquete temporalmente, vuelve a comprobar más tarde. Los recurs
 3. Abre LifeUp Cloud y concede los permisos necesarios:
    - Permiso de ventana flotante / dibujar sobre otras apps
    - Permiso de lectura de datos de LifeUp
-4. Toca **Start Service** en LifeUp Cloud.
+4. Toca **Start Service** en LifeUp Cloud. Al terminar la cuenta atrás, el ordenador emite un sonido y muestra un aviso.
 
 **Configuración adicional recomendada**
 

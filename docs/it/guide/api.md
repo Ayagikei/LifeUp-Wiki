@@ -1403,6 +1403,8 @@ Usa l’URI di un file caricato su Cloud LifeUp con permesso di lettura. Le imma
 | name      | Nome Oggetto   | Any text                | coin_box | No*      | Per ID sconosciuti; esegue una ricerca fuzzy degli Oggetti      |
 | use_times | Volte di utilizzo | a number greater than 0 | 1        | No       | Predefinito 1 volta<br/>Per Oggetti normali o apertura scatole, corrisponde alla quantità dell'Oggetto<br/>Per Oggetti di Sintesi semplice, questo valore corrisponde alla «quantità di sintesi» e non al numero di Oggetti consumati |
 
+La modalità protetta di `use_item` (in anteprima) richiede `item.profile_guard` ed è disponibile solo tramite accesso autorizzato al ContentProvider. Usa `guarded_item_id` al posto di `id` o `name` e aggiungi `expected_profile_id` e `expected_item_created_at`. Specifica ciascuno dei tre parametri esattamente una volta. In caso di mancata corrispondenza, la chiamata restituisce `profile_mismatch` o `item_mismatch` prima di consumare l’oggetto. Verifica che la risposta riporti `api_result: true` e `result=0` e che `profile_id` e `item_created_at` corrispondano ai valori previsti. L’uso normale non cambia.
+
 **Ritorno:**
 
 !> Questa API può fallire per vari motivi; i motivi specifici del fallimento possono essere forniti nei valori di ritorno.
@@ -2448,7 +2450,7 @@ Tutti i parametri vengono verificati prima di salvare. I coefficienti devono ess
 
 | Parametro   | Significato              | Tipo                                                         | Esempio | Obbligatorio                                    | Note                                                        |
 | ----------- | -------------------- | ------------------------------------------------------------ | ------- | ------------------------------------------- | ------------------------------------------------------------ |
-| key         | tipo di query        | Solo uno dei seguenti valori:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities | coin    | sì                                         | coin - importo attuale monete<br/>atm - saldo ATM attuale<br/>item - Informazioni Oggetto per l'`itemId` specificato<br/>item_id_list - Elenco ID Oggetto specificati da `categoryId`<br/>tomato - Dati pomodoro<br/>task - Informazioni Compito (v1.101.0+)<br/>broadcast - Interruttore eventi broadcast Labs (`{enabled}`) |
+| key         | tipo di query        | Solo uno dei seguenti valori:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities<br/>profile | coin    | sì                                         | coin - importo attuale monete<br/>atm - saldo ATM attuale<br/>item - Informazioni Oggetto per l'`itemId` specificato<br/>item_id_list - Elenco ID Oggetto specificati da `catego...
 | achievement_id | ID obiettivo | intero | 12 | Solo per `key=achievement` | > 0 |
 | item_id     | id dell'Oggetto   | a number greater than 0                                      | 1       | Quando key è `item`, è obbligatorio |                                                              |
 | category_id | id categoria Negozio | Number greater than or equal to 0                            | 0       | no*                                         | Obbligatorio solo quando key è `item_id_list`; rappresenta l'ID dell'elenco da interrogare. |
@@ -2458,6 +2460,8 @@ Tutti i parametri vengono verificati prima di salvare. I coefficienti devono ess
 | withSubTasks | Includi sottocompiti   | true or false                                                | true    | No                                          | Disponibile solo quando key è `task`; predefinito true |
 
 Con l’autorizzazione ContentProvider puoi leggere le funzioni del telefono tramite `lifeup://api/query?key=capabilities`. `capabilities` è un array JSON in formato testo. Per le richieste Cloud consulta `/info`.
+
+Con accesso autorizzato al ContentProvider, `lifeup://api/query?key=profile` restituisce `profile_id`, l’UUID del salvataggio corrente. Puoi specificare un intero positivo come `item_id` per ottenere anche `item_name` e `item_created_at` (millisecondi dall’epoca Unix), se disponibili.
 
 `lifeup://api/query?key=achievement&achievement_id=12`
 
