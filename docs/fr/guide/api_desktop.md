@@ -1,6 +1,6 @@
 <h1 align="center" padding="100">Client bureau (API) réseau local 🖥</h1>
 
-Nous avons créé un client bureau léger pour LifeUp basé sur les API LifeUp. Il prend en charge Windows, Linux et macOS. Entièrement open source. Vous pouvez personnaliser l'interface et implémenter vos propres fonctionnalités.
+Gérez les tâches, le journal et les articles de la boutique de votre téléphone sous Windows, Linux ou macOS. Le client se connecte à LifeUp Cloud via le réseau local.
 
 **Ce n'est pas une App autonome.** Il lit vos données LifeUp hors ligne depuis votre téléphone via l'accès API.
 
@@ -206,7 +206,7 @@ Après modification, redémarrez l'App et testez à nouveau.
 
 ## Contribution
 
-Le SDK, LifeUp Cloud et LifeUp Desktop sont open source.
+Le code source de LifeUp Desktop est disponible sous [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE) et non sous la licence MIT standard. Consultez les conditions avant de modifier ou de redistribuer le code. Les polices, les icônes et les autres ressources ont leurs propres conditions.
 
 Code source :
 

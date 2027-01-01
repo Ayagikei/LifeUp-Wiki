@@ -1,6 +1,6 @@
 <h1 align="center" padding="100">Local Network (API) Desktop Client 🖥</h1>
 
-We built a lightweight desktop client for LifeUp based on LifeUp APIs. It supports Windows, Linux, and macOS. Fully open source. You can customize UI and implement your own features.
+Manage tasks, journal entries and shop items from your phone on Windows, Linux or macOS. The desktop client connects to LifeUp Cloud over your local network.
 
 **It is not a standalone app.** It reads your LifeUp offline data from your phone through API access.
 
@@ -210,7 +210,7 @@ After editing, restart the app and test again.
 
 ## Contribution
 
-The SDK, LifeUp Cloud, and LifeUp Desktop are all open source.
+LifeUp Desktop’s source is available under [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE), not standard MIT. Review its terms before modifying or redistributing the code. Fonts, icons and other assets have separate terms.
 
 Source code:
 

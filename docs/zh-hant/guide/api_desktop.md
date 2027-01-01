@@ -1,6 +1,6 @@
 <h1 align="center" padding="100">區域網（API） 桌面端</h1>
 
-我們基於《人升》API 開發了一款簡易的區域網桌面端，支援 Windows、Linux、macOS。完全開源，你可以自由修改 UI 並實現自己需要的功能。
+在 Windows、Linux 或 macOS 上管理手機裡的任務、感想和商店。桌面端透過區域網路連線至《雲人升》。
 
 **請注意：它不是獨立執行的完整客戶端，需要透過 API 讀取你手機中《人升》的離線資料。**
 
@@ -246,7 +246,7 @@
 
 ## 貢獻
 
-SDK、《雲人升》、《桌面端》皆為開源專案。
+桌面端原始碼可供查閱。修改與散布程式碼時，請遵守 [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE)，這不是標準 MIT 授權條款。字型和圖示等資源另有使用條款。
 
 你可以在以下連結獲取到原始碼並使用 IDEA 執行：
 

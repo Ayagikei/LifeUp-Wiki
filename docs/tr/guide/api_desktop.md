@@ -1,6 +1,6 @@
 <h1 align="center" padding="100">Yerel Ağ (API) Masaüstü İstemcisi 🖥</h1>
 
-LifeUp API'lerine dayalı hafif bir masaüstü istemcisi geliştirdik. Windows, Linux ve macOS desteklenir. Tamamen açık kaynak. Arayüzü özelleştirebilir ve kendi özelliklerinizi uygulayabilirsiniz.
+Telefonunuzdaki görevleri, günlük kayıtlarını ve mağaza ürünlerini Windows, Linux veya macOS üzerinden yönetin. Masaüstü uygulaması LifeUp Cloud’a yerel ağ üzerinden bağlanır.
 
 **Bağımsız bir App değildir.** API erişimiyle telefonunuzdaki LifeUp çevrimdışı verilerini okur.
 
@@ -206,7 +206,7 @@ Düzenledikten sonra App'i yeniden başlatıp tekrar test edin.
 
 ## Katkı
 
-SDK, LifeUp Cloud ve LifeUp Desktop açık kaynaktır.
+LifeUp Desktop kaynak kodu standart MIT yerine [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE) lisansıyla sunulur. Kodu değiştirmeden veya yeniden dağıtmadan önce koşulları inceleyin. Yazı tipleri, simgeler ve diğer kaynaklar için ayrı koşullar geçerlidir.
 
 Kaynak kodu:
 

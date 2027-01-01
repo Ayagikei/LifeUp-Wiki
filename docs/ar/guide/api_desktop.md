@@ -1,6 +1,6 @@
 <h1 align="center" padding="100">Local Network (API) Desktop Client 🖥</h1>
 
-بنينا عميل سطح مكتب خفيفًا لـ LifeUp يعتمد على واجهات LifeUp API. يدعم Windows وLinux وmacOS. مفتوح المصدر بالكامل. يمكنك تخصيص الواجهة وتنفيذ ميزاتك.
+أدِر مهام هاتفك ويومياتك وعناصر المتجر من Windows أو Linux أو macOS. يتصل تطبيق سطح المكتب بخدمة LifeUp Cloud عبر الشبكة المحلية.
 
 **ليس تطبيقًا مستقلًا.** يقرأ بيانات LifeUp غير المتصلة من هاتفك عبر الوصول إلى API.
 
@@ -206,7 +206,7 @@
 
 ## المساهمة
 
-SDK وLifeUp Cloud وLifeUp Desktop مفتوحة المصدر.
+يمكن الاطّلاع على الشفرة المصدرية لتطبيق LifeUp Desktop بموجب ترخيص [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE)، وهو يختلف عن ترخيص MIT القياسي. راجع شروطه قبل تعديل الشفرة أو إعادة توزيعها. تسري شروط منفصلة على الخطوط والأيقونات والموارد الأخرى.
 
 الكود المصدري:
 

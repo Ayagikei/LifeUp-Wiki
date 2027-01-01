@@ -1,6 +1,6 @@
 <h1 align="center" padding="100">Klien Desktop Jaringan Lokal (API) 🖥</h1>
 
-Kami membangun klien desktop ringan untuk LifeUp berbasis API LifeUp. Mendukung Windows, Linux, dan macOS. Sepenuhnya open source. Anda dapat menyesuaikan UI dan mengimplementasikan fitur sendiri.
+Kelola tugas, catatan jurnal, dan barang toko di ponsel dari Windows, Linux, atau macOS. Aplikasi desktop terhubung ke LifeUp Cloud melalui jaringan lokal.
 
 **Ini bukan app mandiri.** Klien ini membaca data offline LifeUp dari ponsel Anda melalui akses API.
 
@@ -206,7 +206,7 @@ Setelah mengedit, mulai ulang app dan uji lagi.
 
 ## Kontribusi
 
-SDK, LifeUp Cloud, dan LifeUp Desktop semuanya open source.
+Kode sumber LifeUp Desktop tersedia dengan lisensi [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE), bukan MIT standar. Baca ketentuannya sebelum mengubah atau mendistribusikan ulang kode. Fon, ikon, dan aset lain memiliki ketentuan tersendiri.
 
 Kode sumber:
 

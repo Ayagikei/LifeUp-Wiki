@@ -1,6 +1,6 @@
 <h1 align="center" padding="100">Cliente de escritorio (API) en red local 🖥</h1>
 
-Hemos creado un cliente de escritorio ligero para LifeUp basado en las API de LifeUp. Es compatible con Windows, Linux y macOS. Totalmente de código abierto. Puedes personalizar la interfaz e implementar tus propias funciones.
+Gestiona las tareas, las entradas del diario y los artículos de la tienda del teléfono desde Windows, Linux o macOS. El cliente se conecta a LifeUp Cloud por la red local.
 
 **No es una app independiente.** Lee los datos offline de LifeUp desde tu teléfono mediante acceso por API.
 
@@ -206,7 +206,7 @@ Tras editar, reinicia la app y prueba de nuevo.
 
 ## Contribución
 
-El SDK, LifeUp Cloud y LifeUp Desktop son proyectos de código abierto.
+El código fuente de LifeUp Desktop está disponible bajo [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE), no bajo la licencia MIT estándar. Consulta las condiciones antes de modificar o redistribuir el código. Las fuentes, los iconos y otros recursos tienen sus propias condiciones.
 
 Código fuente:
 

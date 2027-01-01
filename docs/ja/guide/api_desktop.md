@@ -1,6 +1,6 @@
 <h1 align="center" padding="100">ローカルネットワーク（API）デスクトップクライアント 🖥</h1>
 
-LifeUp API をベースに、軽量なデスクトップクライアントを用意しました。Windows、Linux、macOS に対応しています。 完全オープンソース。UI のカスタマイズや独自機能の実装が可能です。
+Windows、Linux、macOS からスマートフォンのタスク、日記、ショップのアイテムを管理できます。デスクトップ版はローカルネットワーク経由で LifeUp Cloud に接続します。
 
 **スタンドアロン App ではありません。** API 経由で端末内の LifeUp オフラインデータを読み取ります。
 
@@ -206,7 +206,7 @@ MIUI（Xiaomi/Redmi）の場合は、両 App で **Display UI in background** �
 
 ## 貢献
 
-SDK、LifeUp Cloud、LifeUp Desktop はすべてオープンソースです。
+デスクトップ版のソースコードは閲覧できます。変更や再配布には、標準の MIT ライセンスとは異なる [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE) の条件が適用されます。フォントやアイコンなどには個別の利用条件があります。
 
 ソースコード：
 

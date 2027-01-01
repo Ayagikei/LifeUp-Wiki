@@ -1,6 +1,6 @@
 <h1 align="center" padding="100">局域网（API） 桌面端</h1>
 
-在 Windows、Linux 或 macOS 上管理手机里的任务、感想和商店。桌面端开源，通过局域网连接《云人升》。
+在 Windows、Linux 或 macOS 上管理手机里的任务、感想和商店。桌面端通过局域网连接《云人升》。
 
 **请注意：它不是独立运行的完整客户端，需要通过 API 读取你手机中《人升》的离线数据。**
 
@@ -246,7 +246,7 @@
 
 ## 贡献
 
-SDK、《云人升》、《桌面端》皆为开源项目。
+桌面端源码可查阅。修改和分发代码时，请遵守 [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE)，这不是标准 MIT 许可证。字体和图标等资源另有使用条款。
 
 你可以在以下链接获取到源码并使用 IDEA 运行：
 
