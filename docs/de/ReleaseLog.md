@@ -8,7 +8,7 @@
 
 | Plattform          | Version                | Aktualisierungsdatum                 |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.5              | 2026/12/14                  |
+| LifeUp-Android    | v1.109.6              | 2026/12/23                  |
 | LifeUp-iOS        | check [feature/ulives] | 🎉Alternative App verfügbar |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,20 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.6 (2026/12/23)**
+
+**✨ Funktionen**
+
+1. Im Dialog für überfällige Aufgaben lassen sich Unteraufgaben jetzt auf- und zuklappen, frühere Unteraufgaben vor dem Bestätigen abhaken oder rückgängig machen sowie EXP-, Münz- und Gegenstandsbelohnungen jeder Unteraufgabe separat anzeigen.
+2. Wenn eine normale lokale Einzelaufgabe als überfällig belassen wird, kannst du jetzt umschalten, ob eine Kopie in deiner Aufgabenliste zum Weiterbearbeiten erhalten bleiben soll (standardmäßig aktiviert, mit einem Hilfedialog zur Erklärung). Dabei wird der Fortschritt erledigter Unteraufgaben synchronisiert und bereits bearbeitete oder abgeschlossene Kopien bleiben geschützt.
+
+**🐛 Fehlerbehebungen**
+
+1. Problem behoben, bei dem das Wechseln von Listen oder Abschließen wiederkehrender Aufgaben Titel oder Aufgabenanzahl von Startbildschirm-Widgets aus dem Takt bringen konnte; zudem wurden Widget-Aktualisierung, Startreaktion und Stabilität von Hintergrund-Broadcasts auf einigen vivo-Geräten verbessert.
+2. Die lokale API (URL Scheme / ContentProvider) gibt bei autorisierten Abfragen nun auch Gegenstands-Nutzungseffekte und Aufgabenhintergründe zurück, damit externe Integrationen beim Bearbeiten von Aufgaben, Gegenständen oder Erfolgen keine bestehenden Daten versehentlich überschreiben.
+3. Problem in der Ansicht für benutzerdefinierte Erfolgskategorien behoben, bei dem ein erneutes Tippen unmittelbar nach der Rückkehr ignoriert werden konnte.
+4. Das Erzeugen fehlender Emoji-Symbole und die Dateiauflösung für Fähigkeiten, Shop-Gegenstände und Erfolge wurden in den Hintergrund verlagert, um Einfrieren oder ANRs beim Scrollen von Listen, Öffnen von Detaildialogen oder Anzeigen von Symbolvorschauen zu verhindern.
 
 **v1.109.5 (2026/12/14)**
 

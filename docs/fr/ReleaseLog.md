@@ -8,7 +8,7 @@
 
 | Plateforme        | Version                | Date de mise à jour         |
 | :---------------- |:-----------------------|:----------------------------|
-| LifeUp-Android    | v1.109.5              | 2026/12/14                  |
+| LifeUp-Android    | v1.109.6              | 2026/12/23                  |
 | LifeUp-iOS        | voir [feature/ulives] | 🎉App alternative disponible |
 | LifeUp-Desktop    | v1.2.0                 | 2025/01/01                  |
 | LifeUp Cloud(SDK) | v3.0.5                 | 2026/11/09                  |
@@ -18,6 +18,20 @@
 <!-- tabs:start -->
 
 ### **LifeUp-Android**
+
+**v1.109.6 (2026/12/23)**
+
+**✨ Fonctionnalités**
+
+1. La boîte de dialogue des tâches en retard permet désormais de déplier et replier les sous-tâches, de cocher ou d’annuler des sous-tâches historiques avant de confirmer, et d’afficher séparément les récompenses en EXP, pièces et objets de chaque sous-tâche.
+2. Lorsque vous conservez une tâche locale ponctuelle en retard, vous pouvez désormais choisir de garder ou non une copie dans votre liste de tâches pour continuer à la réaliser (activé par défaut, avec une fenêtre d’aide explicative), tout en synchronisant la progression des sous-tâches terminées et en préservant les copies déjà modifiées ou terminées.
+
+**🐛 Corrections**
+
+1. Correction d’un problème où changer de liste ou terminer des tâches récurrentes pouvait désynchroniser le titre ou le compteur des widgets d’écran d’accueil, avec une amélioration du rafraîchissement des widgets, de la réactivité au démarrage et de la stabilité des diffusions en arrière-plan sur certains appareils vivo.
+2. Amélioration de l’API locale (URL Scheme / ContentProvider) pour inclure les effets d’utilisation d’objets et les arrière-plans de tâches lors des requêtes autorisées, évitant que des intégrations externes n’écrasent par erreur des données existantes lors de la modification de tâches, d’objets ou de succès.
+3. Correction d’un problème sur l’écran des catégories de succès personnalisées où appuyer de nouveau juste après un retour pouvait être ignoré.
+4. Déplacement en arrière-plan de la génération des icônes Emoji manquantes et de la résolution de fichiers pour les compétences, les objets de la boutique et les succès, évitant les blocages ou ANR lors du défilement des listes, de l’ouverture des fenêtres de détails ou de l’aperçu des icônes.
 
 **v1.109.5 (2026/12/14)**
 
