@@ -1,6 +1,6 @@
 # Справочник HTTP API :id=http-query-reference
 
-**2026-12-29 / LifeUp 1.109.6 / Cloud 4.0.0** — Ветка разработки. Сначала проверьте `/info`. В версии `3.0.8` поведение не изменилось.
+**2027-01-02 / LifeUp 1.109.7 / Cloud 4.0.0** — Ветка разработки. Сначала проверьте `/info`. В версии `3.0.8` поведение не изменилось.
 
 Здесь описаны параметры запросов LifeUp Cloud и полные модели HTTP-ответов. Установку, авторизацию и подключение начните с [LifeUp Cloud](/guide/api_cloud). Новые эндпоинты журналов требуют LifeUp **1.106.0+** и LifeUp Cloud **3.0.0+**; установленные версии можно узнать через `/info`. Справочник описывает контракты текущего исходного кода и не подтверждает доступность в определённом релизе.
 
@@ -21,7 +21,7 @@
 | EXP / монеты | `GET /exp_records`, `GET /coin_records` | [Параметры и модели журналов](#reward-journals) |
 | Другие записи | `GET /pomodoro_records`, `GET /inventory_records`, `GET /step_records` | [Помидоры](#get-pomodoro-records), [инвентарь](#get-inventory-records), [шаги](#get-step-records) |
 | Уровни / статистика | `GET /level_defines`, `GET /statistics` | [Уровни](#get-level-defines), [статистика](#get-statistics) |
-| Приложение / баланс | `GET /info`, `GET /coin` | [Информация о версии](#get-info), [монеты](#get-coin) |
+| Приложение / баланс | `GET /info`, `GET /lifeup_status`, `GET /coin` | [Информация о версии / Состояние LifeUp](#get-info), [монеты](#get-coin) |
 | Вызов действий | `GET` / `POST /api`, `GET` / `POST /api/contentprovider` | [Мост вызовов](#invoke-api); прикладные методы описаны в [каталоге URL Scheme](/guide/api) |
 | Файлы / резервные копии | `GET /files/{url}`, `POST /files/upload`, `GET /data/export`, `POST /data/import` | [Файлы](#files-download), [передача резервных копий](#files-backup) |
 | События | `GET /events`, WebSocket `/events` | [Опрос и события в реальном времени](#get-events) |
@@ -110,7 +110,7 @@ Cloud публикует `_lifeup._tcp` через mDNS. Поле TXT `port` с�
 | `/feelings` | Серверные `offset` / `limit` | Нет | См. [впечатления](#get-feelings) |
 | `/pomodoro_records`, `/coin_records`, `/inventory_records`, `/exp_records`, `/step_records` | Серверные `offset` / `limit` | `time_range_start` / `time_range_end` | См. разделы соответствующих эндпоинтов ниже |
 | `/statistics` | Нет; один объект | `time_range_start` / `time_range_end` | Агрегирующий запрос |
-| `/coin`, `/info` | Нет; один объект | Нет | Запрос единственного объекта |
+| `/coin`, `/info`, `/lifeup_status` | Нет; один объект | Нет | Запрос единственного объекта |
 
 Для конечных точек с пагинацией значения HTTP по умолчанию — `offset=0` и `limit=100`. В общем цикле пагинации используйте неотрицательное смещение и размер страницы `1..100`. Мост HTTP не применяет ограничение MCP `1..100`, а нижележащие провайдеры могут вводить другие ограничения; сверяйтесь с эффективным размером страницы и правилами проверки каждой конечной точки.
 
@@ -931,12 +931,14 @@ GET /pomodoro_records?time_range_start=1700000000000&time_range_end=170008640000
 
 `pomodoro.include_start` — Влияет только на записи концентрации в допустимом диапазоне. По умолчанию начало исключено, при включении опции оно учитывается. `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
 
+`activity` — Необязательная сводка активности за период из восьми показателей активности. Если она присутствует, всегда использует диапазон `[start, end]` с включёнными границами независимо от `include_start` и исключает удалённые записи. Значения — валовые количества в единицах, а не число событий; положительные и отрицательные потоки не суммируются. `expGained` и `expLost` — записанные значения журнала EXP, а не текущий баланс характеристик; исторические начисления, разделённые более чем на три характеристики, могут перекрываться. Каждое поле — знаковое 64-битное целое. Старые версии приложения или облака могут опустить `activity` или вернуть `null`; `0` означает известный ноль.
+
 ```text
 GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
 ```
 
 ```json
-{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
+{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10,"activity":{"expGained":120,"expLost":10,"itemsGained":4,"itemsPurchased":2,"itemsFromLootBoxes":1,"itemsUsed":1,"itemsInSynthesis":1,"boxesOpened":1}}}
 ```
 
 ### Statistics :id=model-statistics
@@ -957,6 +959,16 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 | `companionDays` | integer | Дни сопровождения за всё время. |
 | `interestChanged` | integer | Статистика изменения монет от процентов. |
 | `coinPurchaseConsumed` | integer | Статистика расхода монет на покупки. |
+| `activity` | объект или null | Необязательная сводка активности за период; если присутствует, использует диапазон `[start, end]` с включёнными границами независимо от `include_start` и исключает удалённые записи. Старые версии приложения/облака могут её опустить или вернуть `null`; `0` означает известный ноль. |
+| `activity.expGained` | integer | Валовый прирост EXP по журналу за диапазон; не текущий баланс характеристик. Исторические начисления, разделённые более чем на три характеристики, могут перекрываться. |
+| `activity.expLost` | integer | Валовая потеря EXP по журналу за диапазон. |
+| `activity.itemsGained` | integer | Валовое положительное количество предметов (все источники поступления) за диапазон; единицы, а не события. |
+| `activity.itemsPurchased` | integer | Положительные единицы из покупок; подмножество `itemsGained`, не суммируйте повторно. |
+| `activity.itemsFromLootBoxes` | integer | Положительные единицы из открытия лутбоксов; подмножество `itemsGained`, не суммируйте повторно. |
+| `activity.itemsUsed` | integer | Единицы, израсходованные прямым использованием. |
+| `activity.itemsInSynthesis` | integer | Единицы, израсходованные как ингредиенты синтеза. |
+| `activity.boxesOpened` | integer | Открытые лутбоксы, учитываются как поток уменьшения. |
+| `coinIconUri` | string or `null` | Необязательный URI пользовательского значка монеты. Получите его через `/files/{url}`. Если он недоступен, используйте стандартный значок. |
 
 ## Информация о приложении и баланс монет :id=get-info
 
@@ -965,6 +977,20 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 ```json
 {"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example","capabilities":["history.search","cloud.batch_results"]}}
 ```
+
+`GET /lifeup_status` (Cloud 4.0.0) — Без параметров. Если Cloud требует токен, передайте его в `Authorization` без `Bearer`. При отсутствии или неверном значении токена Cloud возвращает HTTP `401`. Старые версии Cloud могут вернуть HTTP `404`. Эти коды не обозначают состояние LifeUp. Заголовок ответа: `Cache-Control: no-store`.
+
+```json
+{"code":200,"message":"success","data":{"status":"ready"}}
+```
+
+`data.status`:
+
+- `ready` — Cloud получил положительный код версии LifeUp.
+- `check_authorization` — Провайдер вернул курсор `null`. Проверьте разрешение на чтение. Это не доказывает, что в доступе отказано.
+- `not_running` — Провайдер LifeUp недоступен.
+- `not_installed` — LifeUp не найден на телефоне.
+- `unknown` — Проверка не удалась или код версии не больше нуля.
 
 ### Info :id=model-info
 

@@ -1,6 +1,6 @@
 # HTTP API başvurusu :id=http-query-reference
 
-**2026-12-29 / LifeUp 1.109.6 / Cloud 4.0.0** — Geliştirme dalı. Önce `/info` yanıtına bakın. `3.0.8` sürümünde önceki davranış korunur.
+**2027-01-02 / LifeUp 1.109.7 / Cloud 4.0.0** — Geliştirme dalı. Önce `/info` yanıtına bakın. `3.0.8` sürümünde önceki davranış korunur.
 
 LifeUp Cloud istek parametreleri ve tam HTTP yanıt modelleri için bu başvuruyu kullanın. Kurulum, yetkilendirme ve bağlantı adımları için [LifeUp Cloud](/guide/api_cloud) ile başlayın. Yeni işlem günlüğü uç noktaları LifeUp **1.106.0+** ve LifeUp Cloud **3.0.0+** gerektirir; yüklü sürümleri `/info` ile belirleyin. Bu başvuru geçerli kaynak kodu sözleşmelerini açıklar; belirli bir sürümde kullanılabilirliği kanıtlamaz.
 
@@ -21,7 +21,7 @@ LifeUp Cloud istek parametreleri ve tam HTTP yanıt modelleri için bu başvuruy
 | EXP / para | `GET /exp_records`, `GET /coin_records` | [İşlem günlüğü parametreleri ve modelleri](#reward-journals) |
 | Diğer kayıtlar | `GET /pomodoro_records`, `GET /inventory_records`, `GET /step_records` | [Pomodoro](#get-pomodoro-records), [envanter](#get-inventory-records), [adımlar](#get-step-records) |
 | Seviyeler / istatistikler | `GET /level_defines`, `GET /statistics` | [Seviyeler](#get-level-defines), [istatistikler](#get-statistics) |
-| Uygulama / bakiye | `GET /info`, `GET /coin` | [Sürüm bilgisi](#get-info), [para sonucu](#get-coin) |
+| Uygulama / bakiye | `GET /info`, `GET /lifeup_status`, `GET /coin` | [Sürüm bilgisi / LifeUp durumu](#get-info), [para sonucu](#get-coin) |
 | Eylem çağırma | `GET` / `POST /api`, `GET` / `POST /api/contentprovider` | [Çağrı köprüsü](#invoke-api); iş yöntemleri [URL Scheme kataloğunda](/guide/api) bulunur |
 | Dosyalar / yedekler | `GET /files/{url}`, `POST /files/upload`, `GET /data/export`, `POST /data/import` | [Dosyalar](#files-download), [yedek aktarımı](#files-backup) |
 | Olaylar | `GET /events`, WebSocket `/events` | [Yoklama ve canlı olaylar](#get-events) |
@@ -110,7 +110,7 @@ Sayfalama her listenin özelliği değil, uç noktanın sunduğu bir yetenektir.
 | `/feelings` | Sunucu tarafında `offset` / `limit` | Hayır | [Duygulara](#get-feelings) bakın |
 | `/pomodoro_records`, `/coin_records`, `/inventory_records`, `/exp_records`, `/step_records` | Sunucu tarafında `offset` / `limit` | `time_range_start` / `time_range_end` | Aşağıdaki ilgili uç nokta bölümlerine bakın |
 | `/statistics` | Yok; tek nesne | `time_range_start` / `time_range_end` | Toplu sorgu |
-| `/coin`, `/info` | Yok; tek nesne | Yok | Tekil kaynak sorgusu |
+| `/coin`, `/info`, `/lifeup_status` | Yok; tek nesne | Yok | Tekil kaynak sorgusu |
 
 Sayfalı uç noktaların HTTP varsayılanları `offset=0` ve `limit=100` değerleridir. Ortak bir sayfalama döngüsü için negatif olmayan offset ve `1..100` aralığında sayfa boyutları kullanın. HTTP köprüsü MCP'nin `1..100` sınırını uygulamaz; alttaki sağlayıcılar başka sınırlar uygulayabilir. Her uç noktanın etkili sayfa boyutu ve doğrulama notlarına bakın.
 
@@ -931,12 +931,14 @@ Bozuk seviye JSON'u şu anda tüm isteği başarısız kılmak yerine boş `leve
 
 `pomodoro.include_start` — Yalnızca geçerli aralıktaki odak kayıtlarını etkiler. Başlangıç varsayılan olarak hariçtir, seçenek açıldığında dahil edilir. `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
 
+`activity` — Sekiz etkinlik ölçütünü içeren isteğe bağlı dönem etkinlik özeti. Bulunduğunda `include_start` değerinden bağımsız olarak her zaman iki ucu dahil `[start, end]` aralığını kapsar ve silinmiş kayıtları hariç tutar. Değerler olay sayısı değil, brüt birim miktarlarıdır ve artan ile azalan akışlar toplanmaz. `expGained` ve `expLost` kayıt defterine yazılan EXP değerleridir, mevcut özellik EXP bakiyesi değildir; geçmişte üçten fazla özelliğe bölünen kazanımlar çakışabilir. Her alan işaretli 64 bit tam sayıdır. Eski uygulama veya bulut sürümleri `activity` alanını atlayabilir ya da `null` döndürebilir; `0` bilinen sıfırı ifade eder.
+
 ```text
 GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
 ```
 
 ```json
-{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
+{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10,"activity":{"expGained":120,"expLost":10,"itemsGained":4,"itemsPurchased":2,"itemsFromLootBoxes":1,"itemsUsed":1,"itemsInSynthesis":1,"boxesOpened":1}}}
 ```
 
 ### Statistics :id=model-statistics
@@ -957,6 +959,16 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 | `companionDays` | integer | Tüm süre içindeki eşlik günleri. |
 | `interestChanged` | integer | Faiz para değişimi istatistiği. |
 | `coinPurchaseConsumed` | integer | Satın almada harcanan para istatistiği. |
+| `activity` | nesne veya null | İsteğe bağlı dönem etkinlik özeti; varsa `include_start` değerinden bağımsız olarak iki ucu dahil `[start, end]` kullanır ve silinmiş kayıtları hariç tutar. Eski uygulama veya bulut sürümleri atlayabilir ya da `null` döndürebilir; `0` bilinen sıfırdır. |
+| `activity.expGained` | integer | Aralıkta kayıt defterine kazanım olarak yazılan brüt EXP; mevcut özellik bakiyesi değildir. Geçmişte üçten fazla özelliğe bölünen kazanımlar çakışabilir. |
+| `activity.expLost` | integer | Aralıkta kayıt defterine kayıp olarak yazılan brüt EXP. |
+| `activity.itemsGained` | integer | Aralıktaki tüm artış kaynaklarından brüt pozitif eşya birimi; olay değil, birim. |
+| `activity.itemsPurchased` | integer | Satın almalardan gelen pozitif birimler; `itemsGained` alt kümesidir, tekrar toplamayın. |
+| `activity.itemsFromLootBoxes` | integer | Ganimet Kutusu açılışlarından gelen pozitif birimler; `itemsGained` alt kümesidir, tekrar toplamayın. |
+| `activity.itemsUsed` | integer | Doğrudan kullanımla tüketilen birimler. |
+| `activity.itemsInSynthesis` | integer | Sentez girdisi olarak tüketilen birimler. |
+| `activity.boxesOpened` | integer | Açılan kutular, azalma akışı olarak sayılır. |
+| `coinIconUri` | string or `null` | Özel para simgesinin isteğe bağlı içerik URI’si. `/files/{url}` üzerinden okuyun. Kullanılamıyorsa varsayılan simgeyi kullanın. |
 
 ## Uygulama bilgisi ve para bakiyesi :id=get-info
 
@@ -965,6 +977,20 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 ```json
 {"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example","capabilities":["history.search","cloud.batch_results"]}}
 ```
+
+`GET /lifeup_status` (Cloud 4.0.0) — Parametre yoktur. Cloud belirteç gerektiriyorsa belirteci `Authorization` başlığında `Bearer` olmadan gönderin. Eksik veya geçersiz belirteç HTTP `401` yanıtına yol açar. Eski Cloud sürümleri HTTP `404` döndürebilir. Bu kodlar LifeUp durumunu göstermez. Yanıt başlığı: `Cache-Control: no-store`.
+
+```json
+{"code":200,"message":"success","data":{"status":"ready"}}
+```
+
+`data.status`:
+
+- `ready` — Cloud, LifeUp sürüm kodunu okudu ve değer sıfırdan büyük.
+- `check_authorization` — Sağlayıcı `null` imleç döndürdü. Okuma iznini kontrol edin. Bu sonuç iznin reddedildiğini kanıtlamaz.
+- `not_running` — LifeUp sağlayıcısına erişilemiyor.
+- `not_installed` — Telefonda LifeUp bulunamadı.
+- `unknown` — Kontrol başarısız oldu veya sürüm kodu sıfırdan büyük değil.
 
 ### Info :id=model-info
 

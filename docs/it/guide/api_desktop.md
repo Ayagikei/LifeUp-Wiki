@@ -42,11 +42,12 @@ Scorri le immagini in orizzontale e fai clic per ingrandirle. Gli esempi sono in
 
 ### Avviare Steam con un buono :id=desktop_effects
 
-1. Nell’**Inventario**, seleziona **Usa** sul buono per giocare su Steam.
-2. In **Effetti desktop**, fai clic su **Aggiungi effetto** o **Modifica**. Scegli l’app Steam installata su questo computer e aggiungi un **conto alla rovescia di 30 minuti**.
-3. **Prova** esegue davvero gli effetti senza consumare il buono. Salva le impostazioni in locale, verifica gli effetti e conferma con **Usa**.
+Nel **Negozio**, crea o modifica un buono Steam e apri la scheda **Effetti desktop**. Aggiungi l’azione per aprire un’app, scegli l’installazione di Steam su questo computer e aggiungi un conto alla rovescia di `30` minuti. Le frecce cambiano l’ordine. **Prova** esegue davvero l’azione, quindi Steam si apre su questo computer, ma il buono non viene consumato. Poi **salva** l’oggetto intero e, se serve, acquistane uno. Se vuoi aprire Steam solo sul computer, lascia vuoto l’effetto URL sul telefono.
 
-Puoi configurarli anche nella finestra di acquisto del **Negozio**. Il solo acquisto non li attiva mai. Gli effetti si attivano una volta per ogni utilizzo confermato su questo computer, anche con più buoni insieme. Usare il buono sul telefono o su un altro computer non li attiva qui. Gli effetti sul telefono restano attivi: evita di aprire due volte lo stesso URL.
+1. Nell’**Inventario**, seleziona **Usa** sul buono. Si apre solo una finestra di conferma senza consumarlo; gli effetti desktop sono mostrati in sola lettura.
+2. Controlla quantità ed effetti, poi fai clic su **Usa**. Dopo la conferma dell’utilizzo da parte del telefono, Steam si apre sul computer e parte il conto alla rovescia. Allo scadere senti un suono e vedi un promemoria. Il gioco resta aperto.
+
+Il solo acquisto non attiva mai gli effetti. Gli effetti si attivano una volta per ogni utilizzo confermato su questo computer, anche con più buoni insieme. Usare il buono sul telefono o su un altro computer non li attiva qui. Gli effetti sul telefono restano attivi: evita di aprire due volte lo stesso URL.
 
 Aggiorna LifeUp e LifeUp Cloud per consentire a `item.profile_guard` di associare le impostazioni locali al profilo e all’oggetto corretti. Le funzioni di base restano disponibili nelle versioni precedenti. Il conto alla rovescia è indipendente dal Pomodoro del telefono. Tieni aperto LifeUp Desktop fino alla fine.
 
@@ -54,7 +55,7 @@ Un buono studio può aprire un’app locale, una pagina HTTP(S), un file, una ca
 
 ### Dopo un compito :id=desktop_activity
 
-Controlla i livelli degli attributi o sfoglia il negozio per acquistare oggetti. In **Riflessioni**, visualizza le foto a grandezza naturale o esporta le voci in Markdown. Se i dati non si caricano, verifica che i dispositivi siano sulla stessa rete Wi-Fi e che il servizio LifeUp Cloud sia attivo.
+Controlla i livelli degli attributi o sfoglia il negozio per acquistare oggetti. In **Riflessioni**, visualizza le foto a grandezza naturale o esporta le voci in Markdown. Le **Impostazioni** presentano le funzioni per computer, inclusa un’azione esplicita che apre il repository pubblico per la personalizzazione assistita dall’IA ai sensi della [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE); non vengono inviate credenziali né dati utente. Le statistiche mostrano la percentuale di attività completate e il tempo di concentrazione nel periodo scelto, oltre a grafici di attività facoltativi quando supportati: barre etichettate di guadagno/perdita EXP con il netto, e un grafico ad anello delle fonti degli oggetti con legenda testuale per i guadagni e quantità di consumo separate. Il totale dei giorni non dipende dal periodo selezionato. Se i dati non si caricano, verifica che i dispositivi siano sulla stessa rete Wi-Fi e che il servizio LifeUp Cloud sia attivo.
 
 <br/>
 

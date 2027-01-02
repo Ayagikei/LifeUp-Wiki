@@ -3,15 +3,15 @@
 <p align="center">¡Crea posibilidades infinitas!</p>
 
 > [!NOTE]
-> **2026-12-31** Estos cambios están en desarrollo en las ramas de LifeUp 1.109.6 y LifeUp Cloud 4.0.0. La disponibilidad varía según el canal. Consulta primero la matriz de cadenas `capabilities` de `GET /info`. Si una versión anterior omite una función, conserva el valor original. No hagas pruebas de escritura. Repite la consulta al cambiar de teléfono o al volver a conectarte.
+> **2027-01-02** Estos cambios están en desarrollo en las ramas de LifeUp 1.109.7 y LifeUp Cloud 4.0.0. La disponibilidad varía según el canal. Consulta primero la matriz de cadenas `capabilities` de `GET /info`. Si una versión anterior omite una función, conserva el valor original. No hagas pruebas de escritura. Repite la consulta al cambiar de teléfono o al volver a conectarte.
 
 ?> En la versión v1.90, `LifeUp` ha abierto diversas interfaces funcionales, y se da la bienvenida a cualquier integración con aplicaciones externas. <br/>También ofrece el efecto «URL» para los objetos de la Tienda, y los usuarios pueden usar directamente los objetos para llamar a aplicaciones externas o a la interfaz de `LifeUp`. <br/>Estas funciones pueden dar a tu `LifeUp` posibilidades ilimitadas, pero también requieren un poco de comprensión y capacidad práctica.
 
-**Última actualización: 2026/12/31**
+**Última actualización: 2027/01/02**
 
-Los parámetros y definiciones de la API en este documento se basan en la versión **v1.109.6 (in development)**.
+Los parámetros y definiciones de la API en este documento se basan en la versión **v1.109.7 (in development)**.
 
-Asegúrate de que tu aplicación esté actualizada a **v1.109.6 (in development)** antes de usar la API más reciente.
+Asegúrate de que tu aplicación esté actualizada a **v1.109.7 (in development)** antes de usar la API más reciente.
 
 La actualización se despliega gradualmente a través de Google Play; si aún no la has recibido, ten paciencia, llegará pronto.
 
@@ -605,6 +605,8 @@ Efecto de abrir caja:
 
 **Descripción:** Crea una Tarea directamente
 
+Al crear una tarea negativa (`task_type=2`), la API fija `coin_penalty_factor` y `exp_penalty_factor` en `1`, aunque la solicitud o la plantilla especifiquen `0` u otro valor.
+
 **Ejemplo:**
 [lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin](lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin)
 
@@ -936,6 +938,8 @@ En repeticiones mensuales o anuales, el cambio de fecha se aplica a los ciclos s
 **Nombre del método:** task_template
 
 **Descripción:** Gestiona plantillas y previsualiza o crea tareas a partir de ellas.
+
+Si la plantilla calcula la experiencia automáticamente y el teléfono no oculta el cálculo automático de recompensas, `method=apply` recalcula la experiencia según la importancia, la dificultad y el número de atributos disponibles seleccionados sin duplicados. Al crear tareas negativas, ambos factores de penalización son siempre `1`.
 
 **Ejemplos:**
 
@@ -1395,6 +1399,8 @@ Usa la URI de una carga de Cloud LifeUp con permiso de lectura. La imagen debe p
 
 **Descripción:** Usa un Objeto especificado.
 
+`error_code=provider_only` — Cualquier parámetro de verificación requiere una llamada autorizada mediante ContentProvider.
+
 **Ejemplo:**
 
 - Abrir una caja de monedas: [lifeup://api/use_item?name=coin_box&use_times=1](lifeup://api/use_item?name=coin_box&use_times=1)
@@ -1592,6 +1598,8 @@ segundo plano; cuando eso ocurre, LifeUp no recibe ninguna llamada a la API y no
 
 **Descripción:** Añade un registro de temporización de tomates
 
+`error_code=save_failed` — No se pudo guardar el nuevo registro de Pomodoro.
+
 **Ejemplo:**
 
 - Añadir un registro de temporización de 25 minutos (1500000 ms) asociado a una Tarea cuyo nombre contiene learning: [lifeup://api/add_pomodoro?task_name=learning&duration=1500000](lifeup://api/add_pomodoro?task_name=learning&duration=1500000)
@@ -1629,6 +1637,8 @@ Repetir la misma solicitud con el mismo `client_record_id` devuelve el resultado
 > **Nombre del método:** edit_pomodoro
 
 **Descripción:** Solo edita registros existentes. Si falta el registro, devuelve `entity_not_found`. Conserva los tiempos y vínculos omitidos.
+
+`error_code=save_failed` — No se pudo actualizar o eliminar el registro, o guardar el cambio de tarea vinculada.
 
 **Ejemplo:**
 
@@ -2072,6 +2082,8 @@ Edita la lista, los ingredientes, los productos y las cantidades como en la app.
 
 **Descripción:** Solo Content Provider. Cada exportación crea un ZIP distinto y da acceso de lectura al solicitante real. `callingPackage` no cambia el destinatario. Copia el archivo cuanto antes.
 
+`error_code=backup_failed` — No se pudo crear la copia de seguridad. No se devuelve `backup_file_uri`.
+
 | Parámetro      | Significado        | Valores          | Ejemplo | Obligatorio | Notas                                         |
 | ------------- | -------------- | --------------- | ------- | -------- | --------------------------------------------- |
 | withMedia     | Incluir archivos multimedia | true or false | true    | No       | Si se incluyen archivos multimedia (imágenes, efectos de sonido, etc.) en la copia de seguridad<br/>Por defecto true |
@@ -2134,6 +2146,8 @@ Comprueba primero que `capabilities` de `/info` incluya `backup.options`. Por de
 **Nombre del método:** achievement
 
 **Descripción:** Añadir o editar Logros personalizados y subcategorías de Logros
+
+`error_code=save_failed` — No se pudo actualizar o eliminar el logro.
 
 **Ejemplos:**
 
@@ -2447,6 +2461,8 @@ Se validan todos los parámetros antes de guardar. Los factores deben ser finito
 **Nombre del método:** query
 
 **Descripción:** parámetros de consulta
+
+`error_code=provider_only` — `query?key=profile` requiere una llamada autorizada mediante ContentProvider.
 
 **Ejemplo:** - Consultar el número actual de monedas: [lifeup://api/query?key=coin](lifeup://api/query?key=coin)
 - Consultar el interruptor de eventos broadcast: [lifeup://api/query?key=broadcast](lifeup://api/query?key=broadcast) → `{enabled}`
@@ -2927,6 +2943,7 @@ Usar `Sin acción` + `Valor de retorno por broadcast` puede lograr este efecto d
 | item_id    | id de Objeto      | 1                 |
 | name       | nombre de Objeto    | Break 10 branches |
 | amount     | cantidad usada | 1                 |
+| inventory_record_id | ID opcional del registro de inventario guardado (Long; se incluye si es > 0). Permite identificar el mismo registro con `resCode = 1` en `GET /inventory_records` para recuperar registros faltantes o eliminar duplicados. Se omite en versiones anteriores o si no está disponible. | 42 |
 
 ### Síntesis completada
 

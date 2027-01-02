@@ -42,11 +42,12 @@ Deslize para o lado e clique nas imagens para ampliá-las. Os exemplos estão em
 
 ### Abrir o Steam com um vale :id=desktop_effects
 
-1. No **Inventário**, selecione **Usar** no vale para jogar no Steam.
-2. Em **Efeitos no computador**, clique em **Adicionar efeito** ou **Editar**. Selecione o aplicativo do Steam instalado neste computador e adicione uma **contagem regressiva de 30 minutos**.
-3. **Testar** executa os efeitos de verdade sem gastar o vale. Salve as configurações neste computador, confira os efeitos e confirme em **Usar**.
+Na **Loja**, crie ou edite um vale do Steam e abra a aba **Efeitos no computador**. Adicione a ação de abrir um aplicativo, selecione a instalação do Steam neste computador e adicione uma contagem regressiva de `30` minutos. Use as setas para mudar a ordem. **Testar** executa a ação de verdade, então o Steam abre neste computador, mas o vale não é gasto. Depois **salve** o item inteiro e compre um se precisar. Se você só quer abrir o Steam no computador, deixe o efeito de URL no celular sem configurar.
 
-Você também pode configurar os efeitos na janela de compra da **Loja**. Só comprar não ativa os efeitos. Eles são executados uma vez por uso confirmado neste computador, mesmo que você use vários vales de uma só vez. Usar o vale no celular ou em outro computador não ativa nada aqui. Os efeitos do celular continuam funcionando, então evite abrir a mesma URL duas vezes.
+1. No **Inventário**, selecione **Usar** no vale. Isso abre apenas uma janela de confirmação, sem gastar o vale; os efeitos no computador aparecem somente para leitura.
+2. Confira a quantidade e os efeitos e clique em **Usar**. Assim que o celular confirmar o uso, o Steam abre no computador e a contagem regressiva começa. Quando o tempo acabar, você ouve um som e vê um lembrete. O jogo continua aberto.
+
+Só comprar não ativa os efeitos. Eles são executados uma vez por uso confirmado neste computador, mesmo que você use vários vales de uma só vez. Usar o vale no celular ou em outro computador não ativa nada aqui. Os efeitos do celular continuam funcionando, então evite abrir a mesma URL duas vezes.
 
 Atualize o LifeUp e o LifeUp Cloud para que `item.profile_guard` vincule as configurações locais ao perfil e ao item corretos. As funções básicas continuam disponíveis nas versões anteriores. A contagem regressiva é independente do Pomodoro do celular. Mantenha o LifeUp Desktop aberto até o fim.
 
@@ -54,7 +55,7 @@ Um vale de estudo pode abrir um aplicativo local, uma página HTTP(S), um arquiv
 
 ### Depois de concluir uma tarefa :id=desktop_activity
 
-Confira os níveis dos atributos ou explore a loja para comprar itens. Em **Reflexões**, veja as fotos em tamanho original ou exporte os registros em Markdown. Se os dados não carregarem, confira se os dois dispositivos estão na mesma rede Wi-Fi e se o serviço do LifeUp Cloud está ativo.
+Confira os níveis dos atributos ou explore a loja para comprar itens. Em **Reflexões**, veja as fotos em tamanho original ou exporte os registros em Markdown. Em **Configurações**, conheça as funções do computador, incluindo uma ação explícita que abre o repositório público para personalização assistida por IA conforme a [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE); nenhuma credencial ou dado do usuário é enviado. As estatísticas mostram a taxa de conclusão de tarefas e o tempo de foco no período selecionado, além de gráficos opcionais de atividade quando compatíveis: barras rotuladas de ganho/perda de EXP com o líquido, e um gráfico de rosca das origens de itens com legenda textual para ganhos e quantidades de consumo separadas. Os dias acumulados não mudam com o filtro de datas. Se os dados não carregarem, confira se os dois dispositivos estão na mesma rede Wi-Fi e se o serviço do LifeUp Cloud está ativo.
 
 <br/>
 

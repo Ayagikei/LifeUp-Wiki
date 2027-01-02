@@ -42,11 +42,12 @@ Desliza las imágenes hacia los lados y haz clic para ampliarlas. Los ejemplos e
 
 ### Abrir Steam con un vale :id=desktop_effects
 
-1. En el **Inventario**, selecciona **Usar** en tu vale para jugar en Steam.
-2. En **Efectos de escritorio**, pulsa **Añadir efecto** o **Editar**. Elige la aplicación de Steam instalada en este ordenador y añade una **cuenta atrás de 30 minutos**.
-3. **Probar** ejecuta los efectos de verdad sin gastar el vale. Guarda los ajustes en este ordenador, revisa los efectos y confirma con **Usar**.
+En la **Tienda**, crea o edita un vale de Steam y abre la pestaña **Efectos de escritorio**. Añade la acción de abrir una aplicación, elige la instalación de Steam en este ordenador y añade una cuenta atrás de `30` minutos. Usa las flechas para cambiar el orden. **Probar** ejecuta la acción de verdad, así que Steam se abre en este ordenador, pero no gasta el vale. Después **Guarda** el objeto completo y compra uno si lo necesitas. Si solo quieres que Steam se abra en tu ordenador, deja sin configurar el efecto de URL del teléfono.
 
-También puedes configurarlos en la ventana de compra de la **Tienda**. Comprar por sí solo nunca los activa. Se ejecutan una vez por cada uso confirmado en este ordenador, aunque uses varios vales a la vez. Usarlos en el teléfono u otro ordenador no activa nada aquí. Los efectos del teléfono se mantienen, así que evita abrir la misma URL dos veces.
+1. En el **Inventario**, selecciona **Usar** en el vale. Solo se abre una ventana de confirmación sin gastarlo; los efectos de escritorio se muestran en modo de solo lectura.
+2. Revisa la cantidad y los efectos y pulsa **Usar**. Cuando el teléfono confirme el uso, el ordenador abrirá Steam e iniciará la cuenta atrás. Al terminar oirás un sonido y verás un recordatorio. El juego sigue abierto.
+
+Comprar por sí solo nunca ejecuta los efectos. Se ejecutan una vez por cada uso confirmado en este ordenador, aunque uses varios vales a la vez. Usarlos en el teléfono u otro ordenador no activa nada aquí. Los efectos del teléfono se mantienen, así que evita abrir la misma URL dos veces.
 
 Actualiza LifeUp y LifeUp Cloud para que `item.profile_guard` vincule los ajustes locales al perfil y al objeto correctos. Las versiones anteriores conservan las funciones básicas. La cuenta atrás es independiente del Pomodoro del teléfono. Mantén LifeUp Desktop abierto hasta que termine.
 
@@ -54,7 +55,7 @@ Un vale de estudio puede abrir una aplicación local, una página HTTP(S), un ar
 
 ### Al terminar una tarea :id=desktop_activity
 
-Consulta los niveles de tus atributos o explora la tienda para comprar objetos. En **Reflexiones**, abre las fotos a tamaño completo o exporta tus entradas a Markdown. Si no se cargan los datos, comprueba que ambos dispositivos estén en la misma red Wi-Fi y que el servicio de LifeUp Cloud esté activo.
+Consulta los niveles de tus atributos o explora la tienda para comprar objetos. En **Reflexiones**, abre las fotos a tamaño completo o exporta tus entradas a Markdown. En **Ajustes** encontrarás las funciones de escritorio, incluida una acción explícita que abre el repositorio público para personalización asistida por IA bajo [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE); no se envían credenciales ni datos del usuario. El resumen muestra la tasa de tareas completadas y el tiempo de concentración del período elegido, además de gráficos opcionales de actividad cuando son compatibles: barras etiquetadas de ganancia/pérdida de EXP con el neto, y un gráfico de anillo de fuentes de objetos con leyenda de texto para las ganancias y cantidades de consumo separadas. Los días acumulados no cambian al filtrar por fecha. Si no se cargan los datos, comprueba que ambos dispositivos estén en la misma red Wi-Fi y que el servicio de LifeUp Cloud esté activo.
 
 <br/>
 

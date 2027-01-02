@@ -42,11 +42,12 @@ Seitwärts wischen oder scrollen, zum Vergrößern auf ein Bild klicken. Die Bei
 
 ### Steam mit einem Gutschein starten :id=desktop_effects
 
-1. Wähle im **Inventar** bei deinem Steam-Spielgutschein **Verwenden**.
-2. Klicke unter **Desktop-Effekte** auf **Effekt hinzufügen** oder **Bearbeiten**. Wähle die lokale Steam-App und füge einen **30-Minuten-Countdown** hinzu.
-3. **Testen** führt die Effekte tatsächlich aus, ohne den Gutschein zu verbrauchen. Speichere die Einstellungen lokal, prüfe die Effekte und bestätige mit **Verwenden**.
+Erstelle oder bearbeite im **Shop** einen Steam-Gutschein und öffne den Tab **Desktop-Effekte**. Füge die Aktion zum Öffnen einer App hinzu, wähle die Steam-Installation auf diesem Rechner und füge einen Countdown von `30` Minuten hinzu. Mit den Pfeilen änderst du die Reihenfolge. **Testen** führt die Aktion tatsächlich aus, Steam öffnet sich also auf diesem Rechner, der Gutschein wird aber nicht verbraucht. Speichere danach den gesamten Gegenstand und kaufe bei Bedarf einen. Wenn du Steam nur auf deinem Computer öffnen möchtest, lass den URL-Effekt am Handy leer.
 
-Auch im Kaufdialog im **Shop** kannst du Effekte einrichten. Der Kauf allein löst sie nie aus. Pro bestätigter Verwendung auf diesem Rechner laufen sie einmal, auch bei mehreren Gutscheinen auf einmal. Eine Verwendung am Handy oder an einem anderen Rechner löst hier nichts aus. Die Effekte am Handy bleiben aktiv. Achte darauf, dieselbe URL nicht doppelt zu öffnen.
+1. Wähle im **Inventar** beim Gutschein **Verwenden**. Es öffnet sich nur ein Bestätigungsdialog, ohne den Gutschein zu verbrauchen; die Desktop-Effekte werden schreibgeschützt angezeigt.
+2. Prüfe die Menge und die Effekte und wähle **Verwenden**. Sobald dein Handy die Verwendung bestätigt, öffnet sich Steam auf deinem Computer und der Countdown startet. Wenn die Zeit abgelaufen ist, hörst du einen Ton und siehst eine Erinnerung. Das Spiel bleibt geöffnet.
+
+Der Kauf allein löst die Effekte nie aus. Pro bestätigter Verwendung auf diesem Rechner laufen sie einmal, auch bei mehreren Gutscheinen auf einmal. Eine Verwendung am Handy oder an einem anderen Rechner löst hier nichts aus. Die Effekte am Handy bleiben aktiv. Achte darauf, dieselbe URL nicht doppelt zu öffnen.
 
 Aktualisiere LifeUp und LifeUp Cloud, damit `item.profile_guard` die lokalen Einstellungen dem richtigen Profil und Gegenstand zuordnen kann. Grundfunktionen bleiben mit älteren Versionen verfügbar. Der Countdown läuft unabhängig vom Pomodoro-Timer am Handy. Lass LifeUp Desktop bis zum Ende geöffnet.
 
@@ -54,7 +55,7 @@ Ein Lerngutschein kann eine lokale App, eine HTTP(S)-Seite, eine Datei oder eine
 
 ### Nach der Aufgabe :id=desktop_activity
 
-Prüfe deine Attributstufen oder stöbere und kaufe im Shop. Unter **Gefühle** kannst du Bilder in voller Größe ansehen und Einträge als Markdown exportieren. Fehlen Daten, prüfe, ob beide Geräte im selben WLAN sind und der LifeUp Cloud-Dienst läuft.
+Prüfe deine Attributstufen oder stöbere und kaufe im Shop. Unter **Gefühle** kannst du Bilder in voller Größe ansehen und Einträge als Markdown exportieren. Die **Einstellungen** stellen die Desktop-Funktionen vor, einschließlich einer ausdrücklichen Aktion, die das öffentliche Quellcode-Repository für KI-gestützte Anpassung unter [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE) öffnet; es werden keine Zugangsdaten oder Nutzerdaten gesendet. Die Statistik zeigt die Abschlussquote der Aufgaben und die Fokuszeit für den gewählten Zeitraum sowie optionale Aktivitätsdiagramme, sofern unterstützt: beschriftete Balken für EXP-Gewinn/-Verlust samt Netto und ein Donut-Diagramm der Gegenstandsquellen mit Textlegende für Zugänge und getrennten Verbrauchsmengen. Die Gesamtzahl der Tage ist davon unabhängig. Fehlen Daten, prüfe, ob beide Geräte im selben WLAN sind und der LifeUp Cloud-Dienst läuft.
 
 <br/>
 

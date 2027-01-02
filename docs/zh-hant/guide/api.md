@@ -3,13 +3,13 @@
 <p align="center">動手創造無限可能性！</p>
 
 > [!NOTE]
-> **2026-12-31** 開發中的介面以人升 1.109.6 與雲人升 4.0.0 分支為準。各管道推出的時間不同。 先用 `GET /info` 查看字串陣列 `capabilities`。舊版沒有回傳某項功能時，請保留原值，別用寫入操作測試。換手機或重新連線後請再查詢。
+> **2027-01-02** 開發中的介面以人升 1.109.7 與雲人升 4.0.0 分支為準。各管道推出的時間不同。 先用 `GET /info` 查看字串陣列 `capabilities`。舊版沒有回傳某項功能時，請保留原值，別用寫入操作測試。換手機或重新連線後請再查詢。
 
 ?> 在 v1.90 版本中，`人升`既開放了多種功能介面，歡迎任意外部應用聯動。<br/>亦提供了商品的“連結”效果，使用者可以直接使用商品來呼叫外部應用或者《人升》的介面。<br/>這可以使你的`人升`獲得無限的可能性，但也需要你有一定的學習理解和動手能力。
 
-**2026/12/31**
+**2027/01/02**
 
-本文的 API 引數和定義基於 **v1.109.6（開發中）** 編寫。
+本文的 API 引數和定義基於 **v1.109.7（開發中）** 編寫。
 
 使用最新契約前，請將 App 更新到對應建置；若暫未收到推送，可切換更新渠道到【會員內測-嚐鮮版】。
 
@@ -806,6 +806,8 @@ URL Scheme 只處理各介面參數表裡列出的 query 參數。未列入的�
 
 **說明：**直接新增一個任務
 
+透過 API 建立負面任務（`task_type=2`）時，`coin_penalty_factor` 和 `exp_penalty_factor` 均固定為 `1`，即使請求或模板指定了 `0` 或其他值也不例外。
+
 **示例：**
 [lifeup://api/add_task?todo=這是自動新增的任務&notes=備註&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=金幣](lifeup://api/add_task?todo=這是自動新增的任務&notes=備註&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=金幣)
 
@@ -1138,6 +1140,8 @@ id 的獲取方法為「實驗」頁面開啟「開發者模式」，然後在�
 **方法名：**task_template
 
 **說明：** 管理任務模板、預覽或依模板建立任務。
+
+若模板啟用了自動計算經驗值，且手機端未隱藏自動計算獎勵功能，`method=apply` 會依 `importance`、`difficulty` 和選取的可用屬性數量（不計重複）重新計算經驗值。建立負面任務時，金幣和經驗懲罰係數均固定為 `1`。
 
 **示例：**
 
@@ -1597,6 +1601,8 @@ id 的獲取方法為「實驗」頁面開啟「開發者模式」，然後在�
 
 **說明：**使用指定商品。
 
+`error_code=provider_only` — 只要傳入任一商品驗證參數，就必須透過已授權的 ContentProvider 呼叫。
+
 **示例：**
 
 - 開啟一個金幣箱：[lifeup://api/use_item?name=金幣箱&use_times=1](lifeup://api/use_item?name=金幣箱&use_times=1)
@@ -1787,6 +1793,8 @@ Android 12 及以上版本中，後臺 ContentProvider 呼叫僅在人升已獲�
 
 **說明：**新增番茄計時記錄
 
+`error_code=save_failed` — 新增番茄計時紀錄時儲存失敗。
+
 **示例：**
 
 - 新增時長為 25 分鐘（1500000 毫秒）的計時記錄，並指向名稱包含學習的任務：[lifeup://api/add_pomodoro?task_name=學習&duration=1500000](lifeup://api/add_pomodoro?task_name=學習&duration=1500000)
@@ -1827,6 +1835,8 @@ Android 12 及以上版本中，後臺 ContentProvider 呼叫僅在人升已獲�
 **方法名：**edit_pomodoro
 
 **說明：** 只能編輯現有紀錄。找不到紀錄時會回傳 `entity_not_found`。省略的時間和任務沿用原值。
+
+`error_code=save_failed` — 更新或刪除紀錄失敗，或無法儲存關聯任務的變更。
 
 **示例：**
 
@@ -2304,6 +2314,8 @@ Android 12 及以上版本中，後臺 ContentProvider 呼叫僅在人升已獲�
 
 **說明：**新增或編輯自定義成就和成就子分類
 
+`error_code=save_failed` — 更新或刪除成就失敗。
+
 **示例：**
 
 - 建立一個成就：[lifeup://api/achievement?name=收藏家&desc=收集100個物品&category_id=1](lifeup://api/achievement?name=收藏家&desc=收集100個物品&category_id=1)
@@ -2582,6 +2594,8 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 
 **說明：** 僅支援 Content Provider。每次匯出獨立的 ZIP，僅授權實際呼叫端讀取，無法用 `callingPackage` 指定接收者。請儘快複製檔案。
 
+`error_code=backup_failed` — 備份建立失敗，不會回傳 `backup_file_uri`。
+
 | 引數          | 含義           | 取值            | 示例  | 是否必須 | 備註                                           |
 | ------------- | -------------- | --------------- | ----- | -------- | ---------------------------------------------- |
 | withMedia     | 是否包含媒體檔案 | true 或者 false | true  | 否       | 是否在備份中包含媒體檔案（圖片、音效等）<br/>預設為 true |
@@ -2645,6 +2659,8 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 **方法名：**query
 
 **說明：**查詢引數
+
+`error_code=provider_only` — `query?key=profile` 僅支援透過已授權的 ContentProvider 呼叫。
 
 **版本：**需要 v1.90.2
 
@@ -3133,6 +3149,7 @@ broadcast 的數值相當於 Tasker 中的「收到的意圖」的操作一欄�
 | item_id | 商品id   | 1          |
 | name    | 商品名稱 | 休息10分支 |
 | amount  | 使用數量 | 1          |
+| inventory_record_id | 選填的持久化庫存流水 ID（Long，大於 0 時附帶；可與 `GET /inventory_records` 中 `resCode = 1` 的紀錄對齊補拉或去重；舊版本或無紀錄時省略） | 42 |
 
 ### 配方合成完成
 

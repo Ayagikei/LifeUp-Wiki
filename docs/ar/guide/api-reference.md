@@ -1,6 +1,6 @@
 # مرجع HTTP API :id=http-query-reference
 
-**2026-12-29 / LifeUp 1.109.6 / Cloud 4.0.0** — فرع التطوير. تحقّق أولًا من `/info`. يحتفظ الإصدار `3.0.8` بسلوكه السابق.
+**2027-01-02 / LifeUp 1.109.7 / Cloud 4.0.0** — فرع التطوير. تحقّق أولًا من `/info`. يحتفظ الإصدار `3.0.8` بسلوكه السابق.
 
 يوثّق هذا المرجع معاملات طلبات LifeUp Cloud ونماذج استجابة HTTP كاملة. ابدأ بدليل [LifeUp Cloud](/guide/api_cloud) للتثبيت والأذونات والاتصال. تتطلب مسارات السجلات الأحدث LifeUp **1.106.0+** وLifeUp Cloud **3.0.0+**؛ استخدم `/info` لمعرفة الإصدارات المثبتة. يصف المرجع عقود المصدر الحالية ولا يثبت إتاحة إصدار معين.
 
@@ -21,7 +21,7 @@
 | EXP / العملات | `GET /exp_records`, `GET /coin_records` | [معاملات السجلات ونماذجها](#reward-journals) |
 | سجلات أخرى | `GET /pomodoro_records`, `GET /inventory_records`, `GET /step_records` | [بومودورو](#get-pomodoro-records)، [المخزون](#get-inventory-records)، [الخطوات](#get-step-records) |
 | المستويات / الإحصاءات | `GET /level_defines`, `GET /statistics` | [المستويات](#get-level-defines)، [الإحصاءات](#get-statistics) |
-| التطبيق / الرصيد | `GET /info`, `GET /coin` | [معلومات الإصدار](#get-info)، [نتيجة العملات](#get-coin) |
+| التطبيق / الرصيد | `GET /info`, `GET /lifeup_status`, `GET /coin` | [معلومات الإصدار / حالة LifeUp](#get-info)، [نتيجة العملات](#get-coin) |
 | استدعاء الإجراءات | `GET` / `POST /api`, `GET` / `POST /api/contentprovider` | [جسر الاستدعاء](#invoke-api)؛ تبقى طرق العمل في [دليل URL Scheme](/guide/api) |
 | الملفات / النسخ | `GET /files/{url}`, `POST /files/upload`, `GET /data/export`, `POST /data/import` | [الملفات](#files-download)، [نقل النسخ](#files-backup) |
 | الأحداث | `GET /events`, WebSocket `/events` | [الاستطلاع والأحداث الحية](#get-events) |
@@ -110,7 +110,7 @@
 | `/feelings` | `offset` / `limit` على الخادم | لا | راجع [المشاعر](#get-feelings) |
 | `/pomodoro_records`, `/coin_records`, `/inventory_records`, `/exp_records`, `/step_records` | `offset` / `limit` على الخادم | `time_range_start` / `time_range_end` | راجع نقطة النهاية المحددة |
 | `/statistics` | لا؛ كائن واحد | `time_range_start` / `time_range_end` | استعلام تجميعي |
-| `/coin`, `/info` | لا؛ كائن واحد | لا | استعلام مورد مفرد |
+| `/coin`, `/info`, `/lifeup_status` | لا؛ كائن واحد | لا | استعلام مورد مفرد |
 
 في نقاط النهاية التي تدعم الصفحات، القيم الافتراضية عبر HTTP هي `offset=0` و`limit=100`. استخدم إزاحات غير سالبة وأحجام صفحات ضمن `1..100` في حلقة الصفحات المشتركة. لا يطبّق جسر HTTP قيد MCP البالغ `1..100`، وقد تفرض المزوّدات اللاحقة حدودًا أخرى؛ راجع ملاحظات حجم الصفحة الفعلي والتحقق لكل نقطة نهاية.
 
@@ -928,12 +928,14 @@ GET /pomodoro_records?time_range_start=1700000000000&time_range_end=170008640000
 
 `pomodoro.include_start` — يؤثر فقط في سجلات التركيز ضمن نطاق صالح. تُستبعد البداية افتراضيًا وتُضمّن عند تفعيل الخيار. `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
 
+`activity` — ملخّص نشاط اختياري للفترة يضم ثمانية مقاييس للنشاط. عند وجوده، يغطي دائمًا النطاق الشامل للطرفين `[start, end]` بغضّ النظر عن `include_start`، وتُستبعد السجلات المحذوفة. القيم وحدات إجمالية لا أعداد أحداث، ولا تُجمع التدفقات الموجبة والسالبة. `expGained` و`expLost` هما EXP المسجّلة في السجل، وليستا رصيد السمات الحالي؛ وقد تتداخل المنح التاريخية المقسّمة على أكثر من ثلاث سمات. كل حقل عدد صحيح موقّع من 64 بت. قد تُسقط إصدارات التطبيق أو السحابة الأقدم `activity` أو تُرجع `null`؛ و`0` يعني صفرًا معلومًا.
+
 ```text
 GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
 ```
 
 ```json
-{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
+{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10,"activity":{"expGained":120,"expLost":10,"itemsGained":4,"itemsPurchased":2,"itemsFromLootBoxes":1,"itemsUsed":1,"itemsInSynthesis":1,"boxesOpened":1}}}
 ```
 
 ### Statistics :id=model-statistics
@@ -954,6 +956,16 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 | `companionDays` | integer | إجمالي أيام الرفقة. |
 | `interestChanged` | integer | إحصاء تغير العملات من الفوائد. |
 | `coinPurchaseConsumed` | integer | إحصاء العملات المستهلكة في الشراء. |
+| `activity` | object or null | ملخّص نشاط اختياري للفترة؛ عند وجوده يستخدم النطاق الشامل للطرفين `[start, end]` بغضّ النظر عن `include_start` وتُستبعد السجلات المحذوفة. قد تُسقطه إصدارات التطبيق أو السحابة الأقدم أو تُرجع `null`؛ و`0` يعني صفرًا معلومًا. |
+| `activity.expGained` | integer | إجمالي EXP المكتسبة المسجّلة في السجل خلال النطاق؛ وليست رصيد السمات الحالي. قد تتداخل المنح التاريخية المقسّمة على أكثر من ثلاث سمات. |
+| `activity.expLost` | integer | إجمالي EXP المفقودة المسجّلة في السجل خلال النطاق. |
+| `activity.itemsGained` | integer | إجمالي وحدات العناصر الموجبة (كل مصادر الزيادة) خلال النطاق؛ وحدات لا أحداث. |
+| `activity.itemsPurchased` | integer | وحدات موجبة من المشتريات؛ مجموعة فرعية من `itemsGained`، فلا تُجمع مرة أخرى. |
+| `activity.itemsFromLootBoxes` | integer | وحدات موجبة من فتح صناديق الغنائم؛ مجموعة فرعية من `itemsGained`، فلا تُجمع مرة أخرى. |
+| `activity.itemsUsed` | integer | وحدات استُهلكت بالاستخدام المباشر. |
+| `activity.itemsInSynthesis` | integer | وحدات استُهلكت كمكوّنات في التصنيع. |
+| `activity.boxesOpened` | integer | الصناديق المفتوحة، وتُحتسب ضمن تدفقات النقصان. |
+| `coinIconUri` | string or `null` | معرّف URI اختياري لمحتوى رمز العملة المخصّص. اقرأه عبر `/files/{url}`، واستخدم الرمز الافتراضي إذا لم يتوفّر. |
 
 ## معلومات التطبيق ورصيد العملات :id=get-info
 
@@ -962,6 +974,20 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 ```json
 {"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example","capabilities":["history.search","cloud.batch_results"]}}
 ```
+
+`GET /lifeup_status` (Cloud 4.0.0) — لا توجد معاملات. إذا تطلّب Cloud رمز وصول، فأرسله في `Authorization` من دون `Bearer`. إذا كان الرمز مفقودًا أو غير صالح، فستتلقى HTTP `401`. قد تُرجع إصدارات Cloud الأقدم HTTP `404`. لا يعبّر أيّ منهما عن حالة LifeUp. ترويسة الاستجابة: `Cache-Control: no-store`.
+
+```json
+{"code":200,"message":"success","data":{"status":"ready"}}
+```
+
+`data.status`:
+
+- `ready` — قرأ Cloud رمز إصدار LifeUp وكانت قيمته أكبر من صفر.
+- `check_authorization` — أعاد المزوّد مؤشرًا بقيمة `null`. تحقّق من إذن القراءة؛ فهذا لا يثبت أن الإذن قد رُفض.
+- `not_running` — مزوّد LifeUp غير متاح.
+- `not_installed` — لم يُعثر على LifeUp على الهاتف.
+- `unknown` — فشل التحقّق أو كان رمز الإصدار صفرًا أو أقل.
 
 ### Info :id=model-info
 

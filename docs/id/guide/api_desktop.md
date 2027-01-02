@@ -42,11 +42,12 @@ Geser ke samping dan klik gambar untuk memperbesar. Contoh ini menggunakan antar
 
 ### Menjalankan Steam dengan voucher :id=desktop_effects
 
-1. Di **Inventaris**, pilih **Gunakan** pada voucher bermain Steam.
-2. Di bagian **Efek desktop**, klik **Tambah efek** atau **Edit**. Pilih aplikasi Steam yang terpasang di komputer ini dan tambahkan **hitung mundur 30 menit**.
-3. **Uji** benar-benar menjalankan efek tanpa menghabiskan voucher. Simpan pengaturan di komputer ini, periksa efeknya, lalu konfirmasikan dengan **Gunakan**.
+Di **Toko**, buat atau edit voucher Steam, lalu buka tab **Efek desktop**. Tambahkan aksi untuk membuka aplikasi, pilih instalasi Steam di komputer ini, lalu tambahkan hitung mundur `30` menit. Gunakan panah untuk mengubah urutan. **Uji** benar-benar menjalankan aksi, jadi Steam terbuka di komputer ini, tetapi voucher tidak dihabiskan. Setelah itu **simpan** seluruh item dan beli satu jika perlu. Jika Anda hanya ingin membuka Steam di komputer, kosongkan efek URL di ponsel.
 
-Anda juga bisa mengatur efek di jendela pembelian **Toko**. Membeli saja tidak akan memicu efek. Efek berjalan sekali setiap kali Anda mengonfirmasi penggunaan di komputer ini, meskipun Anda memakai beberapa voucher sekaligus. Penggunaan di ponsel atau komputer lain tidak memicu efek di sini. Efek di ponsel tetap berjalan, jadi hindari membuka URL yang sama dua kali.
+1. Di **Inventaris**, pilih **Gunakan** pada voucher. Ini hanya membuka jendela konfirmasi tanpa menghabiskan voucher; efek desktop ditampilkan hanya-baca.
+2. Periksa jumlah dan efeknya, lalu klik **Gunakan**. Setelah ponsel mengonfirmasi penggunaan, Steam terbuka di komputer Anda dan hitung mundur dimulai. Saat waktunya habis, Anda mendengar bunyi dan melihat pengingat. Game tetap terbuka.
+
+Membeli saja tidak akan memicu efek. Efek berjalan sekali setiap kali Anda mengonfirmasi penggunaan di komputer ini, meskipun Anda memakai beberapa voucher sekaligus. Penggunaan di ponsel atau komputer lain tidak memicu efek di sini. Efek di ponsel tetap berjalan, jadi hindari membuka URL yang sama dua kali.
 
 Perbarui LifeUp dan LifeUp Cloud agar `item.profile_guard` bisa mengaitkan pengaturan lokal dengan profil dan item yang tepat. Fitur dasar tetap tersedia di versi lama. Hitung mundur terpisah dari Pomodoro di ponsel. Biarkan LifeUp Desktop tetap terbuka sampai hitung mundur selesai.
 
@@ -54,7 +55,7 @@ Voucher belajar bisa membuka aplikasi lokal, halaman HTTP(S), file, folder, atau
 
 ### Setelah tugas selesai :id=desktop_activity
 
-Periksa level atribut atau telusuri dan beli item di toko. Di **Perasaan**, lihat foto dalam ukuran penuh atau ekspor catatan ke Markdown. Jika data tidak muncul, pastikan kedua perangkat terhubung ke Wi-Fi yang sama dan layanan LifeUp Cloud berjalan.
+Periksa level atribut atau telusuri dan beli item di toko. Di **Perasaan**, lihat foto dalam ukuran penuh atau ekspor catatan ke Markdown. Lihat fitur khusus desktop di **Pengaturan**, termasuk tindakan eksplisit yang membuka repositori publik untuk kustomisasi berbantuan AI berdasarkan [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE); kredensial atau data pengguna tidak dikirim. Ringkasan statistik menampilkan tingkat penyelesaian tugas dan waktu fokus untuk periode yang dipilih, serta diagram aktivitas opsional bila didukung: batang perolehan/kehilangan EXP berlabel dengan neto, dan diagram donat sumber item dengan legenda teks untuk perolehan serta jumlah konsumsi terpisah. Jumlah hari kumulatif tidak dipengaruhi filter tanggal. Jika data tidak muncul, pastikan kedua perangkat terhubung ke Wi-Fi yang sama dan layanan LifeUp Cloud berjalan.
 
 <br/>
 

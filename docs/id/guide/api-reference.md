@@ -1,6 +1,6 @@
 # Referensi API HTTP :id=http-query-reference
 
-**2026-12-29 / LifeUp 1.109.6 / Cloud 4.0.0** — Cabang pengembangan. Periksa `/info` terlebih dahulu. Versi `3.0.8` tetap berperilaku seperti sebelumnya.
+**2027-01-02 / LifeUp 1.109.7 / Cloud 4.0.0** — Cabang pengembangan. Periksa `/info` terlebih dahulu. Versi `3.0.8` tetap berperilaku seperti sebelumnya.
 
 Gunakan referensi ini untuk parameter permintaan LifeUp Cloud dan model respons HTTP lengkap. Untuk instalasi, otorisasi, dan koneksi, mulai dari [LifeUp Cloud](/guide/api_cloud). Endpoint jurnal terbaru memerlukan LifeUp **1.106.0+** dan LifeUp Cloud **3.0.0+**; gunakan `/info` untuk mengenali versi terpasang. Referensi ini menjelaskan kontrak kode sumber saat ini, bukan bukti ketersediaan rilis tertentu.
 
@@ -21,7 +21,7 @@ Gunakan referensi ini untuk parameter permintaan LifeUp Cloud dan model respons 
 | EXP / koin | `GET /exp_records`, `GET /coin_records` | [Parameter dan model jurnal](#reward-journals) |
 | Catatan lain | `GET /pomodoro_records`, `GET /inventory_records`, `GET /step_records` | [Pomodoro](#get-pomodoro-records), [inventaris](#get-inventory-records), [langkah](#get-step-records) |
 | Level / statistik | `GET /level_defines`, `GET /statistics` | [Level](#get-level-defines), [statistik](#get-statistics) |
-| App / saldo | `GET /info`, `GET /coin` | [Informasi versi](#get-info), [hasil koin](#get-coin) |
+| App / saldo | `GET /info`, `GET /lifeup_status`, `GET /coin` | [Informasi versi / Status LifeUp](#get-info), [hasil koin](#get-coin) |
 | Memanggil aksi | `GET` / `POST /api`, `GET` / `POST /api/contentprovider` | [Jembatan pemanggilan](#invoke-api); metode bisnis tetap berada dalam [katalog URL Scheme](/guide/api) |
 | File / cadangan | `GET /files/{url}`, `POST /files/upload`, `GET /data/export`, `POST /data/import` | [File](#files-download), [transfer cadangan](#files-backup) |
 | Peristiwa | `GET /events`, WebSocket `/events` | [Polling dan peristiwa langsung](#get-events) |
@@ -110,7 +110,7 @@ Paginasi adalah kemampuan endpoint, bukan sifat setiap daftar. Respons daftar HT
 | `/feelings` | `offset` / `limit` di server | Tidak | Lihat [perasaan](#get-feelings) |
 | `/pomodoro_records`, `/coin_records`, `/inventory_records`, `/exp_records`, `/step_records` | `offset` / `limit` di server | `time_range_start` / `time_range_end` | Lihat bagian endpoint terkait di bawah |
 | `/statistics` | Tidak; satu objek | `time_range_start` / `time_range_end` | Kueri agregat |
-| `/coin`, `/info` | Tidak; satu objek | Tidak | Kueri objek tunggal |
+| `/coin`, `/info`, `/lifeup_status` | Tidak; satu objek | Tidak | Kueri objek tunggal |
 
 Untuk endpoint berpaginasi, nilai bawaan HTTP adalah `offset=0` dan `limit=100`. Gunakan offset nonnegatif dan ukuran halaman `1..100` dalam perulangan paginasi bersama. Penghubung HTTP tidak menerapkan pembatasan MCP `1..100`, dan penyedia di bawahnya mungkin memberlakukan batas lain; baca catatan ukuran halaman efektif dan validasi setiap endpoint.
 
@@ -931,12 +931,14 @@ Dengan `include_start=true`, kirim kedua stempel waktu sebagai bilangan bulat va
 
 `pomodoro.include_start` — Hanya memengaruhi catatan fokus dalam rentang yang valid. Batas awal dikecualikan secara default dan disertakan saat opsi aktif. `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
 
+`activity` — Ringkasan aktivitas periode opsional dengan delapan metrik aktivitas. Jika ada, selalu mencakup rentang inklusif `[start, end]` terlepas dari `include_start` dan mengecualikan rekaman yang dihapus. Nilainya adalah satuan bruto, bukan jumlah peristiwa, dan aliran positif serta negatif tidak digabungkan. `expGained` dan `expLost` adalah EXP buku besar yang tercatat, bukan saldo atribut saat ini; pemberian historis yang dipecah ke lebih dari tiga atribut dapat tumpang tindih. Setiap kolom adalah bilangan bulat bertanda 64-bit. Versi app atau cloud lama dapat menghilangkan `activity` atau mengembalikan `null`; `0` berarti nol yang diketahui.
+
 ```text
 GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
 ```
 
 ```json
-{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
+{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10,"activity":{"expGained":120,"expLost":10,"itemsGained":4,"itemsPurchased":2,"itemsFromLootBoxes":1,"itemsUsed":1,"itemsInSynthesis":1,"boxesOpened":1}}}
 ```
 
 ### Statistics :id=model-statistics
@@ -957,6 +959,16 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 | `companionDays` | integer | Hari pendampingan sepanjang waktu. |
 | `interestChanged` | integer | Statistik perubahan koin bunga. |
 | `coinPurchaseConsumed` | integer | Statistik konsumsi koin pembelian. |
+| `activity` | objek atau null | Ringkasan aktivitas periode opsional; jika ada, memakai rentang inklusif `[start, end]` terlepas dari `include_start` dan mengecualikan rekaman yang dihapus. Versi app atau cloud lama dapat menghilangkannya atau mengembalikan `null`; `0` berarti nol yang diketahui. |
+| `activity.expGained` | integer | EXP bruto yang tercatat di buku besar untuk perolehan dalam rentang; bukan saldo atribut saat ini. Pemberian historis yang dipecah ke lebih dari tiga atribut dapat tumpang tindih. |
+| `activity.expLost` | integer | EXP bruto yang tercatat di buku besar untuk kehilangan dalam rentang. |
+| `activity.itemsGained` | integer | Satuan item positif bruto (semua sumber penambahan) dalam rentang; satuan, bukan peristiwa. |
+| `activity.itemsPurchased` | integer | Satuan positif dari pembelian; subhimpunan `itemsGained`, jangan jumlahkan lagi. |
+| `activity.itemsFromLootBoxes` | integer | Satuan positif dari pembukaan Kotak Jarahan; subhimpunan `itemsGained`, jangan jumlahkan lagi. |
+| `activity.itemsUsed` | integer | Satuan yang dikonsumsi melalui penggunaan langsung. |
+| `activity.itemsInSynthesis` | integer | Satuan yang dikonsumsi sebagai bahan Sintesis. |
+| `activity.boxesOpened` | integer | Kotak yang dibuka, dihitung sebagai aliran pengurangan. |
+| `coinIconUri` | string or `null` | URI konten opsional untuk ikon koin kustom. Baca melalui `/files/{url}`. Jika tidak tersedia, gunakan ikon bawaan. |
 
 ## Informasi app dan saldo koin :id=get-info
 
@@ -965,6 +977,20 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 ```json
 {"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example","capabilities":["history.search","cloud.batch_results"]}}
 ```
+
+`GET /lifeup_status` (Cloud 4.0.0) — Tanpa parameter. Jika Cloud memerlukan token, kirim nilainya di `Authorization` tanpa `Bearer`. Token yang tidak ada atau tidak valid menghasilkan HTTP `401`. Versi Cloud lama mungkin mengembalikan HTTP `404`. Keduanya bukan status LifeUp. Header respons: `Cache-Control: no-store`.
+
+```json
+{"code":200,"message":"success","data":{"status":"ready"}}
+```
+
+`data.status`:
+
+- `ready` — Cloud berhasil membaca kode versi LifeUp yang lebih besar dari nol.
+- `check_authorization` — Penyedia mengembalikan kursor `null`. Periksa izin baca. Ini bukan bukti bahwa izin ditolak.
+- `not_running` — Penyedia LifeUp tidak tersedia.
+- `not_installed` — LifeUp tidak ditemukan di ponsel.
+- `unknown` — Pemeriksaan gagal atau kode versi tidak lebih besar dari nol.
 
 ### Info :id=model-info
 

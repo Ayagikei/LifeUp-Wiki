@@ -1,6 +1,6 @@
 # HTTP API 참조 :id=http-query-reference
 
-**2026-12-29 / LifeUp 1.109.6 / Cloud 4.0.0** — 개발 브랜치입니다. 먼저 `/info` 를 확인하세요. 이전 버전 `3.0.8` 의 동작은 그대로입니다.
+**2027-01-02 / LifeUp 1.109.7 / Cloud 4.0.0** — 개발 브랜치입니다. 먼저 `/info` 를 확인하세요. 이전 버전 `3.0.8` 의 동작은 그대로입니다.
 
 LifeUp Cloud 요청 매개변수와 전체 HTTP 응답 모델을 설명합니다. 설치·권한·연결은 [LifeUp Cloud](/guide/api_cloud)에서 시작하세요. 최신 원장 엔드포인트는 LifeUp **1.106.0+** 및 LifeUp Cloud **3.0.0+**가 필요하며 `/info`로 설치된 버전을 확인합니다. 현재 소스 계약을 설명하며 특정 릴리스의 배포 여부를 입증하지는 않습니다.
 
@@ -21,7 +21,7 @@ LifeUp Cloud 요청 매개변수와 전체 HTTP 응답 모델을 설명합니다
 | EXP / 코인 | `GET /exp_records`, `GET /coin_records` | [원장 매개변수 및 모델](#reward-journals) |
 | 기타 기록 | `GET /pomodoro_records`, `GET /inventory_records`, `GET /step_records` | [포모도로](#get-pomodoro-records), [인벤토리](#get-inventory-records), [걸음](#get-step-records) |
 | 레벨 / 통계 | `GET /level_defines`, `GET /statistics` | [레벨](#get-level-defines), [통계](#get-statistics) |
-| 앱 / 잔액 | `GET /info`, `GET /coin` | [버전 정보](#get-info), [코인 결과](#get-coin) |
+| 앱 / 잔액 | `GET /info`, `GET /lifeup_status`, `GET /coin` | [버전 정보 / LifeUp 상태](#get-info), [코인 결과](#get-coin) |
 | 동작 호출 | `GET` / `POST /api`, `GET` / `POST /api/contentprovider` | [호출 브리지](#invoke-api). 업무 메서드는 [URL Scheme 목록](/guide/api) 참조 |
 | 파일 / 백업 | `GET /files/{url}`, `POST /files/upload`, `GET /data/export`, `POST /data/import` | [파일](#files-download), [백업 전송](#files-backup) |
 | 이벤트 | `GET /events`, WebSocket `/events` | [폴링 및 실시간 이벤트](#get-events) |
@@ -110,7 +110,7 @@ Cloud 토큰을 설정했다면 `Authorization`에 정확한 원시 값을 보�
 | `/feelings` | 서버 측 `offset` / `limit` | 없음 | [감상](#get-feelings) 참조 |
 | `/pomodoro_records`, `/coin_records`, `/inventory_records`, `/exp_records`, `/step_records` | 서버 측 `offset` / `limit` | `time_range_start` / `time_range_end` | 엔드포인트별 안내 참조 |
 | `/statistics` | 없음; 단일 객체 | `time_range_start` / `time_range_end` | 집계 쿼리 |
-| `/coin`, `/info` | 없음; 단일 객체 | 없음 | 단일 항목 쿼리 |
+| `/coin`, `/info`, `/lifeup_status` | 없음; 단일 객체 | 없음 | 단일 항목 쿼리 |
 
 페이지 처리 엔드포인트의 HTTP 기본값은 `offset=0`, `limit=100`입니다. 공통 페이지 루프에는 0 이상의 offset과 `1..100` 페이지 크기를 사용하세요. HTTP 브리지는 MCP의 `1..100` 제한을 적용하지 않으며 하위 제공자가 다른 제한을 적용할 수 있습니다. 엔드포인트별 유효 페이지 크기와 검증 규칙을 확인하세요.
 
@@ -928,12 +928,14 @@ GET /pomodoro_records?time_range_start=1700000000000&time_range_end=170008640000
 
 `pomodoro.include_start` — 유효한 범위의 집중 기록에만 적용됩니다. 기본적으로 시작 시각은 제외되며 활성화하면 포함됩니다. `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
 
+`activity` — 8개 활동 지표를 담은 선택적 기간 요약입니다. 존재할 때 `include_start`와 관계없이 항상 양 끝을 포함하는 `[start, end]` 범위를 집계하며 삭제된 기록은 제외합니다. 값은 단위 총량(gross)이며 이벤트 횟수가 아니고, 증가와 감소 흐름을 합산하지 않습니다. `expGained`와 `expLost`는 기록된 EXP 원장 값이며 현재 능력치 EXP 잔액이 아닙니다. 과거에 3개를 초과하는 능력치로 분할 지급된 기록은 합계가 겹칠 수 있습니다. 모든 필드는 부호 있는 64비트 정수입니다. 이전 앱 또는 클라우드 버전은 `activity`를 생략하거나 `null`을 반환할 수 있으며 `0`은 알려진 0입니다.
+
 ```text
 GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
 ```
 
 ```json
-{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
+{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10,"activity":{"expGained":120,"expLost":10,"itemsGained":4,"itemsPurchased":2,"itemsFromLootBoxes":1,"itemsUsed":1,"itemsInSynthesis":1,"boxesOpened":1}}}
 ```
 
 ### Statistics :id=model-statistics
@@ -954,6 +956,16 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 | `companionDays` | integer | 누적 동행 일수. |
 | `interestChanged` | integer | 이자에 따른 코인 변화 통계. |
 | `coinPurchaseConsumed` | integer | 구매에 사용된 코인 통계. |
+| `activity` | object or null | 선택적 기간 활동 요약. 존재할 때 `include_start`와 관계없이 양 끝을 포함하는 `[start, end]`를 사용하며 삭제된 기록은 제외합니다. 이전 앱 또는 클라우드 버전은 생략하거나 `null`을 반환할 수 있습니다. `0`은 알려진 0입니다. |
+| `activity.expGained` | integer | 범위 내 증가로 기록된 EXP 원장 총량. 현재 능력치 EXP 잔액이 아닙니다. 과거 3개 초과 능력치 분할 지급은 겹칠 수 있습니다. |
+| `activity.expLost` | integer | 범위 내 감소로 기록된 EXP 원장 총량. |
+| `activity.itemsGained` | integer | 범위 내 모든 증가 원인의 아이템 총 단위 수(이벤트 횟수 아님). |
+| `activity.itemsPurchased` | integer | 구매로 증가한 단위 수. `itemsGained`의 부분 집합이므로 다시 합산하지 마세요. |
+| `activity.itemsFromLootBoxes` | integer | 전리품 상자에서 얻은 증가 단위 수. `itemsGained`의 부분 집합이므로 다시 합산하지 마세요. |
+| `activity.itemsUsed` | integer | 직접 사용으로 소비된 단위 수. |
+| `activity.itemsInSynthesis` | integer | 합성 재료로 소비된 단위 수. |
+| `activity.boxesOpened` | integer | 개봉한 상자 수. 감소 흐름으로 집계합니다. |
+| `coinIconUri` | string or `null` | 사용자 지정 코인 아이콘의 콘텐츠 URI(선택 사항). `/files/{url}`로 읽을 수 없거나 값이 없으면 기본 아이콘을 사용합니다. |
 
 ## 앱 정보와 코인 잔액 :id=get-info
 
@@ -962,6 +974,20 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 ```json
 {"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example","capabilities":["history.search","cloud.batch_results"]}}
 ```
+
+`GET /lifeup_status` (Cloud 4.0.0) — 매개변수가 없습니다. Cloud에 토큰을 설정했다면 `Bearer` 없이 `Authorization`에 넣으세요. 토큰이 없거나 잘못되면 HTTP `401`이 반환되며, 이전 Cloud 버전에서는 HTTP `404`가 반환될 수 있습니다. 둘 다 LifeUp 상태가 아닙니다. 응답 헤더는 `Cache-Control: no-store`입니다.
+
+```json
+{"code":200,"message":"success","data":{"status":"ready"}}
+```
+
+`data.status`:
+
+- `ready` — LifeUp 버전 코드를 읽었으며 값이 양수입니다.
+- `check_authorization` — 제공자가 `null` 커서를 반환했습니다. 읽기 권한을 확인하세요. 권한이 거부되었다는 뜻은 아닙니다.
+- `not_running` — LifeUp 제공자를 사용할 수 없습니다.
+- `not_installed` — 휴대폰에서 LifeUp을 찾지 못했습니다.
+- `unknown` — 확인에 실패했거나 버전 코드가 0 이하입니다.
 
 ### Info :id=model-info
 

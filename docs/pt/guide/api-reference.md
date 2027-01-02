@@ -1,6 +1,6 @@
 # Referência da API HTTP :id=http-query-reference
 
-**2026-12-29 / LifeUp 1.109.6 / Cloud 4.0.0** — Ramo de desenvolvimento. Consulte `/info` primeiro. A versão `3.0.8` mantém o comportamento anterior.
+**2027-01-02 / LifeUp 1.109.7 / Cloud 4.0.0** — Ramo de desenvolvimento. Consulte `/info` primeiro. A versão `3.0.8` mantém o comportamento anterior.
 
 Use esta referência para os parâmetros de requisição do LifeUp Cloud e os modelos completos de resposta HTTP. Para instalação, autorização e conexão, comece por [LifeUp Cloud](/guide/api_cloud). Os endpoints de registros mais recentes exigem LifeUp **1.106.0+** e LifeUp Cloud **3.0.0+**; use `/info` para identificar as versões instaladas. Esta referência descreve os contratos do código-fonte atual, sem comprovar a disponibilidade em uma versão específica.
 
@@ -21,7 +21,7 @@ Use esta referência para os parâmetros de requisição do LifeUp Cloud e os mo
 | EXP / moedas | `GET /exp_records`, `GET /coin_records` | [Parâmetros e modelos dos registros](#reward-journals) |
 | Outros registros | `GET /pomodoro_records`, `GET /inventory_records`, `GET /step_records` | [Pomodoro](#get-pomodoro-records), [inventário](#get-inventory-records), [passos](#get-step-records) |
 | Níveis / estatísticas | `GET /level_defines`, `GET /statistics` | [Níveis](#get-level-defines), [estatísticas](#get-statistics) |
-| App / saldo | `GET /info`, `GET /coin` | [Informações de versão](#get-info), [resultado de moedas](#get-coin) |
+| App / saldo | `GET /info`, `GET /lifeup_status`, `GET /coin` | [Informações de versão / Status do LifeUp](#get-info), [resultado de moedas](#get-coin) |
 | Invocar ações | `GET` / `POST /api`, `GET` / `POST /api/contentprovider` | [Ponte de invocação](#invoke-api); os métodos de negócio estão no [catálogo de URL Schemes](/guide/api) |
 | Arquivos / backups | `GET /files/{url}`, `POST /files/upload`, `GET /data/export`, `POST /data/import` | [Arquivos](#files-download), [transferência de backups](#files-backup) |
 | Eventos | `GET /events`, WebSocket `/events` | [Consulta periódica e eventos em tempo real](#get-events) |
@@ -110,7 +110,7 @@ A paginação é uma capacidade do endpoint, não uma propriedade de toda lista.
 | `/feelings` | `offset` / `limit` no servidor | Não | Veja [sentimentos](#get-feelings) |
 | `/pomodoro_records`, `/coin_records`, `/inventory_records`, `/exp_records`, `/step_records` | `offset` / `limit` no servidor | `time_range_start` / `time_range_end` | Veja as seções específicas de cada endpoint abaixo |
 | `/statistics` | Não; um objeto | `time_range_start` / `time_range_end` | Consulta agregada |
-| `/coin`, `/info` | Não; um objeto | Não | Consulta de recurso único |
+| `/coin`, `/info`, `/lifeup_status` | Não; um objeto | Não | Consulta de recurso único |
 
 Para endpoints paginados, os padrões HTTP são `offset=0` e `limit=100`. Use deslocamentos não negativos e tamanhos de página em `1..100` para um ciclo de paginação compartilhado. A ponte HTTP não aplica o limite `1..100` do MCP, e os provedores posteriores podem impor outros limites; consulte as notas de tamanho efetivo da página e validação de cada endpoint.
 
@@ -931,12 +931,14 @@ Com `include_start=true`, informe os dois horários como inteiros válidos que s
 
 `pomodoro.include_start` — Afeta apenas os registros de foco em um intervalo válido. O início é excluído por padrão e incluído ao ativar a opção. `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
 
+`activity` — Resumo opcional de atividade do período com oito métricas de atividade. Quando presente, cobre sempre o intervalo inclusivo `[start, end]` independentemente de `include_start` e exclui registros apagados. Os valores são unidades brutas, não contagens de eventos, e fluxos positivos e negativos não são combinados. `expGained` e `expLost` são EXP registrada no livro-razão, não o saldo atual dos atributos; concessões históricas divididas em mais de três atributos podem se sobrepor. Cada campo é um inteiro de 64 bits com sinal. Versões antigas do app ou da nuvem podem omitir `activity` ou retornar `null`; `0` significa um zero conhecido.
+
 ```text
 GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
 ```
 
 ```json
-{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
+{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10,"activity":{"expGained":120,"expLost":10,"itemsGained":4,"itemsPurchased":2,"itemsFromLootBoxes":1,"itemsUsed":1,"itemsInSynthesis":1,"boxesOpened":1}}}
 ```
 
 ### Statistics :id=model-statistics
@@ -957,6 +959,16 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 | `companionDays` | integer | Dias de companhia desde o início. |
 | `interestChanged` | integer | Estatística de alteração de moedas por juros. |
 | `coinPurchaseConsumed` | integer | Estatística de moedas gastas em compras. |
+| `activity` | objeto ou null | Resumo opcional de atividade do período; quando existe usa o intervalo inclusivo `[start, end]` independentemente de `include_start` e exclui registros apagados. Versões antigas do app ou da nuvem podem omiti-lo ou retornar `null`; `0` significa um zero conhecido. |
+| `activity.expGained` | integer | EXP bruta ganha no livro-razão no intervalo; não é o saldo atual dos atributos. Concessões históricas divididas em mais de três atributos podem se sobrepor. |
+| `activity.expLost` | integer | EXP bruta perdida no livro-razão no intervalo. |
+| `activity.itemsGained` | integer | Unidades brutas positivas de itens (todas as fontes de aumento) no intervalo; unidades, não eventos. |
+| `activity.itemsPurchased` | integer | Unidades positivas de compras; subconjunto de `itemsGained`, não some novamente. |
+| `activity.itemsFromLootBoxes` | integer | Unidades positivas de aberturas de Caixa de saque; subconjunto de `itemsGained`, não some novamente. |
+| `activity.itemsUsed` | integer | Unidades consumidas por uso direto. |
+| `activity.itemsInSynthesis` | integer | Unidades consumidas como ingredientes de Síntese. |
+| `activity.boxesOpened` | integer | Caixas abertas, contadas como fluxos de diminuição. |
+| `coinIconUri` | string or `null` | URI de conteúdo opcional do ícone de moeda personalizado. Use `/files/{url}` e, se não estiver disponível, o ícone padrão. |
 
 ## Informações do app e saldo de moedas :id=get-info
 
@@ -965,6 +977,20 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 ```json
 {"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example","capabilities":["history.search","cloud.batch_results"]}}
 ```
+
+`GET /lifeup_status` (Cloud 4.0.0) — Sem parâmetros. Se o Cloud exigir um token, envie-o em `Authorization` sem `Bearer`. Se o token estiver ausente ou for inválido, o Cloud retorna HTTP `401`. Versões anteriores podem retornar HTTP `404`. Nenhum dos dois indica o status do LifeUp. Cabeçalho da resposta: `Cache-Control: no-store`.
+
+```json
+{"code":200,"message":"success","data":{"status":"ready"}}
+```
+
+`data.status`:
+
+- `ready` — O Cloud leu um código de versão do LifeUp maior que zero.
+- `check_authorization` — O provedor retornou um cursor `null`. Confira a permissão de leitura. Isso não comprova que ela foi negada.
+- `not_running` — O provedor do LifeUp está indisponível.
+- `not_installed` — O LifeUp não foi encontrado no celular.
+- `unknown` — A verificação falhou ou o código da versão não é positivo.
 
 ### Info :id=model-info
 

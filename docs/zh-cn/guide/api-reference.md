@@ -1,6 +1,6 @@
 # HTTP 接口与参数参考 :id=http-query-reference
 
-**2026-12-29 / LifeUp 1.109.6 / Cloud 4.0.0** — 开发分支。先查 `/info`，旧版 `3.0.8` 沿用原行为。
+**2027-01-02 / LifeUp 1.109.7 / Cloud 4.0.0** — 开发分支。先查 `/info`，旧版 `3.0.8` 沿用原行为。
 
 本参考集中说明云人升的请求参数和完整 HTTP 响应模型。安装、授权和连接步骤见[云人升介绍](/guide/api_cloud)。新增流水接口需要人升 **1.106.0+** 和云人升 **3.0.0+**，可通过 `/info` 确认已安装版本。本参考描述当前源码契约，不代表某个版本已在所有渠道发布。
 
@@ -21,7 +21,7 @@
 | 经验/金币 | `GET /exp_records`、`GET /coin_records` | [流水参数与模型](#reward-journals) |
 | 其他记录 | `GET /pomodoro_records`、`GET /inventory_records`、`GET /step_records` | [番茄](#get-pomodoro-records)、[仓库](#get-inventory-records)、[步数](#get-step-records) |
 | 等级/统计 | `GET /level_defines`、`GET /statistics` | [等级](#get-level-defines)、[统计](#get-statistics) |
-| 应用/余额 | `GET /info`、`GET /coin` | [版本信息](#get-info)、[金币结果](#get-coin) |
+| 应用/余额 | `GET /info`、`GET /lifeup_status`、`GET /coin` | [版本信息 / 人升状态](#get-info)、[金币结果](#get-coin) |
 | 调用动作 | `GET` / `POST /api`、`GET` / `POST /api/contentprovider` | [调用桥接](#invoke-api)；业务方法仍见 [URL Scheme 清单](/guide/api) |
 | 文件/备份 | `GET /files/{url}`、`POST /files/upload`、`GET /data/export`、`POST /data/import` | [文件](#files-download)、[备份传输](#files-backup) |
 | 事件 | `GET /events`、WebSocket `/events` | [轮询与实时事件](#get-events) |
@@ -110,7 +110,7 @@ HTTP JSON 共用 `HttpResponse<T>` 包装：
 | `/feelings` | 服务端 `offset` / `limit` | 不支持 | 见[感想](#get-feelings) |
 | `/pomodoro_records`、`/coin_records`、`/inventory_records`、`/exp_records`、`/step_records` | 服务端 `offset` / `limit` | `time_range_start` / `time_range_end` | 见各接口 |
 | `/statistics` | 不分页，返回单个对象 | `time_range_start` / `time_range_end` | 聚合查询 |
-| `/coin`、`/info` | 不分页，返回单个对象 | 不支持 | 单对象查询 |
+| `/coin`、`/info`、`/lifeup_status` | 不分页，返回单个对象 | 不支持 | 单对象查询 |
 
 支持分页的接口在 HTTP 层默认 `offset=0`、`limit=100`。通用分页循环请使用非负偏移量及 `1..100` 的页大小。HTTP 桥接不会应用 MCP 的 `1..100` 限制，而下游 Provider 可能施加其他限制；请查阅各接口的实际页大小和校验说明。
 
@@ -927,12 +927,14 @@ GET /pomodoro_records?time_range_start=1700000000000&time_range_end=170008640000
 
 `pomodoro.include_start` — 仅影响有效时间范围内的专注记录。默认不含起点，开启后包含起点。 `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
 
+`activity` 统计所选时段的经验和物品记录，包含起止时间 `[start, end]`，不受 `include_start` 影响。已删除的记录不计入。8 个字段都是 64 位整数，增加与减少分开统计。例如一次购买 3 件商品，获得和购买数量都会增加 3，不能相加成 6。旧版人升或云人升可能省略 `activity` 或返回 `null`，这和数值为 `0` 不同。
+
 ```text
 GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
 ```
 
 ```json
-{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
+{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10,"activity":{"expGained":120,"expLost":10,"itemsGained":4,"itemsPurchased":2,"itemsFromLootBoxes":1,"itemsUsed":1,"itemsInSynthesis":1,"boxesOpened":1}}}
 ```
 
 ### Statistics :id=model-statistics
@@ -953,6 +955,16 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 | `companionDays` | 整数 | 累计陪伴天数。 |
 | `interestChanged` | 整数 | 利息金币变化统计。 |
 | `coinPurchaseConsumed` | 整数 | 购买消耗金币统计。 |
+| `activity` | 对象或 `null` | 所选时段的经验和物品统计。 |
+| `activity.expGained` | 整数 | 区间内记录的经验流水增加总量；并非当前属性经验余额。历史上超过 3 个属性的拆分可能重叠。 |
+| `activity.expLost` | 整数 | 区间内记录的经验流水减少总量。 |
+| `activity.itemsGained` | 整数 | 获得的物品总件数，含购买、开箱、合成和其他来源。 |
+| `activity.itemsPurchased` | 整数 | 购买获得的件数；`itemsGained` 的子集，不要重复相加。 |
+| `activity.itemsFromLootBoxes` | 整数 | 开宝箱获得的增加数量；`itemsGained` 的子集，不要重复相加。 |
+| `activity.itemsUsed` | 整数 | 直接使用消耗的数量。 |
+| `activity.itemsInSynthesis` | 整数 | 作为合成材料消耗的数量。 |
+| `activity.boxesOpened` | 整数 | 开箱消耗的宝箱数量。 |
+| `coinIconUri` | 字符串或 `null` | 自定义金币图标的可选内容 URI。通过 `/files/{url}` 读取；未设置或读取失败时使用默认金币图标。 |
 
 ## 应用信息与金币余额 :id=get-info
 
@@ -961,6 +973,20 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 ```json
 {"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example","capabilities":["history.search","cloud.batch_results"]}}
 ```
+
+`GET /lifeup_status` (Cloud 4.0.0) — 无需参数。若云人升配置了令牌，请将原值放入 `Authorization`，不加 `Bearer`。令牌缺失或错误时返回 HTTP `401`，旧版云人升可能返回 HTTP `404`，两者都不是人升状态。响应头为 `Cache-Control: no-store`。
+
+```json
+{"code":200,"message":"success","data":{"status":"ready"}}
+```
+
+`data.status`:
+
+- `ready` — 成功读取人升版本号，且值大于 0。
+- `check_authorization` — ContentProvider 返回了空游标（`null`）。请检查读取权限，这不代表用户拒绝了授权。
+- `not_running` — 人升的 ContentProvider 不可用。
+- `not_installed` — 手机上未找到人升。
+- `unknown` — 检查失败，或版本号不大于 0。
 
 ### Info :id=model-info
 

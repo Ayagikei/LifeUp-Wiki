@@ -3,13 +3,13 @@
 <p align="center">Create endless possibilities! </p>
 
 > [!NOTE]
-> **2026-12-31** These changes are in development on the LifeUp 1.109.6 and LifeUp Cloud 4.0.0 branches. Availability varies by channel. Read the `capabilities` string array from `GET /info` before use. If an older version omits a capability, keep the original value. Never probe with a write. Check again after switching phones or reconnecting.
+> **2027-01-02** These changes are in development on the LifeUp 1.109.7 and LifeUp Cloud 4.0.0 branches. Availability varies by channel. Read the `capabilities` string array from `GET /info` before use. If an older version omits a capability, keep the original value. Never probe with a write. Check again after switching phones or reconnecting.
 
 ?> In the v1.90 version, `LifeUp` has opened a variety of functional interfaces, and any external application integration is welcome. <br/>It also provides the “URL” effect for shop items, and users can directly use commodities to call external applications or the interface of `LifeUp`. <br/>These features can give your `LifeUp` unlimited possibilities, but it also requires a little learning understanding and hands-on ability.
 
-**Last updated: 2026/12/31**
+**Last updated: 2027/01/02**
 
-The API parameters and definitions in this document are based on **v1.109.6 (in development)**.
+The API parameters and definitions in this document are based on **v1.109.7 (in development)**.
 
 Update the App to a matching build before relying on the latest contract. If you have not received it yet, try the membership beta track or wait for rollout.
 
@@ -603,6 +603,8 @@ Open box effect:
 
 **Description:** Create a task directly
 
+When the API creates a negative task (`task_type=2`), it sets both `coin_penalty_factor` and `exp_penalty_factor` to `1`, even if the request or template specifies `0` or another value.
+
 **Example:**
 [lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin](lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin)
 
@@ -934,6 +936,8 @@ For monthly or yearly repeats, changing a date updates that day in future cycles
 **Method name:** task_template
 
 **Description:** Manage task templates, preview a task or create one from a template.
+
+If the template uses automatic XP and the phone hasn’t hidden automatic rewards, `method=apply` recalculates XP from importance, difficulty and the number of distinct eligible skills selected. For negative tasks, both penalty factors are always `1` on creation.
 
 **Examples:**
 
@@ -1392,6 +1396,8 @@ Pass a Cloud LifeUp upload URI with read access. Images must decode and sounds m
 
 **Description:** Use a specified item.
 
+`error_code=provider_only` — Using any guard parameter requires an authorized ContentProvider caller.
+
 **Example:**
 
 - Open a coin box: [lifeup://api/use_item?name=coin_box&use_times=1](lifeup://api/use_item?name=coin_box&use_times=1)
@@ -1589,6 +1595,8 @@ the background; when that happens, LifeUp receives no API call and cannot return
 
 **Description:** Add tomato timing record
 
+`error_code=save_failed` — The new Pomodoro record could not be saved.
+
 **Example:**
 
 - Add a timing record with a duration of 25 minutes (1500000 ms) and point to a task whose name contains learning: [lifeup://api/add_pomodoro?task_name=learning&duration=1500000](lifeup://api/add_pomodoro?task_name=learning&duration=1500000)
@@ -1626,6 +1634,8 @@ An exact retry with the same `client_record_id` returns the original record’s 
 > **Method name:** edit_pomodoro
 
 **Description:** Only existing records can be edited. Missing records return `entity_not_found`. Omitted times and task links remain unchanged.
+
+`error_code=save_failed` — The record could not be updated or deleted, or its task link could not be saved.
 
 **Example:**
 
@@ -2069,6 +2079,8 @@ Edit the list, ingredients, products and quantities as in the app. Optional API 
 
 **Description:** Content Provider only. Each export creates a separate ZIP and grants read access to the actual caller. `callingPackage` cannot redirect access. Copy the file promptly.
 
+`error_code=backup_failed` — Backup creation failed. No `backup_file_uri` is returned.
+
 | Parameter      | Meaning        | Values          | Example | Required | Notes                                         |
 | ------------- | -------------- | --------------- | ------- | -------- | --------------------------------------------- |
 | withMedia     | Include media files | true or false | true    | No       | Whether to include media files (images, sound effects, etc.) in backup<br/>Defaults to true |
@@ -2131,6 +2143,8 @@ First check that `capabilities` in `/info` includes `backup.options`. Sensitive 
 **Method name:** achievement
 
 **Description:** Add or edit custom achievements and achievement subcategories
+
+`error_code=save_failed` — LifeUp could not update or delete the achievement.
 
 **Examples:**
 
@@ -2444,6 +2458,8 @@ All settings are validated before saving. Factors must be finite. Values below 0
 **Method name:** query
 
 **Description:** query parameters
+
+`error_code=provider_only` — `query?key=profile` requires an authorized ContentProvider caller.
 
 **Example:** - Query the current number of coins: [lifeup://api/query?key=coin](lifeup://api/query?key=coin)
 - Query broadcast events switch: [lifeup://api/query?key=broadcast](lifeup://api/query?key=broadcast) → `{enabled}`
@@ -2929,6 +2945,7 @@ Using `No Action`+`Broadcast return value` can achieve this effect in a more con
 | item_id    | item id      | 1                 |
 | name       | item name    | Break 10 branches |
 | amount     | use quantity | 1                 |
+| inventory_record_id | optional persisted inventory record ID (Long, included when > 0; matches `GET /inventory_records` with `resCode = 1` for backfill/deduplication; omitted on older versions or when unavailable) | 42 |
 
 ### Synthesis complete
 

@@ -3,13 +3,13 @@
 <p align="center">무한한 가능성을 만들어 보세요! </p>
 
 > [!NOTE]
-> **2026-12-31** 이 변경 사항은 LifeUp 1.109.6과 LifeUp Cloud 4.0.0 브랜치에서 개발 중입니다. 배포 시점은 채널별로 다릅니다. 먼저 `GET /info`의 문자열 배열 `capabilities`를 확인하세요. 구버전에 기능이 표시되지 않으면 원래 값을 유지하세요. 쓰기 요청으로 지원 여부를 확인하지 마세요. 기기를 바꾸거나 다시 연결하면 다시 조회하세요.
+> **2027-01-02** 이 변경 사항은 LifeUp 1.109.7과 LifeUp Cloud 4.0.0 브랜치에서 개발 중입니다. 배포 시점은 채널별로 다릅니다. 먼저 `GET /info`의 문자열 배열 `capabilities`를 확인하세요. 구버전에 기능이 표시되지 않으면 원래 값을 유지하세요. 쓰기 요청으로 지원 여부를 확인하지 마세요. 기기를 바꾸거나 다시 연결하면 다시 조회하세요.
 
 ?> v1.90 버전부터 `LifeUp`은 다양한 기능 인터페이스를 공개했으며, 외부 App 연동을 환영합니다. <br/>상점 아이템의 "URL" 효과도 제공되어, 사용자가 아이템을 사용해 외부 App 또는 `LifeUp` 인터페이스를 직접 호출할 수 있습니다. <br/>이 기능으로 `LifeUp`의 가능성을 크게 넓힐 수 있지만, 약간의 학습과 직접 실습이 필요합니다.
 
-**최종 업데이트: 2026/12/31**
+**최종 업데이트: 2027/01/02**
 
-이 문서의 API 매개변수와 정의는 **v1.109.6(개발 중)** 을 기준으로 합니다.
+이 문서의 API 매개변수와 정의는 **v1.109.7(개발 중)** 을 기준으로 합니다.
 
 최신 계약을 쓰기 전에 App을 해당 빌드로 업데이트하세요. 아직 받지 못했다면 회원 베타 채널을 이용해 보세요.
 
@@ -602,6 +602,8 @@ URL Scheme은 각 메서드 매개변수 표에 있는 query만 읽습니다. �
 
 **설명:** 작업을 직접 생성합니다.
 
+API로 부정 작업(`task_type=2`)을 만들면 요청이나 템플릿에 `0` 등 다른 값을 지정해도 `coin_penalty_factor`와 `exp_penalty_factor`가 모두 `1`로 고정됩니다.
+
 **예시:**
 [lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin](lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin)
 
@@ -933,6 +935,8 @@ id 확인 방법: [Labs] 페이지에서 "Developer Mode"를 연 뒤 "Task Detai
 **메서드 이름:** task_template
 
 **설명:** 템플릿을 관리하고 작업을 미리 보거나 생성합니다.
+
+템플릿이 경험치 자동 계산을 사용하고 휴대폰에서 보상 자동 계산을 숨기지 않았다면 `method=apply`는 중요도, 난이도, 선택한 유효 속성 수(중복 제외)로 경험치를 다시 계산합니다. 부정 작업 생성 시 두 페널티 계수는 모두 `1`입니다.
 
 **예시:**
 
@@ -1392,6 +1396,8 @@ Cloud LifeUp에 업로드한 파일의 읽기 권한이 있는 URI를 전달하�
 
 **설명:** 지정한 아이템을 사용합니다.
 
+`error_code=provider_only` — 검증 매개변수를 하나라도 사용하면 권한이 있는 ContentProvider를 통해 호출해야 합니다.
+
 **예시:**
 
 - 금화 상자 열기: [lifeup://api/use_item?name=coin_box&use_times=1](lifeup://api/use_item?name=coin_box&use_times=1)
@@ -1572,6 +1578,8 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 
 **설명:** 토마토 타이밍 기록을 추가합니다.
 
+`error_code=save_failed` — 새 뽀모도로 기록을 저장하지 못했습니다.
+
 **예시:**
 
 - 25분(1500000 ms) duration으로, 이름에 learning이 포함된 작업을 지정해 타이밍 기록 추가: [lifeup://api/add_pomodoro?task_name=learning&duration=1500000](lifeup://api/add_pomodoro?task_name=learning&duration=1500000)
@@ -1609,6 +1617,8 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 > **메서드 이름:** edit_pomodoro
 
 **설명:** 기존 기록만 수정합니다. 기록이 없으면 `entity_not_found`를 반환합니다. 생략한 시간과 할 일은 유지합니다.
+
+`error_code=save_failed` — 기록을 수정 또는 삭제하거나 작업 연결을 저장하지 못했습니다.
 
 **예시:**
 
@@ -2052,6 +2062,8 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 
 **설명:** Content Provider 전용입니다. 매번 별도 ZIP을 만들고 실제 호출자에게만 읽기 권한을 줍니다. `callingPackage`로 수신자를 지정할 수 없습니다. 파일을 바로 복사하세요.
 
+`error_code=backup_failed` — 백업 생성에 실패하여 `backup_file_uri`가 반환되지 않습니다.
+
 | 매개변수 | 의미 | 값 | 예시 | 필수 | 참고 |
 | ------------- | -------------- | --------------- | ------- | -------- | --------------------------------------------- |
 | withMedia     | 미디어 파일 포함 | true or false | true | 아니오 | 백업에 미디어 파일(이미지, 효과음 등) 포함 여부<br/>기본값 true |
@@ -2114,6 +2126,8 @@ Android 12 이상에서는 LifeUp이 배터리 최적화 예외일 때만 백그
 **메서드 이름:** achievement
 
 **설명:** 맞춤 업적 및 업적 하위 카테고리 추가 또는 편집
+
+`error_code=save_failed` — 업적을 수정하거나 삭제하지 못했습니다.
 
 **예시:**
 
@@ -2428,6 +2442,8 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 **메서드 이름:** query
 
 **설명:** 매개변수 조회
+
+`error_code=provider_only` — `query?key=profile`은 권한이 있는 ContentProvider를 통해서만 호출할 수 있습니다.
 
 **예시:** - 현재 금화 수 조회: [lifeup://api/query?key=coin](lifeup://api/query?key=coin)
 - 브로드캐스트 이벤트 스위치 조회: [lifeup://api/query?key=broadcast](lifeup://api/query?key=broadcast) → `{enabled}`
@@ -2908,6 +2924,7 @@ broadcast 값은 Tasker의 "Intent Received" 작업 열 값과 같습니다. 두
 | item_id    | item id      | 1                 |
 | name       | item name    | Break 10 branches |
 | amount     | use quantity | 1                 |
+| inventory_record_id | 저장된 재고 기록의 ID(Long, 값이 > 0일 때만 포함). `GET /inventory_records`에서 `resCode = 1`인 기록과 대조해 누락된 기록을 채우거나 중복을 제거할 수 있습니다. 이전 버전이거나 ID를 확인할 수 없으면 생략합니다. | 42 |
 
 ### 합성 완료
 

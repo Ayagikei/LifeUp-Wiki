@@ -1,6 +1,6 @@
 # HTTP API 參考 :id=http-query-reference
 
-**2026-12-29 / LifeUp 1.109.6 / Cloud 4.0.0** — 開發分支。請先查詢 `/info`，舊版 `3.0.8` 沿用原有行為。
+**2027-01-02 / LifeUp 1.109.7 / Cloud 4.0.0** — 開發分支。請先查詢 `/info`，舊版 `3.0.8` 沿用原有行為。
 
 本頁列出雲人升的請求參數與完整 HTTP 回應模型。安裝、授權及連線方式請先閱讀[雲人升](/guide/api_cloud)。較新的流水介面需要人升 **1.106.0+** 與雲人升 **3.0.0+**，可用 `/info` 確認已安裝版本。本參考描述目前原始碼契約，不代表特定版本已可取得。
 
@@ -21,7 +21,7 @@
 | 經驗值／金幣 | `GET /exp_records`, `GET /coin_records` | [流水參數與模型](#reward-journals) |
 | 其他紀錄 | `GET /pomodoro_records`, `GET /inventory_records`, `GET /step_records` | [番茄鐘](#get-pomodoro-records)、[倉庫](#get-inventory-records)、[步數](#get-step-records) |
 | 等級／統計 | `GET /level_defines`, `GET /statistics` | [等級](#get-level-defines)、[統計](#get-statistics) |
-| App／餘額 | `GET /info`, `GET /coin` | [版本資訊](#get-info)、[金幣結果](#get-coin) |
+| App／餘額 | `GET /info`, `GET /lifeup_status`, `GET /coin` | [版本資訊 / 人升狀態](#get-info)、[金幣結果](#get-coin) |
 | 呼叫動作 | `GET` / `POST /api`, `GET` / `POST /api/contentprovider` | [呼叫橋接](#invoke-api)；業務方法見 [URL Scheme 目錄](/guide/api) |
 | 檔案／備份 | `GET /files/{url}`, `POST /files/upload`, `GET /data/export`, `POST /data/import` | [檔案](#files-download)、[備份傳輸](#files-backup) |
 | 事件 | `GET /events`, WebSocket `/events` | [輪詢與即時事件](#get-events) |
@@ -110,7 +110,7 @@ HTTP JSON 共用 `HttpResponse<T>` 包裝：
 | `/feelings` | 伺服器端 `offset` / `limit` | 不支援 | 見[感想](#get-feelings) |
 | `/pomodoro_records`、`/coin_records`、`/inventory_records`、`/exp_records`、`/step_records` | 伺服器端 `offset` / `limit` | `time_range_start` / `time_range_end` | 見各介面 |
 | `/statistics` | 不分頁，回傳單一物件 | `time_range_start` / `time_range_end` | 彙總查詢 |
-| `/coin`、`/info` | 不分頁，回傳單一物件 | 不支援 | 單一物件查詢 |
+| `/coin`、`/info`, `/lifeup_status` | 不分頁，回傳單一物件 | 不支援 | 單一物件查詢 |
 
 支援分頁的介面在 HTTP 層預設 `offset=0`、`limit=100`。共用分頁迴圈請使用非負偏移量，以及 `1..100` 的每頁筆數。HTTP 橋接不會套用 MCP 的 `1..100` 限制，而下游 Provider 可能施加其他限制；請查閱各介面的實際每頁筆數及驗證說明。
 
@@ -925,12 +925,14 @@ GET /pomodoro_records?time_range_start=1700000000000&time_range_end=170008640000
 
 `pomodoro.include_start` — 僅影響有效時間範圍內的專注紀錄。預設不含起點，開啟後包含起點。 `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
 
+`activity` 統計所選期間的經驗與物品紀錄，包含起訖時間 `[start, end]`，不受 `include_start` 影響。已刪除的紀錄不計入。8 個欄位都是 64 位元整數，增加與減少分開統計。例如一次購買 3 件商品，獲得和購買數量都會增加 3，不能相加成 6。舊版人升或雲人升可能省略 `activity` 或回傳 `null`，這和數值為 `0` 不同。
+
 ```text
 GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
 ```
 
 ```json
-{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
+{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10,"activity":{"expGained":120,"expLost":10,"itemsGained":4,"itemsPurchased":2,"itemsFromLootBoxes":1,"itemsUsed":1,"itemsInSynthesis":1,"boxesOpened":1}}}
 ```
 
 ### Statistics :id=model-statistics
@@ -951,6 +953,16 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 | `companionDays` | integer | 累計陪伴天數。 |
 | `interestChanged` | integer | 利息金幣變化統計。 |
 | `coinPurchaseConsumed` | integer | 購買消耗金幣統計。 |
+| `activity` | object or `null` | 所選期間的經驗與物品統計。 |
+| `activity.expGained` | integer | 區間內記錄的經驗流水增加總量；並非目前屬性經驗餘額。歷史上超過 3 個屬性的拆分可能重疊。 |
+| `activity.expLost` | integer | 區間內記錄的經驗流水減少總量。 |
+| `activity.itemsGained` | integer | 獲得的物品總件數，包含購買、開箱、合成及其他來源。 |
+| `activity.itemsPurchased` | integer | 購買取得的件數；`itemsGained` 的子集，請勿重複相加。 |
+| `activity.itemsFromLootBoxes` | integer | 開寶箱取得的增加數量；`itemsGained` 的子集，請勿重複相加。 |
+| `activity.itemsUsed` | integer | 直接使用消耗的數量。 |
+| `activity.itemsInSynthesis` | integer | 作為合成材料消耗的數量。 |
+| `activity.boxesOpened` | integer | 開箱消耗的寶箱數量。 |
+| `coinIconUri` | string or `null` | 自訂金幣圖示的選用內容 URI。透過 `/files/{url}` 讀取，未設定或讀取失敗時使用預設圖示。 |
 
 ## App 資訊與金幣餘額 :id=get-info
 
@@ -959,6 +971,20 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 ```json
 {"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example","capabilities":["history.search","cloud.batch_results"]}}
 ```
+
+`GET /lifeup_status` (Cloud 4.0.0) — 不需參數。若雲人升已設定權杖，請將原值放入 `Authorization`，不加 `Bearer`。缺少權杖或權杖錯誤時會回傳 HTTP `401`，舊版雲人升可能回傳 HTTP `404`，兩者都不是人升狀態。回應標頭為 `Cache-Control: no-store`。
+
+```json
+{"code":200,"message":"success","data":{"status":"ready"}}
+```
+
+`data.status`:
+
+- `ready` — 成功讀取人升版本號，且值大於 0。
+- `check_authorization` — ContentProvider 回傳的游標為 `null`。請檢查讀取權限，這不代表使用者拒絕了授權。
+- `not_running` — 人升的 ContentProvider 無法使用。
+- `not_installed` — 手機上找不到人升。
+- `unknown` — 檢查失敗，或版本號不大於 0。
 
 ### Info :id=model-info
 

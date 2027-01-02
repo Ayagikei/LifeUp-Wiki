@@ -1,6 +1,6 @@
 # HTTP API リファレンス :id=http-query-reference
 
-**2026-12-29 / LifeUp 1.109.6 / Cloud 4.0.0** — 開発ブランチ。まず `/info` を確認してください。旧版 `3.0.8` の動作は変わりません。
+**2027-01-02 / LifeUp 1.109.7 / Cloud 4.0.0** — 開発ブランチ。まず `/info` を確認してください。旧版 `3.0.8` の動作は変わりません。
 
 LifeUp Cloud の要求パラメーターと完全な HTTP 応答モデルを記載します。インストール・権限・接続は [LifeUp Cloud](/guide/api_cloud)から確認してください。新しい記録台帳 API には LifeUp **1.106.0+** と LifeUp Cloud **3.0.0+** が必要です。`/info` で導入済みバージョンを確認できます。本書は現行ソースの契約を説明し、特定リリースの提供状況を保証するものではありません。
 
@@ -21,7 +21,7 @@ LifeUp Cloud の要求パラメーターと完全な HTTP 応答モデルを記�
 | EXP / コイン | `GET /exp_records`, `GET /coin_records` | [台帳パラメーターとモデル](#reward-journals) |
 | その他の記録 | `GET /pomodoro_records`, `GET /inventory_records`, `GET /step_records` | [ポモドーロ](#get-pomodoro-records)、[インベントリ](#get-inventory-records)、[歩数](#get-step-records) |
 | レベル / 統計 | `GET /level_defines`, `GET /statistics` | [レベル](#get-level-defines)、[統計](#get-statistics) |
-| アプリ / 残高 | `GET /info`, `GET /coin` | [バージョン情報](#get-info)、[コイン結果](#get-coin) |
+| アプリ / 残高 | `GET /info`, `GET /lifeup_status`, `GET /coin` | [バージョン情報 / LifeUp の状態](#get-info)、[コイン結果](#get-coin) |
 | アクション呼び出し | `GET` / `POST /api`, `GET` / `POST /api/contentprovider` | [呼び出しブリッジ](#invoke-api)。業務メソッドは [URL Scheme 一覧](/guide/api) |
 | ファイル / バックアップ | `GET /files/{url}`, `POST /files/upload`, `GET /data/export`, `POST /data/import` | [ファイル](#files-download)、[バックアップ転送](#files-backup) |
 | イベント | `GET /events`, WebSocket `/events` | [ポーリングとライブイベント](#get-events) |
@@ -110,7 +110,7 @@ JSON リソースの読み取り成功時——4 MiB 以下の `GET /files/{url}
 | `/feelings` | サーバー側 `offset` / `limit` | なし | [感想](#get-feelings)を参照 |
 | `/pomodoro_records`、`/coin_records`、`/inventory_records`、`/exp_records`、`/step_records` | サーバー側 `offset` / `limit` | `time_range_start` / `time_range_end` | 各エンドポイントを参照 |
 | `/statistics` | なし。単一オブジェクト | `time_range_start` / `time_range_end` | 集計クエリ |
-| `/coin`、`/info` | なし。単一オブジェクト | なし | 単一項目クエリ |
+| `/coin`、`/info`, `/lifeup_status` | なし。単一オブジェクト | なし | 単一項目クエリ |
 
 ページ分割されるエンドポイントの HTTP デフォルトは `offset=0`、`limit=100` です。共通のページ取得ループでは offset を 0 以上、ページサイズを `1..100` にします。HTTP ブリッジは MCP の `1..100` 制限を適用せず、下流プロバイダーが別の制限を課す場合があります。各エンドポイントの有効ページサイズと検証規則を確認してください。
 
@@ -928,12 +928,14 @@ GET /pomodoro_records?time_range_start=1700000000000&time_range_end=170008640000
 
 `pomodoro.include_start` — 有効な期間の集中記録だけに適用します。既定では開始点を除き、有効にすると含めます。 `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
 
+`activity` — 8 項目のアクティビティ指標をまとめた任意の期間サマリーです。含まれる場合、`include_start` に関係なく常に両端を含む `[start, end]` の範囲を集計し、削除済みレコードは除外します。値は単位の総量であり、イベント回数ではありません。増加と減少の流れは合算しません。`expGained`・`expLost` は記録された EXP 台帳の値で、現在の属性 EXP 残高ではありません。過去の付与が 3 つを超える属性に分割されている場合、合計が重複することがあります。各フィールドは符号付き 64 ビット整数です。古い App またはクラウド版では `activity` を省略したり `null` を返したりする場合があります。`0` は既知のゼロを意味します。
+
 ```text
 GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
 ```
 
 ```json
-{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
+{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10,"activity":{"expGained":120,"expLost":10,"itemsGained":4,"itemsPurchased":2,"itemsFromLootBoxes":1,"itemsUsed":1,"itemsInSynthesis":1,"boxesOpened":1}}}
 ```
 
 ### Statistics :id=model-statistics
@@ -954,6 +956,16 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 | `companionDays` | integer | 累計経過日数。 |
 | `interestChanged` | integer | 利息によるコイン変化の統計。 |
 | `coinPurchaseConsumed` | integer | 購入で消費したコインの統計。 |
+| `activity` | object or null | 任意の期間アクティビティサマリー。存在する場合、`include_start` に関係なく両端を含む `[start, end]` を使用し、削除済みレコードを除外します。古い App またはクラウド版では省略または `null` の場合があります。`0` は既知のゼロです。 |
+| `activity.expGained` | integer | 範囲内で増加として記録された EXP 台帳の総量。現在の属性 EXP 残高ではありません。過去に 3 属性超へ分割付与された記録は重複する場合があります。 |
+| `activity.expLost` | integer | 範囲内で減少として記録された EXP 台帳の総量。 |
+| `activity.itemsGained` | integer | 範囲内のすべての増加元によるアイテム総量（単位でありイベント回数ではありません）。 |
+| `activity.itemsPurchased` | integer | 購入による増加単位。`itemsGained` の内数であり、重複計上しないでください。 |
+| `activity.itemsFromLootBoxes` | integer | 戦利品箱から得た増加単位。`itemsGained` の内数であり、重複計上しないでください。 |
+| `activity.itemsUsed` | integer | 直接使用で消費した単位。 |
+| `activity.itemsInSynthesis` | integer | 合成材料として消費した単位。 |
+| `activity.boxesOpened` | integer | 開封した箱の数。減少フローとして計上します。 |
+| `coinIconUri` | string or `null` | カスタムコインアイコンのコンテンツ URI（任意）。`/files/{url}` から取得できない場合は標準アイコンを使用します。 |
 
 ## アプリ情報とコイン残高 :id=get-info
 
@@ -962,6 +974,20 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 ```json
 {"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example","capabilities":["history.search","cloud.batch_results"]}}
 ```
+
+`GET /lifeup_status` (Cloud 4.0.0) — パラメータはありません。Cloud にトークンを設定している場合は、`Bearer` を付けずに `Authorization` に指定します。トークンがないか誤っている場合は HTTP `401`、旧版の Cloud では HTTP `404` が返ることがあります。どちらも LifeUp の状態ではありません。応答ヘッダーは `Cache-Control: no-store` です。
+
+```json
+{"code":200,"message":"success","data":{"status":"ready"}}
+```
+
+`data.status`:
+
+- `ready` — LifeUp のバージョンコードを取得でき、値が正です。
+- `check_authorization` — プロバイダーが `null` カーソルを返しました。読み取り権限を確認してください。権限が拒否されたとは限りません。
+- `not_running` — LifeUp のプロバイダーを利用できません。
+- `not_installed` — 端末に LifeUp が見つかりません。
+- `unknown` — 確認に失敗したか、バージョンコードが 0 以下です。
 
 ### Info :id=model-info
 

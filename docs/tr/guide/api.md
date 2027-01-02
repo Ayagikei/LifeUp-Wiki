@@ -3,15 +3,15 @@
 <p align="center">Sonsuz olasılıklar yaratın!</p>
 
 > [!NOTE]
-> **2026-12-31** Bu değişiklikler LifeUp 1.109.6 ve LifeUp Cloud 4.0.0 dallarında geliştiriliyor. Kullanıma sunulma zamanı kanala göre değişir. Önce `GET /info` yanıtındaki `capabilities` dize dizisini inceleyin. Eski bir sürüm bir özelliği belirtmiyorsa özgün değeri koruyun. Yazma işlemiyle deneme yapmayın. Telefon değişince veya yeniden bağlanınca tekrar kontrol edin.
+> **2027-01-02** Bu değişiklikler LifeUp 1.109.7 ve LifeUp Cloud 4.0.0 dallarında geliştiriliyor. Kullanıma sunulma zamanı kanala göre değişir. Önce `GET /info` yanıtındaki `capabilities` dize dizisini inceleyin. Eski bir sürüm bir özelliği belirtmiyorsa özgün değeri koruyun. Yazma işlemiyle deneme yapmayın. Telefon değişince veya yeniden bağlanınca tekrar kontrol edin.
 
 ?> v1.90 sürümünde `LifeUp`, çeşitli işlev arayüzlerini açtı; harici uygulama entegrasyonlarına açıktır. <br/>Mağaza eşyaları için "URL" efektini de sunar; kullanıcılar eşyaları doğrudan harici uygulamaları veya `LifeUp` arayüzünü çağırmak için kullanabilir. <br/>Bu özellikler `LifeUp`'ınıza sınırsız olasılıklar kazandırır; ancak biraz öğrenme, anlama ve uygulama pratiği gerektirir.
 
-**Son güncelleme: 2026/12/31**
+**Son güncelleme: 2027/01/02**
 
-Bu belgedeki API parametreleri ve tanımları **v1.109.6 (in development)** sürümüne dayanır.
+Bu belgedeki API parametreleri ve tanımları **v1.109.7 (in development)** sürümüne dayanır.
 
-En yeni API'yi kullanmadan önce uygulamanızın **v1.109.6 (in development)** sürümüne güncellendiğinden emin olun.
+En yeni API'yi kullanmadan önce uygulamanızın **v1.109.7 (in development)** sürümüne güncellendiğinden emin olun.
 
 Güncelleme Google Play üzerinden kademeli olarak yayınlanmaktadır; henüz almadıysanız lütfen bekleyin — yakında gelecektir.
 
@@ -605,6 +605,8 @@ Kutu açma efekti:
 
 **Açıklama:** Doğrudan bir Görev oluşturur
 
+API, negatif görev (`task_type=2`) oluştururken istekte veya şablonda `0` ya da başka bir değer belirtilse bile `coin_penalty_factor` ve `exp_penalty_factor` değerlerini `1` olarak sabitler.
+
 **Örnek:**
 [lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin](lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin)
 
@@ -936,6 +938,8 @@ Aylık veya yıllık tekrarlarda yeni tarih sonraki dönemlerde de geçerlidir. 
 **Yöntem adı:** task_template
 
 **Açıklama:** Şablonları yönetin, görevleri önizleyin veya şablondan görev oluşturun.
+
+Şablon deneyimi otomatik hesaplıyorsa ve telefonda otomatik ödül hesaplama gizlenmemişse `method=apply` önem, zorluk ve seçilen kullanılabilir özelliklerin tekrarsız sayısına göre deneyimi yeniden hesaplar. Negatif görev oluşturulurken her iki ceza katsayısı da her zaman `1` olur.
 
 **Örnekler:**
 
@@ -1394,6 +1398,8 @@ Cloud LifeUp ile yüklenen dosyanın okuma izinli URI’sini kullanın. Görünt
 
 **Açıklama:** Belirtilen bir eşyayı kullanır.
 
+`error_code=provider_only` — Herhangi bir doğrulama parametresi kullanıldığında ContentProvider üzerinden yetkili çağrı gerekir.
+
 **Örnek:**
 
 - Bir jeton kutusu aç: [lifeup://api/use_item?name=coin_box&use_times=1](lifeup://api/use_item?name=coin_box&use_times=1)
@@ -1574,6 +1580,8 @@ Android 12 ve sonrasında arka plandaki bir ContentProvider çağrısı yalnızc
 
 **Açıklama:** Domates zamanlama kaydı ekler
 
+`error_code=save_failed` — Yeni Pomodoro kaydı kaydedilemedi.
+
 **Örnek:**
 
 - 25 dakika (1500000 ms) süreli bir zamanlama kaydı ekle ve adında learning geçen bir Göreve bağla: [lifeup://api/add_pomodoro?task_name=learning&duration=1500000](lifeup://api/add_pomodoro?task_name=learning&duration=1500000)
@@ -1611,6 +1619,8 @@ Aynı `client_record_id` ve aynı verilerle yeniden denendiğinde görev sonrada
 > **Yöntem adı:** edit_pomodoro
 
 **Açıklama:** Yalnızca mevcut kayıtlar düzenlenir. Kayıt yoksa `entity_not_found` döner. Belirtilmeyen zamanlar ve görev bağlantısı korunur.
+
+`error_code=save_failed` — Kayıt güncellenemedi, silinemedi veya görev bağlantısı kaydedilemedi.
 
 **Örnek:**
 
@@ -2055,6 +2065,8 @@ Uygulamadaki gibi listeyi, malzemeleri, ürünleri ve miktarları düzenleyin. �
 
 **Açıklama:** Yalnızca Content Provider desteklenir. Her dışa aktarım ayrı bir ZIP oluşturur ve gerçek çağırana okuma izni verir. `callingPackage` alıcıyı değiştirmez. Dosyayı hemen kopyalayın.
 
+`error_code=backup_failed` — Yedek oluşturulamadı. `backup_file_uri` döndürülmez.
+
 | Parametre      | Anlam        | Değerler          | Örnek | Gerekli | Notlar                                         |
 | ------------- | -------------- | --------------- | ------- | -------- | --------------------------------------------- |
 | withMedia     | Medya dosyalarını dahil et | true veya false | true    | Hayır       | Yedekte medya dosyalarının (görseller, ses efektleri vb.) dahil edilip edilmeyeceği<br/>Varsayılan true |
@@ -2117,6 +2129,8 @@ Uygulamadaki gibi listeyi, malzemeleri, ürünleri ve miktarları düzenleyin. �
 **Yöntem adı:** achievement
 
 **Açıklama:** Özel Başarımları ve Başarım alt kategorilerini ekler veya düzenler
+
+`error_code=save_failed` — Başarım güncellenemedi veya silinemedi.
 
 **Örnekler:**
 
@@ -2430,6 +2444,8 @@ Kaydetmeden önce tüm parametreler doğrulanır. Katsayılar sonlu sayı olmal�
 **Yöntem adı:** query
 
 **Açıklama:** sorgu parametreleri
+
+`error_code=provider_only` — `query?key=profile` için ContentProvider üzerinden yetkili çağrı gerekir.
 
 **Örnek:** - Güncel jeton sayısını sorgula: [lifeup://api/query?key=coin](lifeup://api/query?key=coin)
 - Yayın olayları anahtarını sorgula: [lifeup://api/query?key=broadcast](lifeup://api/query?key=broadcast) → `{enabled}`
@@ -2910,6 +2926,7 @@ broadcast değeri, Tasker'daki "Intent Received" (Alınan Intent) eyleminin işl
 | item_id    | Eşya kimliği      | 1                 |
 | name       | Eşya adı    | Break 10 branches |
 | amount     | kullanım miktarı | 1                 |
+| inventory_record_id | Kaydedilmiş envanter hareketinin isteğe bağlı kimliği (Long; değer > 0 ise gönderilir). Eksik kayıtları tamamlamak veya yinelenenleri ayıklamak için `GET /inventory_records` yanıtında `resCode = 1` olan kayıtla eşleştirilebilir. Eski sürümlerde veya kimlik alınamadığında bu alan gönderilmez. | 42 |
 
 ### Sentez tamamlandı
 

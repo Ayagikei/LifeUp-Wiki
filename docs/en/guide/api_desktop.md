@@ -42,14 +42,12 @@ Swipe or scroll sideways. Click an image to zoom.
 
 ### Use a voucher to start Steam :id=desktop_effects
 
-Create a Steam voucher in the Shop, set a price and buy one. If you only want Steam to open on your computer, leave the phone’s URL effect unset.
+1. Create or edit a Steam voucher in the **Shop** and open the **Desktop effects** tab.
+2. Add an action to launch Steam on this computer, then add a `30`-minute countdown.
+3. Use the arrows to change the order and click **Save item**. **Test** runs the selected action immediately without spending a voucher.
+4. Buy a voucher if needed, then click **Use** in **Inventory**. Check the quantity and effects before confirming. Once your phone confirms the item was used, your computer opens Steam and starts the countdown. When time is up, you hear a sound and see a reminder. The game stays open.
 
-1. In **Inventory**, click **Use** on the voucher. This opens a confirmation window without spending it.
-2. Under **Desktop effects**, click **Add effect**. Choose the action to open an app, then select the Steam installation on this computer.
-3. Add a countdown and enter `30` minutes. Use the arrows to change the order. **Test** runs that action for real without spending the voucher.
-4. Click **Save**. Review the quantity and effects, then click **Use**. Once your phone confirms the item was used, your computer opens Steam and starts the countdown. When time is up, you hear a sound and see a reminder. The game stays open.
-
-Keep Desktop running until the countdown ends. This timer is separate from Pomodoro on your phone. You can also configure actions in the Shop purchase window. A purchase alone never runs them. Using several vouchers together runs the actions once.
+Keep Desktop running until the countdown ends. This timer is separate from Pomodoro on your phone. A purchase alone never runs the effects. Using several vouchers together runs them once.
 
 > [!NOTE]
 > Settings stay on this computer and are tied to a particular save and item. Update LifeUp and LifeUp Cloud to versions that support profile checks. Older versions still work for basic features. Using a voucher on your phone or on another computer does not launch anything here. **Phone effects still run**, so avoid configuring the same URL on both devices.
@@ -58,7 +56,13 @@ For a study voucher, open a local app, an HTTP(S) page, a supported app link suc
 
 ### After a task :id=desktop_activity
 
-Check your attribute levels, browse the Shop or buy an item. In **Feelings**, open a photo at full size or export entries to Markdown. If your data won’t load, check that both devices are on the same Wi-Fi and the LifeUp Cloud service is running.
+Check your attribute levels, browse the Shop or buy an item. In **Feelings**, open a photo at full size or export entries to Markdown.
+
+**Statistics** shows task completion and focus time for the selected dates. With compatible versions of LifeUp and LifeUp Cloud, a bar chart compares XP earned and lost, and a donut chart shows where your items came from. Separate counts show items used directly, crafting materials consumed and boxes opened. Lifetime days are independent of the date range.
+
+**Settings** explains desktop timers and item effects. Select **View source on GitHub** to open the public repository. You can ask an AI agent permitted by [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE) to adapt the interface or add a stats card. Opening the repository does not upload LifeUp data or your access token.
+
+If your data won’t load, check that both devices are on the same Wi-Fi and the LifeUp Cloud service is running.
 
 <br/>
 

@@ -1,6 +1,6 @@
 # Référence de l’API HTTP :id=http-query-reference
 
-**2026-12-29 / LifeUp 1.109.6 / Cloud 4.0.0** — Branche de développement. Consultez d’abord `/info`. La version `3.0.8` garde son comportement initial.
+**2027-01-02 / LifeUp 1.109.7 / Cloud 4.0.0** — Branche de développement. Consultez d’abord `/info`. La version `3.0.8` garde son comportement initial.
 
 Cette référence décrit les paramètres de requête LifeUp Cloud et les modèles complets de réponse HTTP. Pour l’installation, l’autorisation et la connexion, commencez par [LifeUp Cloud](/guide/api_cloud). Les nouveaux points de terminaison des journaux nécessitent LifeUp **1.106.0+** et LifeUp Cloud **3.0.0+** ; utilisez `/info` pour identifier les versions installées. Elle décrit les contrats du code actuel, sans prouver leur disponibilité dans une version donnée.
 
@@ -21,7 +21,7 @@ Cette référence décrit les paramètres de requête LifeUp Cloud et les modèl
 | EXP / pièces | `GET /exp_records`, `GET /coin_records` | [Paramètres et modèles des journaux](#reward-journals) |
 | Autres enregistrements | `GET /pomodoro_records`, `GET /inventory_records`, `GET /step_records` | [Pomodoro](#get-pomodoro-records), [inventaire](#get-inventory-records), [pas](#get-step-records) |
 | Niveaux / statistiques | `GET /level_defines`, `GET /statistics` | [Niveaux](#get-level-defines), [statistiques](#get-statistics) |
-| App / solde | `GET /info`, `GET /coin` | [Informations de version](#get-info), [résultat des pièces](#get-coin) |
+| App / solde | `GET /info`, `GET /lifeup_status`, `GET /coin` | [Informations de version / État de LifeUp](#get-info), [résultat des pièces](#get-coin) |
 | Appeler des actions | `GET` / `POST /api`, `GET` / `POST /api/contentprovider` | [Passerelle d’appel](#invoke-api) ; les méthodes fonctionnelles restent dans le [catalogue des schémas d’URL](/guide/api) |
 | Fichiers / sauvegardes | `GET /files/{url}`, `POST /files/upload`, `GET /data/export`, `POST /data/import` | [Fichiers](#files-download), [transfert de sauvegardes](#files-backup) |
 | Événements | `GET /events`, WebSocket `/events` | [Interrogation et événements en direct](#get-events) |
@@ -110,7 +110,7 @@ La pagination est une capacité de l’endpoint, pas une propriété de chaque l
 | `/feelings` | `offset` / `limit` côté serveur | Non | Voir la [ressentis](#get-feelings) |
 | `/pomodoro_records`, `/coin_records`, `/inventory_records`, `/exp_records`, `/step_records` | `offset` / `limit` côté serveur | `time_range_start` / `time_range_end` | Voir l’endpoint concerné |
 | `/statistics` | Non ; un objet | `time_range_start` / `time_range_end` | Requête agrégée |
-| `/coin`, `/info` | Non ; un objet | Non | Requête d’objet unique |
+| `/coin`, `/info`, `/lifeup_status` | Non ; un objet | Non | Requête d’objet unique |
 
 Pour les endpoints paginés, les valeurs HTTP par défaut sont `offset=0` et `limit=100`. Utilisez des décalages positifs ou nuls et des tailles de page de `1..100` pour une boucle commune. Le pont HTTP n’applique pas la limite MCP de `1..100` ; les fournisseurs en aval peuvent imposer d’autres limites. Consultez la taille effective et les notes de validation de chaque endpoint.
 
@@ -928,12 +928,14 @@ Avec `include_start=true`, fournissez deux horodatages entiers valides respectan
 
 `pomodoro.include_start` — Seules les séances de concentration d’une plage valide sont concernées. La borne initiale est exclue par défaut et incluse si l’option est activée. `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
 
+`activity` — Résumé facultatif de l’activité de la période, avec huit métriques d’activité. Lorsqu’il est présent, il couvre toujours l’intervalle inclusif `[start, end]` indépendamment de `include_start` et exclut les enregistrements supprimés. Les valeurs sont des quantités brutes en unités, pas des nombres d’événements, et les flux positifs et négatifs ne sont pas combinés. `expGained` et `expLost` sont de l’EXP enregistrée dans le journal, pas le solde actuel des attributs ; des attributions historiques réparties sur plus de trois attributs peuvent se chevaucher. Chaque champ est un entier signé sur 64 bits. Les anciennes versions de l’App ou du cloud peuvent omettre `activity` ou renvoyer `null` ; `0` signifie un zéro connu.
+
 ```text
 GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
 ```
 
 ```json
-{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
+{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10,"activity":{"expGained":120,"expLost":10,"itemsGained":4,"itemsPurchased":2,"itemsFromLootBoxes":1,"itemsUsed":1,"itemsInSynthesis":1,"boxesOpened":1}}}
 ```
 
 ### Statistics :id=model-statistics
@@ -954,6 +956,16 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 | `companionDays` | integer | Jours de compagnie depuis le début. |
 | `interestChanged` | integer | Statistique de variation des pièces liée aux intérêts. |
 | `coinPurchaseConsumed` | integer | Statistique des pièces dépensées en achats. |
+| `activity` | objet ou null | Résumé facultatif de l’activité de la période ; s’il existe, intervalle inclusif `[start, end]` indépendamment de `include_start` et enregistrements supprimés exclus. Les anciennes versions de l’App ou du cloud peuvent l’omettre ou renvoyer `null` ; `0` signifie un zéro connu. |
+| `activity.expGained` | integer | EXP brute gagnée dans le journal sur l’intervalle ; pas le solde actuel des attributs. Des attributions historiques réparties sur plus de trois attributs peuvent se chevaucher. |
+| `activity.expLost` | integer | EXP brute perdue dans le journal sur l’intervalle. |
+| `activity.itemsGained` | integer | Quantités brutes positives d’objets (toutes sources de gain) sur l’intervalle ; des unités, pas des événements. |
+| `activity.itemsPurchased` | integer | Unités positives provenant d’achats ; sous-ensemble de `itemsGained`, ne pas les additionner de nouveau. |
+| `activity.itemsFromLootBoxes` | integer | Unités positives provenant d’ouvertures de Boîte de butin ; sous-ensemble de `itemsGained`, ne pas les additionner de nouveau. |
+| `activity.itemsUsed` | integer | Unités consommées par utilisation directe. |
+| `activity.itemsInSynthesis` | integer | Unités consommées comme ingrédients de Synthèse. |
+| `activity.boxesOpened` | integer | Boîtes de butin ouvertes, comptées comme flux de diminution. |
+| `coinIconUri` | string or `null` | URI de contenu facultatif de l’icône de pièce personnalisée. Utilisez `/files/{url}` ou, à défaut, l’icône par défaut. |
 
 ## Informations de l’App et solde de pièces :id=get-info
 
@@ -962,6 +974,20 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 ```json
 {"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example","capabilities":["history.search","cloud.batch_results"]}}
 ```
+
+`GET /lifeup_status` (Cloud 4.0.0) — Aucun paramètre. Si Cloud exige un jeton, envoyez-le dans `Authorization` sans `Bearer`. Un jeton absent ou invalide entraîne une réponse HTTP `401`. Les anciennes versions de Cloud peuvent renvoyer HTTP `404`. Aucun de ces codes ne décrit l’état de LifeUp. En-tête de réponse : `Cache-Control: no-store`.
+
+```json
+{"code":200,"message":"success","data":{"status":"ready"}}
+```
+
+`data.status`:
+
+- `ready` — Cloud a lu un code de version de LifeUp strictement positif.
+- `check_authorization` — Le fournisseur a renvoyé un curseur `null`. Vérifiez l’autorisation de lecture ; cela ne prouve pas qu’elle a été refusée.
+- `not_running` — Le fournisseur de LifeUp est indisponible.
+- `not_installed` — LifeUp est introuvable sur le téléphone.
+- `unknown` — La vérification a échoué ou le code de version est inférieur ou égal à zéro.
 
 ### Info :id=model-info
 

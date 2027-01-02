@@ -3,13 +3,13 @@
 <p align="center">無限の可能性を創り出そう！</p>
 
 > [!NOTE]
-> **2026-12-31** この変更は LifeUp 1.109.6 と LifeUp Cloud 4.0.0 の開発ブランチに含まれます。提供時期は配信先によって異なります。 まず `GET /info` の文字列配列 `capabilities` を確認してください。旧版で機能が表示されない場合は元の値を保持し、書き込みによる対応確認は避けてください。端末の切り替えや再接続の後は再度確認します。
+> **2027-01-02** この変更は LifeUp 1.109.7 と LifeUp Cloud 4.0.0 の開発ブランチに含まれます。提供時期は配信先によって異なります。 まず `GET /info` の文字列配列 `capabilities` を確認してください。旧版で機能が表示されない場合は元の値を保持し、書き込みによる対応確認は避けてください。端末の切り替えや再接続の後は再度確認します。
 
 ?> v1.90 バージョンより、`LifeUp` はさまざまな機能インターフェースを公開しており、外部アプリケーションとの連携を歓迎しています。<br/>ショップアイテムの「URL」効果も提供されており、ユーザーは商品を使って直接外部アプリや `LifeUp` のインターフェースを呼び出せます。<br/>これらの機能により `LifeUp` に無限の可能性を持たせられますが、少し学習と実践が必要です。
 
-**最終更新: 2026/12/31**
+**最終更新: 2027/01/02**
 
-本ドキュメントの API パラメータと定義は、**v1.109.6（開発中）** に基づいています。
+本ドキュメントの API パラメータと定義は、**v1.109.7（開発中）** に基づいています。
 
 最新の契約を使う前に、対応するビルドに App を更新してください。まだ届いていない場合は会員ベータチャンネルをお試しください。
 
@@ -601,6 +601,8 @@ URL Scheme は各メソッドのパラメータ表に載っている query だ�
 
 **Description:** タスクを直接作成します
 
+API でネガティブタスク（`task_type=2`）を作成すると、リクエストやテンプレートで `0` などを指定しても、`coin_penalty_factor` と `exp_penalty_factor` はともに `1` になります。
+
 **Example:**
 [lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin](lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin)
 
@@ -932,6 +934,8 @@ id の取得方法：「Labs」ページで「Developer Mode」をオンにし�
 **Method name:** task_template
 
 **Description:** テンプレートを管理し、タスクをプレビューまたは作成します。
+
+テンプレートが経験値の自動計算を使い、端末で報酬の自動計算が非表示でない場合、`method=apply` は重要度、難易度、選択した有効な属性の数（重複を除く）から経験値を再計算します。ネガティブタスクの作成時は両方のペナルティ係数が `1` に固定されます。
 
 **Examples:**
 
@@ -1389,6 +1393,8 @@ Cloud LifeUp でアップロードし、読み取りを許可した URI を指�
 
 **Description:** 指定アイテムを使用します。
 
+`error_code=provider_only` — 照合用パラメータを 1 つでも指定する場合は、認可済みの ContentProvider 経由で呼び出してください。
+
 **Example:**
 
 - コイン箱を開く：[lifeup://api/use_item?name=coin_box&use_times=1](lifeup://api/use_item?name=coin_box&use_times=1)
@@ -1571,6 +1577,8 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 
 **Description:** トマトタイミング記録を追加
 
+`error_code=save_failed` — 新しいポモドーロ記録を保存できませんでした。
+
 **Example:**
 
 - 25 分（1500000 ms）のタイミング記録を追加し、名前に learning を含むタスクを指定：[lifeup://api/add_pomodoro?task_name=learning&duration=1500000](lifeup://api/add_pomodoro?task_name=learning&duration=1500000)
@@ -1608,6 +1616,8 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 > **Method name:** edit_pomodoro
 
 **Description:** 既存の記録のみ編集できます。見つからない場合は `entity_not_found` を返します。省略した時間とタスクは変わりません。
+
+`error_code=save_failed` — 記録の更新・削除、またはタスクとの関連付けの保存に失敗しました。
 
 **Example:**
 
@@ -2051,6 +2061,8 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 
 **Description:** Content Provider 専用です。毎回別の ZIP を作成し、実際の呼び出し元だけに読み取りを許可します。`callingPackage` で宛先は指定できません。速やかにコピーしてください。
 
+`error_code=backup_failed` — バックアップの作成に失敗し、`backup_file_uri` は返されません。
+
 | Parameter      | Meaning        | Values          | Example | Required | Notes                                         |
 | ------------- | -------------- | --------------- | ------- | -------- | --------------------------------------------- |
 | withMedia     | メディアファイルを含める | true or false | true    | No       | バックアップにメディアファイル（画像、効果音など）を含めるか<br/>デフォルトは true |
@@ -2113,6 +2125,8 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 **Method name:** achievement
 
 **Description:** カスタム実績と実績サブカテゴリの追加または編集
+
+`error_code=save_failed` — 実績を更新または削除できませんでした。
 
 **Examples:**
 
@@ -2426,6 +2440,8 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 **Method name:** query
 
 **Description:** クエリパラメータ
+
+`error_code=provider_only` — `query?key=profile` は認可済みの ContentProvider 経由でのみ呼び出せます。
 
 **Example:** - 現在のコイン数をクエリ：[lifeup://api/query?key=coin](lifeup://api/query?key=coin)
 - ブロードキャストイベントスイッチをクエリ：[lifeup://api/query?key=broadcast](lifeup://api/query?key=broadcast) → `{enabled}`
@@ -2903,6 +2919,7 @@ broadcast の値は、Tasker の「Intent Received」の操作列の値と同等
 | item_id    | アイテム id      | 1                 |
 | name       | アイテム名    | Break 10 branches |
 | amount     | 使用数量 | 1                 |
+| inventory_record_id | 保存済みの在庫履歴の ID（Long、値が > 0 の場合のみ）。`GET /inventory_records` の `resCode = 1` の記録と照合して、取得漏れの補完や重複の排除に使えます。旧バージョンや ID を取得できない場合は省略されます。 | 42 |
 
 ### 合成完了
 

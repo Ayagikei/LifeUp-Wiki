@@ -3,15 +3,15 @@
 <p align="center">Ciptakan kemungkinan tanpa batas! </p>
 
 > [!NOTE]
-> **2026-12-31** Perubahan ini sedang dikembangkan di cabang LifeUp 1.109.6 dan LifeUp Cloud 4.0.0. Ketersediaan bergantung pada saluran distribusi. Periksa dahulu larik string `capabilities` dari `GET /info`. Jika versi lama tidak mencantumkan suatu fitur, pertahankan nilai awal. Jangan menguji dengan menulis data. Periksa lagi setelah berganti ponsel atau menyambung kembali.
+> **2027-01-02** Perubahan ini sedang dikembangkan di cabang LifeUp 1.109.7 dan LifeUp Cloud 4.0.0. Ketersediaan bergantung pada saluran distribusi. Periksa dahulu larik string `capabilities` dari `GET /info`. Jika versi lama tidak mencantumkan suatu fitur, pertahankan nilai awal. Jangan menguji dengan menulis data. Periksa lagi setelah berganti ponsel atau menyambung kembali.
 
 ?> Pada versi v1.90, `LifeUp` telah membuka berbagai antarmuka fungsional, dan integrasi aplikasi eksternal apa pun disambut baik. <br/>App ini juga menyediakan efek "URL" untuk Item Toko, sehingga pengguna dapat langsung menggunakan komoditas untuk memanggil aplikasi eksternal atau antarmuka `LifeUp`. <br/>Fitur-fitur ini memberi `LifeUp` Anda kemungkinan tanpa batas, tetapi juga memerlukan sedikit pemahaman belajar dan kemampuan praktik.
 
-**Terakhir diperbarui: 2026/12/31**
+**Terakhir diperbarui: 2027/01/02**
 
-Parameter dan definisi API dalam dokumen ini berdasarkan versi **v1.109.6 (in development)**.
+Parameter dan definisi API dalam dokumen ini berdasarkan versi **v1.109.7 (in development)**.
 
-Pastikan aplikasi Anda telah diperbarui ke **v1.109.6 (in development)** sebelum menggunakan API terbaru.
+Pastikan aplikasi Anda telah diperbarui ke **v1.109.7 (in development)** sebelum menggunakan API terbaru.
 
 Pembaruan dirilis secara bertahap melalui Google Play; jika Anda belum menerimanya, harap bersabar — pembaruan akan segera tiba.
 
@@ -605,6 +605,8 @@ Efek buka Kotak Jarahan:
 
 **Deskripsi:** Membuat Tugas secara langsung
 
+Saat membuat tugas negatif (`task_type=2`), API menetapkan `coin_penalty_factor` dan `exp_penalty_factor` ke `1`, meski permintaan atau templat menentukan `0` atau nilai lain.
+
 **Contoh:**
 [lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin](lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin)
 
@@ -936,6 +938,8 @@ Untuk pengulangan bulanan atau tahunan, tanggal baru berlaku pada siklus berikut
 **Nama metode:** task_template
 
 **Deskripsi:** Kelola templat, pratinjau tugas atau buat tugas dari templat.
+
+Jika templat memakai penghitungan XP otomatis dan penghitungan hadiah otomatis tidak disembunyikan di ponsel, `method=apply` menghitung ulang XP berdasarkan tingkat kepentingan, kesulitan, dan jumlah atribut tersedia yang dipilih tanpa duplikat. Saat tugas negatif dibuat, kedua faktor penalti selalu bernilai `1`.
 
 **Contoh:**
 
@@ -1394,6 +1398,8 @@ Gunakan URI unggahan Cloud LifeUp dengan izin baca. Gambar harus dapat didekode 
 
 **Deskripsi:** Gunakan Item tertentu.
 
+`error_code=provider_only` — Parameter verifikasi apa pun memerlukan panggilan melalui ContentProvider dengan izin yang sesuai.
+
 **Contoh:**
 
 - Buka kotak koin: [lifeup://api/use_item?name=coin_box&use_times=1](lifeup://api/use_item?name=coin_box&use_times=1)
@@ -1591,6 +1597,8 @@ latar belakang; saat itu terjadi, LifeUp tidak menerima panggilan API dan tidak 
 
 **Deskripsi:** Tambahkan catatan waktu tomat
 
+`error_code=save_failed` — Catatan Pomodoro baru tidak dapat disimpan.
+
 **Contoh:**
 
 - Tambahkan catatan waktu dengan durasi 25 menit (1500000 ms) dan arahkan ke Tugas yang namanya mengandung learning: [lifeup://api/add_pomodoro?task_name=learning&duration=1500000](lifeup://api/add_pomodoro?task_name=learning&duration=1500000)
@@ -1628,6 +1636,8 @@ Permintaan identik dengan `client_record_id` yang sama mengembalikan hasil awal 
 > **Nama metode:** edit_pomodoro
 
 **Deskripsi:** Hanya catatan yang ada yang dapat diubah. Jika tidak ditemukan, hasilnya `entity_not_found`. Waktu dan tautan tugas yang tidak dikirim tetap sama.
+
+`error_code=save_failed` — Gagal memperbarui atau menghapus catatan, atau menyimpan tautan ke tugas.
 
 **Contoh:**
 
@@ -2071,6 +2081,8 @@ Edit daftar, bahan, hasil, dan jumlah seperti di aplikasi. Teks API opsional tid
 
 **Deskripsi:** Hanya melalui Content Provider. Setiap ekspor membuat ZIP terpisah dan memberikan akses baca kepada pemanggil sebenarnya. `callingPackage` tidak mengubah penerima. Segera salin berkas.
 
+`error_code=backup_failed` — Gagal membuat cadangan. `backup_file_uri` tidak dikembalikan.
+
 | Parameter      | Arti        | Nilai          | Contoh | Wajib | Catatan                                         |
 | ------------- | -------------- | --------------- | ------- | -------- | --------------------------------------------- |
 | withMedia     | Sertakan file media | true or false | true    | Tidak       | Apakah menyertakan file media (gambar, efek suara, dll.) dalam cadangan<br/>Default true |
@@ -2133,6 +2145,8 @@ Periksa dahulu apakah `capabilities` di `/info` memuat `backup.options`. Informa
 **Nama metode:** achievement
 
 **Deskripsi:** Menambah atau mengedit Pencapaian kustom dan subkategori Pencapaian
+
+`error_code=save_failed` — Gagal memperbarui atau menghapus pencapaian.
 
 **Contoh:**
 
@@ -2446,6 +2460,8 @@ Semua parameter diperiksa sebelum disimpan. Faktor harus berupa angka berhingga.
 **Nama metode:** query
 
 **Deskripsi:** mengkueri parameter
+
+`error_code=provider_only` — `query?key=profile` memerlukan panggilan melalui ContentProvider dengan izin yang sesuai.
 
 **Contoh:** - Kueri jumlah koin saat ini: [lifeup://api/query?key=coin](lifeup://api/query?key=coin)
 - Kueri switch peristiwa broadcast: [lifeup://api/query?key=broadcast](lifeup://api/query?key=broadcast) → `{enabled}`
@@ -2926,6 +2942,7 @@ Menggunakan `No Action`+`Broadcast return value` dapat mencapai efek ini dengan 
 | item_id    | item id      | 1                 |
 | name       | nama Item    | Break 10 branches |
 | amount     | jumlah penggunaan | 1                 |
+| inventory_record_id | ID opsional untuk catatan inventaris yang telah disimpan (Long, disertakan jika nilainya > 0). Cocokkan ID ini dengan catatan berstatus `resCode = 1` dari `GET /inventory_records` untuk mengambil catatan yang terlewat atau menghapus duplikat. Kolom ini tidak disertakan pada versi lama atau jika ID tidak tersedia. | 42 |
 
 ### Sintesis selesai
 

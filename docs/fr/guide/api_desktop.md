@@ -42,11 +42,12 @@ Faites défiler les captures horizontalement et cliquez pour les agrandir. L’i
 
 ### Lancer Steam avec un bon de jeu :id=desktop_effects
 
-1. Dans l’**Inventaire**, sélectionnez **Utiliser** sur votre bon de jeu Steam.
-2. Sous **Effets sur ordinateur**, cliquez sur **Ajouter un effet** ou **Modifier**. Choisissez l’application Steam installée sur cet ordinateur et ajoutez un **compte à rebours de 30 minutes**.
-3. **Tester** exécute réellement les effets sans dépenser le bon. Enregistrez les réglages sur cet ordinateur, vérifiez les effets et confirmez avec **Utiliser**.
+Dans la **Boutique**, créez ou modifiez un bon Steam, puis ouvrez l’onglet **Effets sur ordinateur**. Ajoutez l’action consistant à ouvrir une application, choisissez l’installation de Steam sur cet ordinateur et ajoutez un compte à rebours de `30` minutes. Les flèches permettent de modifier l’ordre. **Tester** exécute réellement l’action : Steam s’ouvre donc sur cet ordinateur, sans dépenser le bon. **Enregistrez** ensuite l’objet entier et achetez-en un si nécessaire. Si vous voulez seulement ouvrir Steam sur votre ordinateur, laissez l’effet URL du téléphone vide.
 
-Vous pouvez aussi les configurer dans la fenêtre d’achat de la **Boutique**. L’achat seul ne déclenche rien. Les effets s’exécutent une fois par utilisation confirmée sur cet ordinateur, même pour plusieurs bons à la fois. Utiliser un bon sur le téléphone ou un autre ordinateur ne déclenche rien ici. Les effets du téléphone restent actifs : évitez d’ouvrir deux fois la même URL.
+1. Dans l’**Inventaire**, sélectionnez **Utiliser** sur le bon. Une fenêtre de confirmation s’ouvre sans le dépenser ; les effets sur ordinateur sont affichés en lecture seule.
+2. Vérifiez la quantité et les effets, puis cliquez sur **Utiliser**. Une fois l’utilisation confirmée par le téléphone, Steam s’ouvre sur l’ordinateur et le compte à rebours démarre. À la fin, vous entendez un son et voyez un rappel. Le jeu reste ouvert.
+
+L’achat seul ne déclenche rien. Les effets s’exécutent une fois par utilisation confirmée sur cet ordinateur, même pour plusieurs bons à la fois. Utiliser un bon sur le téléphone ou un autre ordinateur ne déclenche rien ici. Les effets du téléphone restent actifs : évitez d’ouvrir deux fois la même URL.
 
 Mettez à jour LifeUp et LifeUp Cloud pour que `item.profile_guard` associe les réglages locaux au bon profil et au bon objet. Les fonctions de base restent disponibles sur les anciennes versions. Le compte à rebours est indépendant du Pomodoro du téléphone. Gardez LifeUp Desktop ouvert jusqu’à la fin.
 
@@ -54,7 +55,7 @@ Un bon d’étude peut ouvrir une application locale, une page HTTP(S), un fichi
 
 ### Après une tâche :id=desktop_activity
 
-Consultez les niveaux de vos attributs ou parcourez la boutique pour acheter un objet. Dans **Émotions**, affichez les photos en taille réelle ou exportez vos entrées en Markdown. Si les données ne s’affichent pas, vérifiez que les deux appareils utilisent le même Wi-Fi et que le service LifeUp Cloud fonctionne.
+Consultez les niveaux de vos attributs ou parcourez la boutique pour acheter un objet. Dans **Émotions**, affichez les photos en taille réelle ou exportez vos entrées en Markdown. Les **Paramètres** présentent les fonctions propres à l’ordinateur, dont une action explicite qui ouvre le dépôt public pour une personnalisation assistée par IA sous [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE) ; aucun identifiant ni donnée utilisateur n’est envoyé. Les statistiques indiquent le taux de réalisation des tâches et le temps de concentration sur la période choisie, ainsi que des graphiques d’activité facultatifs lorsqu’ils sont pris en charge : barres étiquetées de gain/perte d’EXP avec le net, et anneau des sources d’objets avec légende textuelle pour les gains et quantités consommées séparées. Le nombre total de jours ne dépend pas de cette période. Si les données ne s’affichent pas, vérifiez que les deux appareils utilisent le même Wi-Fi et que le service LifeUp Cloud fonctionne.
 
 <br/>
 

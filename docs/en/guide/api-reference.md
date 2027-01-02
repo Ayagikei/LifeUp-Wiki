@@ -1,6 +1,6 @@
 # HTTP API reference :id=http-query-reference
 
-**2026-12-29 / LifeUp 1.109.6 / Cloud 4.0.0** — Development branch. Check `/info` first. Older Cloud `3.0.8` retains its original behavior.
+**2027-01-02 / LifeUp 1.109.7 / Cloud 4.0.0** — Development branch. Check `/info` first. Older Cloud `3.0.8` retains its original behavior.
 
 Use this reference for LifeUp Cloud request parameters and complete HTTP response models. For installation, authorization and connection steps, start with [LifeUp Cloud](/guide/api_cloud). Newer journal endpoints require LifeUp **1.106.0+** and LifeUp Cloud **3.0.0+**; use `/info` to identify installed versions. This reference describes current source contracts, not proof of a particular release's availability.
 
@@ -21,7 +21,7 @@ Use this reference for LifeUp Cloud request parameters and complete HTTP respons
 | EXP / coins | `GET /exp_records`, `GET /coin_records` | [Journal parameters and models](#reward-journals) |
 | Other records | `GET /pomodoro_records`, `GET /inventory_records`, `GET /step_records` | [Pomodoro](#get-pomodoro-records), [inventory](#get-inventory-records), [steps](#get-step-records) |
 | Levels / statistics | `GET /level_defines`, `GET /statistics` | [Levels](#get-level-defines), [statistics](#get-statistics) |
-| App / balance | `GET /info`, `GET /coin` | [Version information](#get-info), [coin result](#get-coin) |
+| App / balance | `GET /info`, `GET /lifeup_status`, `GET /coin` | [Version information / LifeUp status](#get-info), [coin result](#get-coin) |
 | Invoke actions | `GET` / `POST /api`, `GET` / `POST /api/contentprovider` | [Invocation bridge](#invoke-api); business methods remain in the [URL Scheme catalog](/guide/api) |
 | Files / backups | `GET /files/{url}`, `POST /files/upload`, `GET /data/export`, `POST /data/import` | [Files](#files-download), [backup transfer](#files-backup) |
 | Events | `GET /events`, WebSocket `/events` | [Polling and live events](#get-events) |
@@ -110,7 +110,7 @@ Pagination is an endpoint capability, not a property of every list. Raw HTTP lis
 | `/feelings` | Server-side `offset` / `limit` | No | See [feelings](#get-feelings) |
 | `/pomodoro_records`, `/coin_records`, `/inventory_records`, `/exp_records`, `/step_records` | Server-side `offset` / `limit` | `time_range_start` / `time_range_end` | See the specific endpoint sections below |
 | `/statistics` | No; one object | `time_range_start` / `time_range_end` | Aggregate query |
-| `/coin`, `/info` | No; one object | No | Singleton query |
+| `/coin`, `/info`, `/lifeup_status` | No; one object | No | Singleton query |
 
 For the paged endpoints, HTTP defaults are `offset=0` and `limit=100`. Use non-negative offsets and page sizes in `1..100` for a shared paging loop. The HTTP bridge does not apply MCP's `1..100` clamp, and downstream providers may enforce other limits; consult each endpoint's effective page size and validation notes.
 
@@ -927,12 +927,14 @@ With `include_start=true`, supply both timestamps as valid integers with `time_r
 
 `pomodoro.include_start` — Only affects focus records in a valid range. The start is excluded by default and included when enabled. `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
 
+`activity` — Optional period activity summary for the eight activity metrics. When present, it always covers the inclusive `[start, end]` range regardless of `include_start` and excludes deleted records. Values are gross units, not event counts, and positive and negative flows are not combined. `expGained` and `expLost` are recorded ledger XP, not current skill balances; historical grants split across more than three skills can overlap. Each field is a signed 64-bit integer. Older app or cloud versions may omit `activity` or return `null`; `0` means a known zero.
+
 ```text
 GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
 ```
 
 ```json
-{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
+{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10,"activity":{"expGained":120,"expLost":10,"itemsGained":4,"itemsPurchased":2,"itemsFromLootBoxes":1,"itemsUsed":1,"itemsInSynthesis":1,"boxesOpened":1}}}
 ```
 
 ### Statistics :id=model-statistics
@@ -953,6 +955,16 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 | `companionDays` | integer | Lifetime companion days. |
 | `interestChanged` | integer | Interest coin change statistic. |
 | `coinPurchaseConsumed` | integer | Purchase coin consumption statistic. |
+| `activity` | object or `null` | Optional period activity summary; when present, uses the inclusive `[start, end]` range regardless of `include_start` and excludes deleted records. Older app or cloud versions may omit it or return `null`; `0` means a known zero. |
+| `activity.expGained` | integer | Gross ledger XP gained in the range; not current skill balance. Historical grants split across more than three skills can overlap. |
+| `activity.expLost` | integer | Gross ledger XP lost in the range. |
+| `activity.itemsGained` | integer | Gross positive inventory units (all increase sources) in the range; units, not events. |
+| `activity.itemsPurchased` | integer | Positive units from purchases; subset of `itemsGained`, do not add again. |
+| `activity.itemsFromLootBoxes` | integer | Positive units from loot-box openings; subset of `itemsGained`, do not add again. |
+| `activity.itemsUsed` | integer | Units consumed by direct use. |
+| `activity.itemsInSynthesis` | integer | Units consumed as synthesis ingredients. |
+| `activity.boxesOpened` | integer | Boxes opened, counted as decreases. |
+| `coinIconUri` | string or `null` | Optional custom coin icon (content URI). Read it through `/files/{url}`; use the default coin if missing or unavailable. |
 
 ## App information and coin balance :id=get-info
 
@@ -961,6 +973,20 @@ GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&incl
 ```json
 {"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example","capabilities":["history.search","cloud.batch_results"]}}
 ```
+
+`GET /lifeup_status` (Cloud 4.0.0) — No parameters. If Cloud requires a token, send it in `Authorization` without `Bearer`. A missing or invalid token returns HTTP `401`; older Cloud versions may return HTTP `404`. Neither is a LifeUp status. The response uses `Cache-Control: no-store`.
+
+```json
+{"code":200,"message":"success","data":{"status":"ready"}}
+```
+
+`data.status`:
+
+- `ready` — Cloud read a positive LifeUp version code.
+- `check_authorization` — The provider returned a null cursor. Check read access; this does not prove permission was denied.
+- `not_running` — The LifeUp provider is unavailable.
+- `not_installed` — LifeUp was not found on the phone.
+- `unknown` — The check failed or the version code was not positive.
 
 ### Info :id=model-info
 

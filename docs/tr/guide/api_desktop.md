@@ -42,11 +42,12 @@ Görselleri yana kaydırın, büyütmek için tıklayın. Örnekler İngilizce a
 
 ### Kuponla Steam’i başlatma :id=desktop_effects
 
-1. **Envanter** bölümünde Steam oyun kuponunun **Kullan** seçeneğine tıklayın.
-2. **Masaüstü etkileri** altında **Efekt ekle** veya **Düzenle** seçeneğine tıklayın. Bu bilgisayarda yüklü Steam uygulamasını seçin ve **30 dakikalık geri sayım** ekleyin.
-3. **Test et** seçeneği kuponu harcamadan etkileri gerçekten çalıştırır. Ayarları bu bilgisayara kaydedin, etkileri gözden geçirin ve **Kullan** ile onaylayın.
+**Dükkan** içinde bir Steam kuponu oluşturun veya düzenleyin, ardından **Masaüstü etkileri** sekmesini açın. Uygulama açma eylemini ekleyip bu bilgisayarda yüklü Steam’i seçin ve `30` dakikalık bir geri sayım ekleyin. Sırayı değiştirmek için okları kullanın. **Test et** eylemi gerçekten çalıştırır, bu yüzden Steam bu bilgisayarda açılır ancak kupon harcanmaz. Ardından öğenin tamamını **kaydedin** ve gerekirse bir adet satın alın. Steam’i yalnızca bilgisayarınızda açmak istiyorsanız telefondaki URL efektini ayarsız bırakın.
 
-Etkileri **Dükkan** içindeki satın alma penceresinde de ayarlayabilirsiniz. Satın almak tek başına etkileri tetiklemez. Bu bilgisayarda her kullanım onayında, aynı anda birden fazla kupon kullansanız bile etkiler bir kez çalışır. Telefonda veya başka bir bilgisayarda kullanım buradaki etkileri tetiklemez. Telefondaki etkiler de çalışmaya devam eder. Aynı URL’yi iki kez açmamaya dikkat edin.
+1. **Envanter** bölümünde kuponun **Kullan** seçeneğine tıklayın. Bu yalnızca bir onay penceresi açar, kupon harcanmaz; masaüstü etkileri salt okunur olarak görünür.
+2. Miktarı ve etkileri kontrol edip **Kullan** seçeneğine tıklayın. Telefon kullanımı onayladığında bilgisayarınızda Steam açılır ve geri sayım başlar. Süre dolduğunda bir ses duyar ve bir hatırlatıcı görürsünüz. Oyun açık kalır.
+
+Satın almak tek başına etkileri tetiklemez. Bu bilgisayarda her kullanım onayında, aynı anda birden fazla kupon kullansanız bile etkiler bir kez çalışır. Telefonda veya başka bir bilgisayarda kullanım buradaki etkileri tetiklemez. Telefondaki etkiler de çalışmaya devam eder. Aynı URL’yi iki kez açmamaya dikkat edin.
 
 Yerel ayarların `item.profile_guard` ile doğru profile ve öğeye bağlanması için LifeUp ve LifeUp Cloud’u güncelleyin. Eski sürümlerde temel işlevler çalışmaya devam eder. Geri sayım telefondaki Pomodoro’dan bağımsızdır. Bitene kadar LifeUp Desktop’ı açık tutun.
 
@@ -54,7 +55,7 @@ Ders çalışma kuponuyla yerel bir uygulama, HTTP(S) sayfası, dosya veya klas�
 
 ### Görevi tamamladıktan sonra :id=desktop_activity
 
-Özellik seviyelerinize bakın veya dükkandaki öğeleri inceleyip satın alın. **İzlenimler** bölümünde fotoğrafları tam boyutta görebilir, kayıtları Markdown olarak dışa aktarabilirsiniz. Veriler yüklenmezse iki cihazın aynı Wi-Fi ağında olduğunu ve LifeUp Cloud hizmetinin çalıştığını kontrol edin.
+Özellik seviyelerinize bakın veya dükkandaki öğeleri inceleyip satın alın. **İzlenimler** bölümünde fotoğrafları tam boyutta görebilir, kayıtları Markdown olarak dışa aktarabilirsiniz. Masaüstüne özel işlevleri **Ayarlar** bölümünde inceleyebilirsiniz; burada ayrıca [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE) kapsamında yapay zekâ destekli özelleştirme için genel kaynak deposunu açan açık bir işlem bulunur ve kimlik bilgisi ya da kullanıcı verisi gönderilmez. İstatistik özeti, seçilen dönemin görev tamamlama oranını ve odaklanma süresini; destekleniyorsa isteğe bağlı etkinlik grafiklerini de gösterir: net değerle birlikte etiketli EXP kazanım/kayıp çubukları ve kazanımlar için metin açıklamalı, tüketim miktarları ayrı gösterilen öğe kaynağı halka grafiği. Toplam gün sayısı tarih filtresinden etkilenmez. Veriler yüklenmezse iki cihazın aynı Wi-Fi ağında olduğunu ve LifeUp Cloud hizmetinin çalıştığını kontrol edin.
 
 <br/>
 
