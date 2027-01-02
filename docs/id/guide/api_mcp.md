@@ -10,7 +10,7 @@ Ingin AI bekerja dengan LifeUp? Ada dua lapisan:
 Agen di komputer Anda menjangkau LifeUp Cloud di ponsel lewat LAN, lalu berkomunikasi dengan LifeUp. Detail HTTP ada di [API LifeUp Cloud](guide/api_cloud.md). Sumber MCP: [LifeUp-SDK/mcp](https://github.com/Ayagikei/LifeUp-SDK/tree/main/mcp).
 
 > [!NOTE]
-> Memerlukan **LifeUp 1.106.0**+ dan **LifeUp Cloud 3.0.0**+. Build lama mungkin masih terhubung, tapi jurnal, statistik, dan kurva Level belum lengkap. `status.update` dapat meminta pengguna untuk memperbarui.
+> Memerlukan **LifeUp 1.106.0**+ dan **LifeUp Cloud 3.0.1**+. Build lama mungkin masih terhubung, tapi jurnal, statistik, dan kurva Level belum lengkap. `status.update` dapat meminta pengguna untuk memperbarui.
 
 MCP memberi agen **API baca/tulis**; lapisan AI menambahkan **penalaran** — memprioritaskan backlog hari ini, merangkum statistik mingguan dari jurnal, merancang Tugas dari Level Atribut Anda, atau **membangun penyiapan gamifikasi tematik lengkap dalam satu prompt** (pengembang game indie, akademi sihir, dan lain-lain) — bukan hanya mengambil daftar mentah.
 
@@ -148,11 +148,13 @@ App GUI di macOS sering tidak punya `npx` di `PATH` — gunakan path absolut `np
 
 1. `discover` — mDNS `_lifeup._tcp`; TXT `port` adalah port HTTP. Terhubung otomatis jika tepat satu instance Cloud ditemukan.
 2. `connect` — berikan `host` jika nol atau beberapa instance ditemukan.
-3. `status` — periksa versi; jika di bawah 1.106.0 / 3.0.0, perhatikan `update`.
+3. `status` — periksa versi; jika di bawah 1.106.0 / 3.0.1, perhatikan `update`.
 4. Daftar: `list_data` (field ringkas secara default).
 5. Tulis: `complete_task` / `add_task` / `reward` / `purchase_item`; sisanya lewat `call_api`. Gunakan `via=launch` untuk membuka UI App.
 
 Panggilan destruktif memerlukan `confirm: true`. Jangan pre-encode nilai parameter.
+
+Setelah mengganti ponsel atau memperbarui aplikasi, hubungkan kembali dan periksa `status.info.capabilities`. Kirim `claim_only` hanya jika `achievement.claim_only` tercantum. Lihat `help query` untuk langkah pengambilan daftar, `help method/query` untuk parameter metode query, dan `help query-index` untuk parameter kueri HTTP serta kolom respons. Jika hasil penulisan data berstatus `unknown`, periksa hasilnya di ponsel sebelum membuat perubahan lain. Jangan kirim ulang seluruh kumpulan permintaan.
 
 ## Events
 

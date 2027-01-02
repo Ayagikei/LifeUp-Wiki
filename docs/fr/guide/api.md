@@ -3,15 +3,15 @@
 <p align="center">Créez des possibilités infinies !</p>
 
 > [!NOTE]
-> Nous déployons progressivement **LifeUp v1.106.0** et **LifeUp Cloud v3.0.0**. Les délais de validation varient selon la plateforme ; cette documentation peut être mise à jour avant que les apps soient largement disponibles, et la date de sortie réelle peut être postérieure à celle indiquée ici.
+> **2027-01-02** Ces changements sont en développement dans les branches LifeUp 1.109.7 et LifeUp Cloud 4.0.0. La disponibilité dépend du canal de diffusion. Consultez d’abord le tableau de chaînes `capabilities` de `GET /info`. Si une ancienne version omet une fonction, conservez la valeur d’origine. Évitez tout test par écriture. Vérifiez à nouveau après une reconnexion ou un changement de téléphone.
 
 ?> Dans la version v1.90, `LifeUp` a ouvert diverses interfaces fonctionnelles, et toute intégration avec des applications externes est la bienvenue. <br/>Elle propose aussi l'effet « URL » pour les Objets de la Boutique, et les utilisateurs peuvent utiliser directement les Objets pour appeler des applications externes ou l'interface de `LifeUp`. <br/>Ces fonctionnalités peuvent donner à votre `LifeUp` des possibilités illimitées, mais elles demandent aussi un peu de compréhension et de pratique.
 
-**Dernière mise à jour : 2026/10/30**
+**Dernière mise à jour : 2027/01/02**
 
-Les paramètres et définitions de l'API dans ce document sont basés sur la version **v1.107.3**.
+Les paramètres et définitions de l'API dans ce document sont basés sur la v1.109.7 (in development).
 
-Assurez-vous que votre App a été mise à jour vers **v1.107.3** avant d'utiliser la dernière API.
+Assurez-vous que votre App a été mise à jour vers **v1.109.7 (in development)** avant d'utiliser la dernière API.
 
 La mise à jour se déploie progressivement via Google Play ; si vous ne l'avez pas encore reçue, soyez patient, elle arrivera bientôt.
 
@@ -282,8 +282,8 @@ Un tableau JSON spécifiant les Récompenses d'Objets ; chaque élément contien
 ```json
 [
     {
-        "item_id": 1,    // Item ID
-        "amount": 2      // Quantity
+        "item_id": 1,
+        "amount": 2
     },
     {
         "item_id": 2,
@@ -294,12 +294,14 @@ Un tableau JSON spécifiant les Récompenses d'Objets ; chaque élément contien
 
 #### 2. Structure de condition de déblocage de Succès
 
+Le type `7` vérifie si le solde de pièces atteint `target`. Aucun objet associé n’est requis. Le tableau indique quels types exigent `related_id`.
+
 ```json
 [
     {
-        "type": 7,           // Condition type
-        "related_id": null,  // Related ID (some types must provide)
-        "target": 1000000    // Target value
+        "type": 7,
+        "related_id": null,
+        "target": 1000000
     }
 ]
 ```
@@ -361,13 +363,15 @@ Un tableau JSON spécifiant les Récompenses d'Objets ; chaque élément contien
 
 #### 4. Structure d'effet d'Objet
 
+L’effet `2` accorde des pièces, entre 100 et 200 dans cet exemple.
+
 ```json
 [
     {
-        "type": 2,           // Effect type
-        "info": {            // Effect parameters, different for different types
-            "min": 100,      // Minimum value (used for gold rewards, etc.)
-            "max": 200       // Maximum value (used for gold rewards, etc.)
+        "type": 2,
+        "info": {
+            "min": 100,
+            "max": 200
         }
     }
 ]
@@ -601,8 +605,23 @@ Effet d'ouverture de Boîte de butin :
 
 **Description:** Crée une Tâche directement
 
+À la création d’une tâche négative (`task_type=2`), l’API fixe `coin_penalty_factor` et `exp_penalty_factor` à `1`, même si la requête ou le modèle indique `0` ou une autre valeur.
+
 **Exemple:**
 [lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin](lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin)
+
+`lifeup://api/add_task?todo=Yoga&frequency=1&deadline=1924992000000&reminder_before_deadline_ms=600000&repeat_end_mode=0&repeat_target_times=3&repeat_end_behavior=1`
+
+`task.auto_rewards` — Passez une option ou les deux à `true` pour calculer les récompenses selon les valeurs finales de `importance` et `difficulty`. Les XP dépendent aussi du nombre d’attributs sélectionnés et disponibles dans `skills`, sans doublons. Seuls les montants sont enregistrés. Si vous omettez une option ou indiquez `false`, les règles numériques habituelles s’appliquent.
+
+Si l’attribut 2 est disponible, cette requête enregistre 70 pièces et 390 XP.
+
+`lifeup://api/add_task?todo=Study&importance=4&difficulty=2&skills=2&auto_coin=true&auto_exp=true`
+
+`/info` → `capabilities` — Vérifiez d’abord les fonctions disponibles. Une ancienne version peut ignorer les nouveaux paramètres tout en appliquant les autres modifications.
+
+- Choisissez une seule option parmi `remind_time`, les deux rappels relatifs et la suppression du rappel. Un rappel relatif exige l’heure de référence correspondante. 0 indique cette heure précise.
+- Le mode explicite sélectionne la valeur positive correspondante. Sinon, la date indiquée prime à la création et le nombre positif à la modification. 0 seul ne supprime aucune règle. Par défaut, la répétition s’arrête et inclut l’heure de fin.
 
 | Paramètre         | Signification             | Valeurs                | Exemple   | Obligatoire | Notes                           |
 | ---------------- | ------------------- | -------------------- | --------- | -------- | ------------------------------- |
@@ -610,6 +629,8 @@ Effet d'ouverture de Boîte de butin :
 | notes            | Notes               | texte libre             | Notes      | Non       | Vide par défaut               |
 | coin             | Récompense en pièces         | number >= 0         | 10         | Non       | 0 par défaut ; soumis aux limites du système                   |
 | coin_var         | Variation de pièces| number >= 0          | 1          | Non       | 0 par défaut ; si >0, Récompense aléatoire entre [coin, coin+coin_var] |
+| auto_coin | Calculer les pièces une fois | `true`, `false` | true | Non | Remplace `coin` et remet `coin_var` à 0. |
+| auto_exp | Calculer les XP une fois | `true`, `false` | true | Non | Remplace `exp`. Sans attribut valide, le résultat est de 0 XP. |
 | exp              | Récompense en Points d'Expérience   | number >= 0          | 100        | Non       | 0 par défaut ; soumis aux limites du système                   |
 | skills           | ID de Compétence           | tableau de nombres > 0 | 1          | Non       | Prend en charge les tableaux (p. ex., &skills=1&skills=2) |
 | category         | ID de liste             | number >= 0          | 0          | Non       | 0 par défaut (liste par défaut) ; listes intelligentes non autorisées |
@@ -627,6 +648,8 @@ Effet d'ouverture de Boîte de butin :
 | start_time       | Heure de début          | timestamp (millisecondes) | 1640995200000 | Non | Heure de début de la Tâche              |
 | auto_use_item    | Utiliser automatiquement les Objets de Récompense| true ou false      | false      | Non       | Utilise les Récompenses automatiquement à la finalisation |
 | remind_time      | Heure de rappel       | timestamp (millisecondes) | 1640995200000 | Non | Heure de rappel de la Tâche          |
+| reminder_before_start_ms | Rappel avant le début | ≥ 0 ms | 0 | Non | `task.relative_reminder` |
+| reminder_before_deadline_ms | Rappel avant l’échéance | ≥ 0 ms | 600000 | Non | `task.relative_reminder` |
 | pin              | Épingler la Tâche            | true ou false       | false      | Non       | Épingle la Tâche en haut                |
 | words            | Texte de Récompense à la finalisation | texte libre         | Great job! | Non       | Texte motivationnel affiché à la finalisation de la Tâche |
 | frozen           | État de gel       | true ou false       | false      | Non       | false par défaut              |
@@ -647,6 +670,7 @@ Effet d'ouverture de Boîte de butin :
 | repeat_target_times | Nombre de fin de répétition | number > 0 | 3 | Non | Utilisé lorsque repeat_end_mode=0 (ou inféré par ce champ) ; ne pas confondre avec target_times (v1.102.0+) |
 | repeat_end_date | Date de fin de répétition | timestamp (millisecondes) | 1640995200000 | Non | Utilisé lorsque repeat_end_mode=1 (ou inféré par ce champ) (v1.102.0+) |
 | repeat_end_behavior | Comportement à la fin de la répétition | 0 ou 1 | 0 | Non | 0 - Terminer la Tâche une fois la condition atteinte<br/>1 - Geler la Tâche une fois la condition atteinte (v1.102.0+) |
+| repeat_end_inclusive | Inclure l’heure de fin | `true` / `false` | true | Non | `repeat_end_mode=1`<br/>`task.repeat_end_mode` |
 
 **Réponse:**
 
@@ -687,6 +711,14 @@ Pour obtenir l'id, activez « Developer Mode » sur la page « Labs », puis con
 | count_set_type           | Mode de définition du comptage         | L'un des suivants :<br/>absolute<br/>relative        | absolute  | Non       | relative par défaut<br/>absolute - Définit directement la cible à la valeur<br/>relative - Ajoute ou soustrait par rapport à la valeur d'origine |
 | count_force_sum_up       | Forcer le total des Récompenses de tâche de comptage  | true ou false                                          | true      | Non       |                                                                                                    |
 | reward_factor            | Facteur de Récompense                      | Nombre décimal > 0                   | 1.1       | Non       | Non applicable aux tâches de comptage<br/>Le facteur affecte la quantité d'expérience et de pièces (pas la quantité d'Objets) |
+
+`/info` → `capabilities` → `complete.freeze`. À la fin d’une série locale ordinaire, `repeat_end_behavior=1` crée et gèle l’occurrence suivante. 0 arrête la répétition.
+
+`lifeup://api/complete?gid=1&ui=false`
+
+Avec `ui=false`, la fin synchrone renvoie `id` et `operation=complete`, y compris pour les tâches de comptage terminées. Une simple progression ne les renvoie pas. Si une autre occurrence est créée, la réponse contient aussi son `next_task_id` et son état de gel `next_frozen`.
+
+Les tâches de pénalité sont abandonnées et renvoient `id`, `operation=give_up` et `desc`.
 
 **Avis:**
 
@@ -803,6 +835,25 @@ Pour obtenir l'id, activez « Developer Mode » sur la page « Labs », puis con
 **Exemple:**
 [lifeup://api/edit_task?id=1&todo=Modified task content&notes=notes&coin=10&exp=20&skills=1&skills=2&category=0](lifeup://api/edit_task?id=1&todo=Modified task content&notes=notes&coin=10&exp=20&skills=1&skills=2&category=0)
 
+`lifeup://api/edit_task?id=1&auto_start=true&clear_reminder=true`
+
+`task.auto_rewards` — Passez une option ou les deux à `true` pour calculer les récompenses selon les valeurs finales de `importance` et `difficulty`. Les XP dépendent aussi du nombre d’attributs sélectionnés et disponibles dans `skills`, sans doublons. Seuls les montants sont enregistrés. Si vous omettez une option ou indiquez `false`, les règles numériques habituelles s’appliquent.
+
+Cette modification ne recalcule que les pièces. Pour recalculer lors d’une autre modification, renvoyez l’option correspondante.
+
+`lifeup://api/edit_task?id=1&difficulty=3&auto_coin=true`
+
+Pour les répétitions mensuelles ou annuelles, la nouvelle date vaut aussi pour les cycles suivants. Le dernier jour du mois reste en fin de mois.
+
+`/info` → `capabilities` — Vérifiez d’abord les fonctions disponibles. Une ancienne version peut ignorer les nouveaux paramètres tout en appliquant les autres modifications.
+
+- Choisissez une seule option parmi `remind_time`, les deux rappels relatifs et la suppression du rappel. Un rappel relatif exige l’heure de référence correspondante. 0 indique cette heure précise.
+- Le mode explicite sélectionne la valeur positive correspondante. Sinon, la date indiquée prime à la création et le nombre positif à la modification. 0 seul ne supprime aucune règle. Le nombre doit être au moins égal au cycle actuel. Le comportement et l’inclusion de la limite restent inchangés si omis. Par défaut, la répétition s’arrête, limite incluse.
+- Utilisez des nombres valides et `true` ou `false` pour les options. Par exemple, `repeat_target_times=abc` renvoie `invalid_parameter`. Le titre et les récompenses envoyés dans la même requête restent inchangés.
+- `task.edit_fields` — Les champs omis sont conservés. `skills=` efface les attributs et `items=[]` les récompenses en objets. Modifier le nombre cible ou les récompenses peut réinitialiser la progression et annuler les récompenses déjà versées. Si la modification du nombre cible ou des attributs réinitialise le règlement proportionnel, l’expérience déjà accordée est retirée des attributs d’origine.
+- Pour les tâches inachevées et non gelées, le rappel est programmé à l’heure recalculée à l’enregistrement. Supprimer l’échéance désactive son ancien rappel.
+- Pour les tâches locales qui commencent le jour de l’échéance, modifier `deadline` recalcule l’heure de début et les rappels relatifs. Seuls `start_time` ou `auto_start=true` changent explicitement le mode de début.
+
 | Paramètre           | Signification              | Valeurs                | Exemple   | Obligatoire | Notes                           |
 | ------------------ | -------------------- | -------------------- | --------- | -------- | ------------------------------- |
 | id                 | ID de Tâche              | nombre > 0 | 1        | Non*      | id, gid ou name requis |
@@ -812,6 +863,8 @@ Pour obtenir l'id, activez « Developer Mode » sur la page « Labs », puis con
 | notes              | Notes                | texte libre             | Note content| Non      |                                |
 | coin               | Récompense en pièces          | number >= 0         | 10        | Non       | Pièces gagnées à la finalisation ; soumis aux limites du système    |
 | coin_var           | Variation de pièces        | nombre > 0 | 1        | Non       | Récompense aléatoire entre [coin, coin+coin_var] |
+| auto_coin | Calculer les pièces une fois | `true`, `false` | true | Non | Remplace `coin` et remet `coin_var` à 0. |
+| auto_exp | Calculer les XP une fois | `true`, `false` | true | Non | Remplace `exp`. Sans attribut valide, le résultat est de 0 XP. |
 | exp                | Récompense en Points d'Expérience    | number >= 0          | 20        | Non       | Points d'Expérience gagnés à la finalisation ; soumis aux limites du système        |
 | skills             | ID de Compétence            | tableau de nombres > 0 | 1 | Non    | Prend en charge les tableaux (p. ex., &skills=1&skills=2) |
 | category           | ID de liste              | nombre >= 0 | 0 | Non  | 0 pour la liste par défaut ; listes intelligentes non prises en charge |
@@ -822,12 +875,17 @@ Pour obtenir l'id, activez « Developer Mode » sur la page « Labs », puis con
 | deadline           | Date limite             | timestamp (millisecondes) | 1640995200000 | Non |                               |
 | no_deadline        | Sans date limite          | true/false         | true     | Non       | v1.104.0+ ; valable uniquement pour les Tâches répétitives. Passer `&no_deadline=true` efface la date limite précise |
 | remind_time        | Heure de rappel        | timestamp (millisecondes) | 1640995200000 | Non |                               |
+| reminder_before_start_ms | Rappel avant le début | ≥ 0 ms | 0 | Non | `task.relative_reminder` |
+| reminder_before_deadline_ms | Rappel avant l’échéance | ≥ 0 ms | 600000 | Non | `task.relative_reminder` |
+| clear_reminder | Supprimer le rappel | `true` / `false` | true | Non | `remind_time=null` conserve le rappel.<br/>`edit_task.clear_reminder` |
+| auto_start | Rétablir le début automatique | `true` / `false` | true | Non | Tâches locales hors Ebbinghaus uniquement. Incompatible avec `start_time`<br/>`edit_task.auto_start` |
+| clear_background | Supprimer le fond | `true` / `false` | true | Non | Incompatible avec `background_url`, `background_alpha`, `enable_outline`, `use_light_remark_text_color`<br/>`edit_task.clear_background` |
 | start_time         | Heure de début           | timestamp (millisecondes) | 1640995200000 | Non |                               |
 | color              | Couleur de l'étiquette            | chaîne de couleur         | #66CCFF   | Non       | # doit être échappé en %23        |
 | background_url     | URL de l'image de fond | adresse URL web      | http://example.com/bg.jpg | Non |                         |
 | background_alpha   | Opacité du fond   | décimal entre [0, 1] | 0.5 | Non   |                                |
-| enable_outline     | Contour du texte  | true ou false       | false      | Non       | Valable uniquement avec background_url ; ajoute un contour au texte pour une meilleure lisibilité |
-| use_light_remark_text_color | Texte clair pour les notes | true ou false | false | Non | Valable uniquement avec background_url ; utilise une couleur claire pour les notes |
+| enable_outline | Contour du texte | true ou false | false | Non | Le style du fond existant peut être modifié séparément |
+| use_light_remark_text_color | Texte clair pour les notes | true ou false | false | Non | Le style du fond existant peut être modifié séparément |
 | item_id            | ID de l'Objet              | nombre > 0 | 1        | Non*      | item_id ou item_name requis |
 | item_name          | Nom de l'Objet            | texte libre             | Treasure  | Non*      | item_id ou item_name requis |
 | item_amount        | Quantité d'Objet          | [1, 99]             | 1         | Non       | 1 par défaut                   |
@@ -845,9 +903,12 @@ Pour obtenir l'id, activez « Developer Mode » sur la page « Labs », puis con
 | is_affect_shop_reward | Affecte la Récompense de la Boutique | true/false      | false    | Non       | Valable uniquement lorsque task_type est 1 (tâche de comptage) ; indique si le calcul de Récompense des Objets est affecté |
 | enable_proportional_settlement | Règlement proportionnel | true/false | false | Non | v1.104.0+ ; valable uniquement lorsque task_type est 1 (tâche de comptage). Pour les tâches de comptage existantes, ce paramètre peut être passé seul pour activer ou désactiver le règlement proportionnel ; modifier ce réglage ou la configuration de Récompense peut réinitialiser ou annuler la progression déjà réglée selon les règles de l'App |
 | expected_focus_minutes | Minutes de Concentration attendues | number > 0 | 25 | Non | Valable uniquement lorsque task_type est 4 (tâche chronométrée) ; 25 par défaut (v1.102.0+) |
-| repeat_target_times | Nombre de fin de répétition | number > 0 | 3 | Non | Valable uniquement pour les Tâches répétitives (frequency n'est pas 0 / -1) ; si repeat_target_times et repeat_end_date sont tous deux fournis, repeat_target_times a la priorité (v1.102.0+) |
+| repeat_end_mode | Mode de fin de répétition | 0 ou 1 | 0 | Non | 0 → `repeat_target_times`, 1 → `repeat_end_date`. `task.repeat_end_mode` |
+| repeat_target_times | Nombre de fin de répétition | number > 0 | 3 | Non | `repeat_end_mode=0`, ≥ `current_cycle` (v1.102.0+) |
 | repeat_end_date | Date de fin de répétition | timestamp (millisecondes) | 1640995200000 | Non | Valable uniquement pour les Tâches répétitives (frequency n'est pas 0 / -1) (v1.102.0+) |
 | repeat_end_behavior | Comportement à la fin de la répétition | 0 ou 1 | 0 | Non | 0 - Terminer la Tâche une fois la condition atteinte<br/>1 - Geler la Tâche une fois la condition atteinte (v1.102.0+) |
+| repeat_end_inclusive | Inclure l’heure de fin | `true` / `false` | true | Non | `repeat_end_mode=1`<br/>`task.repeat_end_mode` |
+| clear_repeat_end | Supprimer la limite de répétition | `true` / `false` | true | Non | Tâches locales hors Ebbinghaus uniquement. Seules les tâches inachevées permettent de supprimer la limite. Incompatible avec `repeat_target_times`, `repeat_end_*`<br/>`edit_task.clear_repeat_end` |
 | coin_set_type     | Mode de définition des pièces | L'un de :<br/>absolute<br/>relative | absolute | Non | absolute - définit coin directement à la valeur<br/>relative - ajoute ou soustrait par rapport à la valeur d'origine de coin |
 | exp_set_type      | Mode de définition de l'exp | L'un de :<br/>absolute<br/>relative | absolute | Non | absolute - définit exp directement à la valeur<br/>relative - ajoute ou soustrait par rapport à la valeur d'origine de exp |
 
@@ -857,6 +918,16 @@ Pour obtenir l'id, activez « Developer Mode » sur la page « Labs », puis con
 | --------- | ------- | ---------------- | ------- | ---------------- |
 | task_id   | Number  | ID de Tâche          | 1000    |                  |
 | task_gid  | Number  | ID de groupe de Tâches    | 1000    |                  |
+| current_cycle | Number | Cycle actuel | 2 |  |
+| repeat_end_enabled | `true` / `false` | Limite active | true |  |
+| repeat_end_mode | Number | Mode de fin de répétition | 0 | `repeat_end_enabled=true` |
+| repeat_end_behavior | Number | Comportement à la fin de la répétition | 1 | `repeat_end_enabled=true` |
+| repeat_end_inclusive | `true` / `false` | Inclure l’heure de fin | true | `repeat_end_enabled=true` |
+| repeat_target_times | Number | Nombre de fin de répétition | 3 | `repeat_end_mode=0` |
+| repeat_end_date | Number | Date de fin de répétition | 1924992000000 | `repeat_end_mode=1` |
+| auto_start | `true` / `false` | Début automatique | true |  |
+| reminder_enabled | `true` / `false` | Rappel défini | true |  |
+| background_enabled | `true` / `false` | Fond personnalisé actif | false |  |
 
 <br/>
 
@@ -866,7 +937,9 @@ Pour obtenir l'id, activez « Developer Mode » sur la page « Labs », puis con
 
 **Nom de la méthode:** task_template
 
-**Description:** CRUD pour les modèles de Tâches.
+**Description:** Gérer les modèles et afficher un aperçu ou créer une tâche à partir d’un modèle.
+
+Si le modèle calcule automatiquement les XP et que le calcul automatique des récompenses n’est pas masqué sur le téléphone, `method=apply` recalcule les XP selon l’importance, la difficulté et le nombre d’attributs disponibles sélectionnés, sans doublons. À la création d’une tâche négative, les deux coefficients de pénalité valent toujours `1`.
 
 **Exemples:**
 
@@ -877,13 +950,26 @@ Pour obtenir l'id, activez « Developer Mode » sur la page « Labs », puis con
 - Mettre à jour le nom du modèle : `lifeup://api/task_template?method=update&id=1&name=NewName`
 - Mettre à jour le contenu du modèle à partir d'une Tâche : `lifeup://api/task_template?method=update&id=1&from_task_id=1`
 - Supprimer un modèle : `lifeup://api/task_template?method=delete&id=1`
+- Modifier certains champs (`task_template.patch`) → `lifeup://api/task_template?method=update&id=1&importance=3`
+- Aperçu (`task_template.preview`) → `lifeup://api/task_template?method=preview&id=1`
+- Créer une tâche (`task_template.apply`) → `lifeup://api/task_template?method=apply&id=1`
+
+`/info` → `capabilities` — Vérifiez d’abord les fonctions disponibles. Une ancienne version peut ignorer les nouveaux paramètres tout en appliquant les autres modifications.
+
+`method=update` permet de renommer le modèle, de remplacer son contenu à partir d’une tâche ou de modifier uniquement les champs suivants → `todo`, `notes`, `words`, `category`, `category_id`, `importance`, `difficulty`, `exp`, `coin`, `coin_var`, `frequency`, `weekdays`. Ne combinez pas une modification partielle avec `from_task_id` ou `from_task_gid`. `todo` ne doit pas être vide, les récompenses doivent être positives ou nulles et `weekdays` suit les règles de `edit_task`.
+
+L’aperçu utilise le fuseau horaire et les valeurs par défaut du téléphone sans enregistrer la tâche. Seuls les horaires applicables sont renvoyés. Chaque application crée une tâche avec des sous-tâches inachevées.
+
+L’aperçu affiche les montants calculés par le téléphone, récompenses automatiques comprises. Les modèles ponctuels et illimités (`frequency=0` et `frequency=-1`) conservent l’objectif et le comportement de fin de répétition à l’état inactif.
+
+Supprimer l’échéance peut conserver le délai de rappel. Avant de rétablir l’échéance, l’aperçu omet ce rappel et l’application du modèle ne le programme pas. La création ou la modification directe refuse `reminder_before_deadline_ms` sans échéance.
 
 | Paramètre | Signification | Valeur | Exemple | Obligatoire | Notes |
 | --------- | ------- | ----- | ------- | -------- | ----- |
-| method | Opération | list / get / create / update / delete | list | Oui | - |
-| id | ID de modèle | number > 0 | 1 | Non* | Requis pour get/update/delete ; alias : template_id |
+| method | Opération | list / get / create / update / delete / preview / apply | list | Oui | - |
+| id | ID de modèle | number > 0 | 1 | Non* | Obligatoire pour get/update/delete/preview/apply (`template_id`) |
 | template_id | ID de modèle | number > 0 | 1 | Non* | Alias de id |
-| name | Nom du modèle | text | MyTemplate | Non* | Requis pour create ; requis pour update si from_task_id/from_task_gid n'est pas utilisé |
+| name | Nom du modèle | text | MyTemplate | Non* | Obligatoire pour create, facultatif pour update |
 | from_task_id | Créer à partir de l'ID de Tâche | number > 0 | 1 | Non | Pour create/update |
 | from_task_gid | Créer à partir de l'ID de groupe de Tâches | number > 0 | 1 | Non | Pour create/update |
 | todo | Contenu de la Tâche | text | Write diary | Non* | Requis pour create si from_task_id/from_task_gid n'est pas utilisé |
@@ -923,6 +1009,17 @@ Pour obtenir l'id, activez « Developer Mode » sur la page « Labs », puis con
 | id | ID de modèle | number | Pour get/create/update/delete |
 | name | nom du modèle | text | Pour get/create/update |
 | success | succès ou non | true / false | Pour create/update/delete |
+| todo | Contenu de la Tâche | text | `method=preview` |
+| notes | Notes | text | `method=preview` |
+| time_zone | Fuseau horaire du téléphone | text | `method=preview` |
+| subtask_count | Nombre de sous-tâches | number | `method=preview` |
+| coin | Pièces de base | Long | `method=preview` |
+| coin_var | Variation supplémentaire | Long | `method=preview` |
+| start_time | Heure de début | number (ms) | `method=preview` |
+| deadline | Date limite | number (ms) | `method=preview` |
+| remind_time | Heure de rappel | number (ms) | `method=preview` |
+| task_id | ID de Tâche | number | `method=apply` |
+| task_gid | ID de groupe de Tâches | number | `method=apply` |
 
 <br/>
 
@@ -1117,11 +1214,21 @@ Par exemple, filtrer par l'Objet produit d'ID 1 : `lifeup://api/goto?page=synthe
 
 **Exemple:** [lifeup://api/add_item?name=Take a 10-minute break&desc=Go and take a short break!&price=10&action_text=rest&icon=☕](lifeup://api/add_item?name=Take a 10-minute break&desc=Go and take a short break!&price=10&action_text=rest&icon=☕)
 
+`/info` → `capabilities` → `item.upload_media`
+
+Utilisez l’URI d’un fichier envoyé via Cloud LifeUp avec accès en lecture. Les images doivent être décodables et les sons contenir une piste audio. Pour un son existant, indiquez le nom du fichier sans chemin.
+
+- `icon` / `set_icon` → `content://net.lifeupapp.lifeup.http.fileprovider/temp_files/icon.png` (jpg, jpeg, png, webp, gif)
+- `effects` → `[{"type":16,"info":{"uri":"content://net.lifeupapp.lifeup.http.fileprovider/temp_files/bell.mp3"}}]` (mp3, ogg, m4a, flac, wav, aac)
+- `effects` → `[{"type":16,"info":{"file_name":"bell.mp3"}}]`
+
+`purchase_limit` → `[{"limitType":0,"limitNumber":5}]`. Une seule règle invalide annule toute la modification. Indiquez le type de chaque règle et la quantité pour les plafonds quantitatifs. → `invalid_parameter`
+
 | Paramètre        | Signification                | Valeurs               | Exemple       | Obligatoire | Notes                           |
 | --------------- | --------------------- | -------------------- | ------------- | -------- | ------------------------------- |
 | name            | Nom de l'Objet             | texte libre             | 10 minute break | Oui    |                                 |
 | desc            | Description           | texte libre             | Take a break  | Non       |                                 |
-| icon            | Icône                  | emoji, URL http(s) ou nom d'exemple intégré | ☕ | Non | Enregistré sous `emoji_*.webp`, `lifeup_sample_*` ou URL. L'emoji du nom ne définit pas l'icône. |
+| icon | Icône | emoji, URL http(s) ou nom d'exemple intégré / `content://…` | ☕ | Non | Enregistré sous `emoji_*.webp`, `lifeup_sample_*` ou URL. L'emoji du nom ne définit pas l'icône. |
 | price           | Prix                 | [0, 999999]         | 10            | Non       | 0 par défaut                    |
 | stock_number    | Quantité en stock        | [-1, 99999]         | -1            | Non       | -1 signifie illimité              |
 | action_text     | Texte du bouton d'action    | texte libre             | rest          | Non       |                                 |
@@ -1143,7 +1250,8 @@ Par exemple, filtrer par l'Objet produit d'ID 1 : `lifeup://api/goto?page=synthe
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | item_id  | Number  | ID de l'Objet        | 1000    | ID de l'Objet créé   |
 
-!> Le paramètre effects remplace disable_use. Si vous définissez effects pour indiquer un Objet inutilisable, disable_use est ignoré.
+> [!NOTE]
+> Sur une requête `item` unique, si `disable_use` et `effects` sont envoyés, **`disable_use=true` l’emporte** et force l’inutilisabilité. Sur `add_item`, évitez de désactiver deux fois.
 
 <br/>
 
@@ -1161,13 +1269,31 @@ Par exemple, filtrer par l'Objet produit d'ID 1 : `lifeup://api/goto?page=synthe
 - Modifier les effets : [lifeup://api/item?effects=%5B%7B%22type%22%3A2%2C%22info%22%3A%7B%22min%22%3A100%2C%22max%22%3A200%7D%7D%5D&id=1](lifeup://api/item?effects=%5B%7B%22type%22%3A2%2C%22info%22%3A%7B%22min%22%3A100%2C%22max%22%3A200%7D%7D%5D&id=1)
   - Le contenu décodé du paramètre effects est : `[{"type":2,"info":{"min":100,"max":200}}]`
 
+`/info` → `capabilities` → `item.upload_media`
+
+Utilisez l’URI d’un fichier envoyé via Cloud LifeUp avec accès en lecture. Les images doivent être décodables et les sons contenir une piste audio. Pour un son existant, indiquez le nom du fichier sans chemin.
+
+- `icon` / `set_icon` → `content://net.lifeupapp.lifeup.http.fileprovider/temp_files/icon.png` (jpg, jpeg, png, webp, gif)
+- `effects` → `[{"type":16,"info":{"uri":"content://net.lifeupapp.lifeup.http.fileprovider/temp_files/bell.mp3"}}]` (mp3, ogg, m4a, flac, wav, aac)
+- `effects` → `[{"type":16,"info":{"file_name":"bell.mp3"}}]`
+
+`purchase_limit` → `[{"limitType":0,"limitNumber":5}]`. Une seule règle invalide annule toute la modification. Indiquez le type de chaque règle et la quantité pour les plafonds quantitatifs. → `invalid_parameter`
+
+`/info` → `capabilities` → `item.clear_desc` → `lifeup://api/item?id=1&clear_desc=true`
+
+`/info` → `capabilities` → `item.inventory` / `item.relist`
+
+- `/items?inventory=true` → `ownNumber > 0`. Liste les objets possédés, y compris ceux retirés de la vente.
+- `lifeup://api/item?id=1&relist=true` → `/items?id=1` → `unlist=0`
+
 | Paramètre         | Signification             | Valeurs               | Exemple   | Obligatoire | Notes                           |
 | ---------------- | ------------------- | -------------------- | --------- | -------- | ------------------------------- |
 | id               | ID de l'Objet             | nombre > 0| 1         | Non*      | id ou name requis      |
 | name             | Nom de l'Objet           | texte libre             | Treasure  | Non*      | Pour la recherche floue, pas pour renommer  |
 | set_name         | Définir le nom            | texte libre             | Treasure  | Non       | Ne peut pas être vide                 |
 | set_desc         | Définir la description     | texte libre             | Get gift  | Non       |                                |
-| set_icon         | Définir l'icône            | emoji, URL http(s) ou nom d'exemple intégré | ☕ | Non | Identique à `icon`. Les valeurs non prises en charge renvoient `unsupported_parameter`. |
+| clear_desc | Effacer la description | true / false | true | Non | Un texte omis ou vide conserve la description. Pour l’effacer, ne fournissez aucun nouveau texte. (`set_desc`) |
+| set_icon | Définir l'icône | emoji, URL http(s) ou nom d'exemple intégré / `content://…` | ☕ | Non | Identique à `icon`. Les valeurs non prises en charge renvoient `unsupported_parameter`. |
 | set_price        | Ajuster le prix        | entier              | 1         | Non       |                                |
 | set_price_type   | Mode d'ajustement du prix | absolute ou relative | relative  | Non       | absolute - définit directement<br/>relative - ajoute ou soustrait |
 | own_number       | Ajuster la quantité possédée| entier             | 1         | Non       | Accepte les valeurs négatives en mode relative |
@@ -1178,12 +1304,13 @@ Par exemple, filtrer par l'Objet produit d'ID 1 : `lifeup://api/goto?page=synthe
 | disable_use      | Désactiver l'utilisation         | true ou false        | false     | Non       | false par défaut              |
 | action_text      | Texte du bouton d'utilisation     | texte libre             | Use       | Non       |                                |
 | title_color_string| Couleur du titre        | chaîne de couleur         | #66CCFF   | Non       | # doit être échappé en %23<br/>Une valeur vide rétablit la valeur par défaut |
-| effects          | Effets d'utilisation         | texte JSON            | Voir [Structure des effets d'Objet](#4-item-effects-structure) | Non | Définit les effets d'utilisation de l'Objet |
-| purchase_limit   | Règles de restriction   | texte JSON            | Voir [Structure des limites d'achat](#3-purchase-limit-structure) | Non | Passer `null` pour effacer toutes les restrictions |
+| effects          | Effets d'utilisation         | texte JSON            | Voir [Structure des effets d'Objet](#4-item-effects-structure) | Non | **Omettre** conserve ; `[]` efface ; non vide remplace toute la liste. Invalide/inconnu → `invalid_parameter` (pas de remplacement partiel) |
+| purchase_limit | Règles de restriction | texte JSON | Voir [Structure des limites d'achat](#3-purchase-limit-structure) | Non | `null` / `[]` → `[]` |
 | limit_scope      | Portée de restriction   | purchase / use / both | purchase | Non | Mis à jour uniquement lorsque ce champ est fourni ; effacé automatiquement lorsque `purchase_limit` devient vide |
 | category_id      | ID de catégorie         | nombre >= 0          | 1         | Non       | 0 pour la catégorie par défaut         |
 | order            | Ordre d'affichage       | entier              | 1         | Non       | Position dans la catégorie           |
 | unlist           | Retirer de la Boutique    | true ou false        | false     | Non       | false par défaut              |
+| relist | Remettre en vente | true / false | true | Non | Uniquement pour un objet retiré que vous possédez encore. Joignez uniquement son ID. |
 
 !> Il faut fournir id ou name pour localiser l'Objet à modifier
 
@@ -1273,6 +1400,8 @@ Par exemple, filtrer par l'Objet produit d'ID 1 : `lifeup://api/goto?page=synthe
 
 **Description:** Utilise un Objet spécifié.
 
+`error_code=provider_only` — Tout paramètre de vérification nécessite un appel autorisé via ContentProvider.
+
 **Exemple:**
 
 - Ouvrir une boîte de pièces : [lifeup://api/use_item?name=coin_box&use_times=1](lifeup://api/use_item?name=coin_box&use_times=1)
@@ -1282,6 +1411,8 @@ Par exemple, filtrer par l'Objet produit d'ID 1 : `lifeup://api/goto?page=synthe
 | id        | ID de l'Objet     | nombre > 0 | 1        | Non*      | Pour obtenir l'ID de l'Objet, voir la section « Connaissances de base - ID de données LifeUp » |
 | name      | Nom de l'Objet   | texte libre                | coin_box | Non*      | Lorsque l'ID est inconnu ; effectue une recherche floue d'Objets      |
 | use_times | Nombre d'utilisations | nombre > 0 | 1        | Non       | 1 par défaut<br/>Pour les Objets ordinaires ou l'ouverture de boîtes, correspond à la quantité de l'Objet<br/>Pour les Objets de Synthèse simples, cette valeur correspond à la « quantité de Synthèse » plutôt qu'au nombre d'Objets consommés |
+
+Le mode protégé de `use_item` (en aperçu) nécessite `item.profile_guard` et n’est accessible que via le ContentProvider avec autorisation. Remplacez `id` ou `name` par `guarded_item_id` et ajoutez `expected_profile_id` et `expected_item_created_at`. Indiquez chacun des trois paramètres exactement une fois. En cas de divergence, l’appel est rejeté avec `profile_mismatch` ou `item_mismatch` avant toute consommation de l’objet. Vérifiez que la réponse indique `api_result: true` et `result=0` et que `profile_id` et `item_created_at` correspondent aux valeurs attendues. L’utilisation normale reste inchangée.
 
 **Retour:**
 
@@ -1382,6 +1513,11 @@ la même session de minuteur que l'interface de l'App ; elle n'ajoute pas direct
 | task_gid | ID de groupe de Tâches | entier positif | non | Peut être combiné avec `task_name` pour affiner la correspondance. |
 | task_name | Nom de la Tâche | texte | non | La correspondance exacte est privilégiée, avec recherche floue en secours. |
 | clear_task | Effacer la Tâche du minuteur | `true` ou `false` | non | `true` ne peut pas être combiné avec un localisateur de Tâche. |
+| expected_session_id | Session cible | Texte | Non | `action=status` → `countdown_session_id` / `count_up_session_id` |
+
+Vérifiez d’abord que `capabilities` dans `/info` contient `pomodoro.expected_session_id`. Lisez l’ID de session du mode visé avec `action=status`. Utilisez `idle` sans session. Omettez le paramètre pour ignorer le contrôle. Un ID périmé renvoie l’état actuel et `applied=false` sans rien modifier. `skip` vérifie le compte à rebours et `select_task` le mode actuel par défaut.
+
+`lifeup://api/pomodoro_timer?action=pause&mode=count_up&expected_session_id=up-1659322800000`
 
 `select_task` requiert un localisateur de Tâche ou `clear_task=true`. `start` peut inclure les mêmes
 paramètres de sélection de Tâche. Les paramètres de durée personnalisée ne sont pas pris en charge : les comptes à rebours utilisent
@@ -1417,7 +1553,8 @@ est quand même enregistré comme abandonné mais n'accorde aucune tomate.
 | countdown_state | État canonique du compte à rebours | `running`, `paused` ou `stopped` |
 | countdown_phase | Phase du cycle de compte à rebours | `idle`, `running`, `paused`, `completing`, `completed` ou `cancelled` |
 | countdown_stage | Étape canonique du compte à rebours | `work`, `short_break` ou `long_break` |
-| countdown_session_id | ID de session canonique du compte à rebours | texte ou null |
+| countdown_session_id | ID de session canonique du compte à rebours | Texte / `null`<br/>`countdown_state=stopped` + (`null` / HTTP `"null"`) → `expected_session_id=idle` |
+| count_up_session_id | ID de session du chronomètre | Texte / `idle` |
 | countdown_total_millis | Durée totale du compte à rebours | millisecondes |
 | countdown_remaining_millis | Durée restante du compte à rebours | millisecondes |
 | count_up_state | État canonique du comptage progressif | `running`, `paused` ou `stopped` |
@@ -1462,6 +1599,8 @@ l'arrière-plan ; dans ce cas, LifeUp ne reçoit aucun appel API et ne peut pas 
 
 **Description:** Ajoute un enregistrement de minutage Pomodoro
 
+`error_code=save_failed` — Impossible d’enregistrer la nouvelle session Pomodoro.
+
 **Exemple:**
 
 - Ajouter un enregistrement de 25 minutes (1 500 000 ms) lié à une Tâche dont le nom contient « learning » : [lifeup://api/add_pomodoro?task_name=learning&duration=1500000](lifeup://api/add_pomodoro?task_name=learning&duration=1500000)
@@ -1476,17 +1615,20 @@ l'arrière-plan ; dans ce cas, LifeUp ne reçoit aucun appel API et ne peut pas 
 | end_time         | heure de fin du minutage            | timestamp               | 1659326400000 | non*      |       |
 | reward_tomatoes  | accorder ou non des tomates | true ou false           | true          | non       | false par défaut |
 | task_id          | ID de Tâche                    | nombre > 0 | 1             | non       |       |
-| task_gid         | ID de groupe de Tâches              | nombre > 0 | 1             | non       |       |
-| task_name        | nom                       | texte libre                | learning      | non       | recherche floue ; agit sur une seule Tâche correspondante |
+| task_gid         | ID de groupe de Tâches              | nombre > 0 | 1             | non       | Incompatible avec `client_record_id` |
+| task_name        | nom                       | texte libre                | learning      | non       | recherche floue ; agit sur une seule Tâche correspondante<br/> Incompatible avec `client_record_id` |
 | ui               | Afficher l'interface de tomates récompensées | true ou false         | true          | non       | Introduit dans v1.94.0 ; true par défaut |
+| client_record_id | ID de l’enregistrement côté client | Texte | desk-42 | Non | `pomodoro.client_record_id` |
 
-**Avis:**
+Sans ID client, `start_time` ou `duration` seul fixe la fin à l’instant présent. `end_time` seul ne suffit pas. `0 < start_time < end_time`, `30000 < duration ≤ end_time - start_time` (ms).
 
-1. Il faut fournir l'un de start_time, duration ou end_time.
-2. Si seul duration est fourni, end_time vaut par défaut l'heure actuelle.
-3. end_time doit être supérieur à start_time.
-4. duration est d'au moins 30 000 millisecondes (30 secondes).
-5. Si start_time, duration et end_time sont tous fournis, duration doit être inférieur ou égal à (end_time - start_time).
+Vérifiez d’abord que `capabilities` dans `/info` contient `pomodoro.client_record_id`. Indiquez un ID non vide et au moins deux des trois temps en ms entières positives. Seul un `task_id` valide peut désigner la tâche. À début, fin, durée, tâche et `reward_tomatoes` identiques, un nouvel envoi renvoie l’enregistrement initial et `duplicate=true` sans récompense supplémentaire. Toute différence ou suppression entraîne `record_conflict`. `reward_tomatoes=true` / `false`.
+
+Une requête identique avec le même `client_record_id` renvoie le résultat initial même si la tâche a été supprimée depuis. Un nouvel enregistrement lié à une tâche absente ou supprimée renvoie `task_not_found`.
+
+`lifeup://api/add_pomodoro?client_record_id=desk-42&start_time=1659322800000&duration=1500000&task_id=101&reward_tomatoes=true`
+
+**Réponse** `{"record_id":123,"task_id":101,"tomatoes":1,"duplicate":false}`. Sans lien, `task_id=0`. `tomatoes` indique le nombre de tomates de l’enregistrement. `ui` commande uniquement la notification.
 
 <br/>
 
@@ -1495,7 +1637,9 @@ l'arrière-plan ; dans ce cas, LifeUp ne reçoit aucun appel API et ne peut pas 
 > Introduit dans v1.94.0
 > **Nom de la méthode:** edit_pomodoro
 
-**Description:** Modifie un enregistrement de minutage Pomodoro existant ou en ajoute un nouveau si un `edit_item_id` valide est fourni.
+**Description:** Seuls les enregistrements existants sont modifiables. Un enregistrement introuvable renvoie `entity_not_found`. Les temps et liens omis sont conservés.
+
+`error_code=save_failed` — Échec de la mise à jour ou de la suppression de la session, ou de l’enregistrement du lien avec la tâche.
 
 **Exemple:**
 
@@ -1507,28 +1651,31 @@ l'arrière-plan ; dans ce cas, LifeUp ne reçoit aucun appel API et ne peut pas 
 | Paramètre       | Signification                    | Type                  | Exemple       | Obligatoire | Notes                                            |
 | --------------- | -------------------------- | --------------------- | ------------- | -------- | ------------------------------------------------ |
 | task_id         | ID de Tâche                    | Nombre > 0 | 101           | Non       | Identifiant unique de la Tâche                   |
-| task_gid        | ID de groupe de Tâches              | Nombre > 0 | 5             | Non       | S'il est fourni, il remplace task_id                |
-| task_name       | Nom de la Tâche                  | texte libre              | Study         | Non       | Requis si task_id ou task_gid n'est pas fourni   |
-| start_time      | Heure de début du minutage          | Timestamp             | 1659322800000 | Non*      | Cherchez « timestamp » sur le Web si besoin     |
-| end_time        | Heure de fin du minutage            | Timestamp             | 1659326400000 | Non*      | -                                                |
-| duration        | Durée de Concentration             | Nombre (millisecondes) | 2700000       | Non*      | Au moins 30 000 millisecondes (30 secondes) |
+| task_gid | ID de groupe de Tâches | Nombre > 0 | 5 | Non |  |
+| task_name | Nom de la Tâche | texte libre | Study | Non |  |
+| start_time | Heure de début du minutage | Timestamp | 1659322800000 | Non | `0 < start_time < end_time` (ms) |
+| end_time | Heure de fin du minutage | Timestamp | 1659326400000 | Non |  |
+| duration | Durée de Concentration | Nombre (millisecondes) | 2700000 | Non | `30000 < duration ≤ end_time - start_time` (ms) |
 | reward_tomatoes | Accorder ou non des tomates | true ou false         | true          | Non       | false par défaut                                 |
 | edit_item_id    | ID de l'élément à modifier     | Nombre > 0 | 123           | Oui      | Indique l'ID de l'enregistrement à modifier                  |
 | ui              | Afficher l'interface de tomates récompensées | true ou false         | true          | Non       |                                                  |
 | delete          | Supprimer l'enregistrement          | true ou false         | true          | Non       | v1.105.1+. Suppression réversible de l'enregistrement Pomodoro (`isDel`), comme dans l'App |
+| link_only | Modifier uniquement le lien | boolean | true | Non | Par défaut `false` |
+| clear_task | Dissocier la tâche | boolean | true | Non | Par défaut `false` |
 
-**Valeurs de retour:**
+Vérifiez d’abord que `capabilities` dans `/info` contient `pomodoro.link_only`. Avec `link_only=true`, indiquez `task_id` pour changer de tâche ou omettez-le pour conserver le lien. Utilisez `clear_task=true` sans `task_id` pour dissocier la tâche. Les deux opérations préservent la durée et les récompenses. Omettez les paramètres suivants. `duration`, `start_time`, `end_time`, `reward_tomatoes`, `task_gid`, `task_name`, `delete=true`.
 
-| Paramètre | Signification                          | Type   | Exemple | Obligatoire | Notes                    |
-| --------- | -------------------------------- | ------ | ------- | -------- | ------------------------ |
-| tomatoes  | Tomates obtenues par cette action | Number | 2       | Non       | Renvoyé si `ui` vaut true |
+`reward_tomatoes=true` déduit la récompense précédente, demi-tomates comprises, puis la recalcule en tomates entières. `link_only=true` ne change pas la récompense.
 
-**Notes:**
+`lifeup://api/edit_pomodoro?edit_item_id=123&link_only=true&task_id=101`
 
-1. Il faut fournir au moins l'un de `start_time`, `duration` ou `end_time`.
-2. `end_time` doit être supérieur à `start_time`.
-3. `duration` doit être inférieur ou égal à (`end_time` - `start_time`).
-4. Si `edit_item_id` est fourni et que l'enregistrement correspondant est trouvé, il est modifié ; sinon, un nouvel enregistrement est créé à partir des autres paramètres.
+`lifeup://api/edit_pomodoro?edit_item_id=123&clear_task=true`
+
+**Réponse** Sans lien, `task_id=0`. `tomatoes` indique le nombre de tomates de l’enregistrement. `ui` commande uniquement la notification.
+
+- `edit_pomodoro` → `record_id`, `task_id`, `tomatoes`
+- `link_only=true` / `clear_task=true` → `record_id`, `task_id`
+- `delete=true` → `id`
 
 <br/>
 
@@ -1560,9 +1707,17 @@ l'arrière-plan ; dans ce cas, LifeUp ne reçoit aucun appel API et ne peut pas 
 
 - Finaliser ou réclamer le Succès avec l'id 1 : [lifeup://api/complete_achievement?id=1](lifeup://api/complete_achievement?id=1)
 
+`/info` → `capabilities` → `achievement.claim_only` → `lifeup://api/complete_achievement?id=1&claim_only=true`
+
+Pour réclamer sans déverrouiller, utilisez `claim_only=true` uniquement si le téléphone confirme cette prise en charge. Sinon, évitez l’appel, car les anciennes versions risquent de déverrouiller le succès.
+
+> [!WARNING]
+> `error_code=claim_unconfirmed` — Impossible d’enregistrer le retrait. Vérifiez si les récompenses ont déjà été attribuées. Ne réessayez pas automatiquement.
+
 | Paramètre | Signification        | Type                  | Exemple | Obligatoire | Notes |
 | --------- | -------------------- | --------------------- | ------- | -------- | ----- |
 | id        | id de Succès | number greater than 0 | 1       | oui      |       |
+| claim_only | Réclamer uniquement | true / false | true | Non | Ne déverrouille rien. Renvoie zéro si le succès est verrouillé ou sans récompense en attente. Sans cette option, les règles ci-dessous s’appliquent. |
 
 **Valeurs de retour:**
 
@@ -1570,6 +1725,7 @@ l'arrière-plan ; dans ce cas, LifeUp ne reçoit aucun appel API et ne peut pas 
 | ------ | ------ | ----------- | ------- | ----- |
 | id     | number | ID de Succès | 1 | |
 | status | number | statut après l'appel | 2 | `0` verrouillé · `1` déverrouillé, Récompense non réclamée · `2` déverrouillé, Récompense réclamée |
+| claimedCount | number | Récompenses effectivement reçues | 0 | ≥ 0 |
 
 **Notes:**
 
@@ -1630,7 +1786,7 @@ l'arrière-plan ; dans ce cas, LifeUp ne reçoit aucun appel API et ne peut pas 
 
 **Exemple:**
 
-- Créer un enregistrement d'Émotion : [lifeup://api/feeling?content=Happy&time=1633036800](lifeup://api/feeling?content=Happy&time=1633036800)
+- Créer un enregistrement d'Émotion : [lifeup://api/feeling?content=Happy&time=1633036800000](lifeup://api/feeling?content=Happy&time=1633036800000)
 - Mettre à jour un enregistrement d'Émotion existant et le marquer comme favori : [lifeup://api/feeling?id=1&is_favorite=true](lifeup://api/feeling?id=1&is_favorite=true)
 - Supprimer une Émotion : [lifeup://api/feeling?id=1&delete=true](lifeup://api/feeling?id=1&delete=true)
 
@@ -1638,19 +1794,32 @@ l'arrière-plan ; dans ce cas, LifeUp ne reçoit aucun appel API et ne peut pas 
 | -------------------- | ----------------- | ---------------------------------- | ----------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | id                   | ID d'enregistrement d'Émotion | Number greater than 0              | 1                 | Non       | Si fourni, la méthode tente de mettre à jour un enregistrement précis. Obligatoire lors de la suppression.                                                                                                                                                           |
 | content              | Contenu           | Any text                           | Happy             | Non       | Sert à créer un enregistrement ou à mettre à jour le contenu d'un enregistrement existant                                                                                                                                                                    |
-| time                 | Horodatage         | Unix timestamp                     | 1633036800        | Non       | Heure de l'enregistrement ; par défaut, l'heure actuelle                                                                                                                                                                                             |
+| time | Horodatage | Unix (ms) | 1633036800000 | Non | Heure de l'enregistrement ; par défaut, l'heure actuelle |
 | is_favorite          | Marque de favori     | true or false                      | true              | Non       | Marque l'enregistrement comme favori ou non                                                                                                                                                                                                        |
 | delete               | Supprimer            | true or false                      | true              | Non       | v1.105.1+. Supprime l'Émotion de façon réversible comme dans l'App (les pièces jointes sont retirées).                                                                                                                                                       |
 | relate_type          | Type de relation     | Number between 0 and 3             | 1                 | Non       | Spécifie le type de relation associé à l'enregistrement :<br/>0 : Tâche<br/>1 : Succès personnalisé<br/>2 : Aucune relation<br/>3 : Utilisation d'Objet                                                                                                        |
-| relate_id            | ID associé        | Number greater than 0              | 2                 | Non       | Spécifie l'ID de l'élément associé :<br/>Lorsque relate_type vaut 0 : représente l'ID de Tâche<br/>Lorsque relate_type vaut 1 : représente l'ID de Succès<br/>Lorsque relate_type vaut 3 : représente l'ID d'Objet<br/>Lorsque relate_type vaut 2 : aucun ID requis                |
-| usage_count          | Nombre d'utilisations       | Integer greater than 1             | 1                 | Non       | Valable uniquement lorsque relate_type vaut 3 (utilisation d'Objet) ; enregistre le nombre d'utilisations de l'Objet.                                                                                                                                                          |
+| relate_id | ID associé | ≥ 0 | 2 | Non | `relate_type=2` → `0` |
+| usage_count | Nombre d'utilisations | ≥ 1 | 1 | Non | Valable uniquement lorsque relate_type vaut 3 (utilisation d'Objet) ; enregistre le nombre d'utilisations de l'Objet. |
 | image_uris           | URIs d'image        | List of URI strings                |                   | Non       | Prend en charge les URIs de fichiers locaux (file://) ou les images web distantes (http/https). Prend en charge les tableaux (p. ex., &image_uris=uri1&image_uris=uri2). |
-| image_uris_update_mode | Mode de mise à jour       | APPEND or REPLACE | REPLACE           | Non       | Valable uniquement lors de la mise à jour d'un enregistrement existant avec image_uris.<br/>APPEND : ajoute aux images existantes.<br/>REPLACE : remplace les images existantes (par défaut).                                                               |
-    
-**Note:**
+| image_uris_update_mode | Mode de mise à jour       | append or REPLACE | REPLACE           | Non       | Valable uniquement lors de la mise à jour d'un enregistrement existant avec image_uris.<br/>append : ajoute aux images existantes.<br/>REPLACE : remplace les images existantes (par défaut).                                                               |
+| expected_update_time | Dernière modification | Unix (ms) | 1633036800000 | Non | `/feelings` → `updateTime` |
+| expected_revision | Version du contenu et du lien | Texte | r1 | Non | `/feelings` → `revision` |
+| expected_image_revision | Version de la liste des pièces jointes | Texte | r2 | Non | `/feelings` → `imageRevision` |
+| remove_image_uris | Retirer des images | URI | content://… | Non | `/feelings` → `attachments` |
 
-1. Si le paramètre `id` est fourni, la méthode tente de mettre à jour l'enregistrement d'Émotion correspondant. Une exception est levée si aucun enregistrement correspondant n'est trouvé.
-2. Si `id` n'est pas fourni mais que `content` l'est, la méthode crée un nouvel enregistrement d'Émotion.
+Vérifiez d’abord que `capabilities` dans `/info` contient `feeling.edit_fields`. La création, la modification et la suppression renvoient `id`. Modifier `relate_type` exige `relate_id`. Pour dissocier, utilisez `relate_type=2&relate_id=0`. Pour l’utilisation d’un objet, indiquez son ID en boutique. `type` → `relate_type`, `relateId` → `relate_id`, `usageCount` → `usage_count`.
+
+Pour modifier ou supprimer, envoyez `id` et les valeurs à vérifier issues de `/feelings`. L’horodatage peut rester inchangé. Le contenu et les pièces jointes ont des versions indépendantes. En cas d’écart, relisez les données. `error_code=invalid_parameter`, `error_message` → `feeling_revision_conflict`.
+
+Vérifiez d’abord que `capabilities` dans `/info` contient `feeling.image_patch`. Encodez chaque URI de `attachments` au format URL et répétez le paramètre par occurrence à retirer. Compatible avec `append`, mais pas avec le remplacement.
+
+Pour ajouter des images sur les anciennes versions, utilisez `image_uris_update_mode=append` en minuscules. Avec `image_uris`, indiquer `REPLACE` ou omettre le mode remplace les images. Les versions récentes refusent les modes inconnus. Si la suppression avec contrôle de version échoue à l’enregistrement (`database_error`), l’entrée et ses images sont conservées. Les images utilisées par d’autres entrées restent disponibles après suppression.
+
+`image_uris=…&image_uris_update_mode=unknown` → `invalid_parameter`
+
+`lifeup://api/feeling?id=1&relate_type=3&relate_id=42&usage_count=1&expected_revision=r1`
+
+`lifeup://api/feeling?id=1&expected_image_revision=r2&remove_image_uris=content%3A%2F%2Fexample.org%2Fimages%2F7`
 
 <br/>
 
@@ -1696,6 +1865,12 @@ l'arrière-plan ; dans ce cas, LifeUp ne reçoit aucun appel API et ne peut pas 
 - Acheter 5 exemplaires de l'Objet avec l'ID 1 : [lifeup://api/purchase_item?id=1&purchase_quantity=5](lifeup://api/purchase_item?id=1&purchase_quantity=5)
 
 Si l'Objet a `purchase_limit` configuré et que `limit_scope` inclut `purchase`, cette API applique aussi ces restrictions.
+
+`/info` → `capabilities` → `item.purchase_preview`
+
+`/items` → `maxPurchaseNumber`, `purchaseLimitType`. L’estimation tient compte du solde, du crédit, du stock et des limites d’achat. Le type de limite apparaît uniquement si elle réduit encore le maximum. Vérifiez le résultat de l’achat.
+
+Si le plafond de possession détermine le maximum, l’aperçu renvoie `purchaseLimitType=30`. Un achat qui dépasse ce plafond renvoie `result=6`.
 
 | Paramètre         | Signification          | Valeurs                | Exemple       | Obligatoire | Notes                      |
 | ----------------- | ---------------- | --------------------- | ------------- | -------- | -------------------------- |
@@ -1786,13 +1961,22 @@ Si l'Objet a `purchase_limit` configuré et que `limit_scope` inclut `purchase`,
   - Ici, outputItems vaut `[{"item_id": 295, "amount": 1}]`
 - Supprimer la formule : [lifeup://api/synthesis_formula?id=1&delete=true](lifeup://api/synthesis_formula?id=1&delete=true)
 
+`/info` → `capabilities` → `synthesis_formula.metadata`
+
+Comme dans l’application, modifiez la liste, les ingrédients, les produits et les quantités. Le texte facultatif de l’API ne change pas les quantités. Les versions compatibles conservent les champs omis et effacent le texte avec une chaîne vide. Les anciennes versions exigent les deux tableaux et peuvent effacer le texte existant.
+
+- `lifeup://api/synthesis_formula?id=1&category=2`
+- `inputItems` / `input_items`, `outputItems` / `output_items` → `[{"itemId":1,"itemCount":2}]` = `[{"item_id":1,"amount":2}]`
+
 | Paramètre   | Signification        | Valeurs                | Exemple                        | Obligatoire | Notes                          |
 | ----------- | -------------- | -------------------- | ------------------------------ | -------- | ------------------------------ |
 | id          | ID de formule     | number greater than 0 | 1                             | Non       | Requis pour modifier ou supprimer  |
 | delete      | Marque de suppression    | true or false        | true                          | Non       | Utilisé uniquement pour la suppression         |
-| inputItems  | Objets d'entrée    | Item array, see below | [{"item_id":1,"amount":2}]     | Oui      | Requis pour créer ou modifier  |
-| outputItems | Objets de sortie   | Item array, see below | [{"item_id":3,"amount":1}]     | Oui      | Requis pour créer ou modifier  |
+| inputItems | Objets d'entrée | Item array, see below | [{"item_id":1,"amount":2}] | Non* | Obligatoire uniquement à la création |
+| outputItems | Objets de sortie | Item array, see below | [{"item_id":3,"amount":1}] | Non* | Obligatoire uniquement à la création |
 | category    | ID de catégorie    | number greater than 0 | 1                             | Non       | Catégorie commune par défaut    |
+| name | Nom de la formule | any text | Tea | Non | `name=` |
+| desc | Description de la formule | any text | 🍵 | Non | `desc=` |
 
 !> inputItems et outputItems sont des tableaux JSON dont chaque élément contient les champs item_id et amount. Tous les ID d'Objet doivent exister et les quantités doivent être supérieures à 0
 
@@ -1897,20 +2081,28 @@ Si l'Objet a `purchase_limit` configuré et que `limit_scope` inclut `purchase`,
 
 **Nom de la méthode:** export_backup
 
-**Description:** Crée un fichier de sauvegarde et renvoie son URI (appels Content Provider uniquement)
+**Description:** Content Provider uniquement. Chaque export crée un ZIP distinct et accorde la lecture à l’appelant réel. `callingPackage` ne change pas le destinataire. Copiez le fichier rapidement.
 
-!> Cette API ne peut être appelée que via Content Provider ; les appels directs par URL Scheme ne sont pas pris en charge
+`error_code=backup_failed` — La création de la sauvegarde a échoué. `backup_file_uri` n’est pas renvoyé.
 
 | Paramètre      | Signification        | Valeurs          | Exemple | Obligatoire | Notes                                         |
 | ------------- | -------------- | --------------- | ------- | -------- | --------------------------------------------- |
 | withMedia     | Inclure les fichiers média | true or false | true    | Non       | Indique si les fichiers média (images, effets sonores, etc.) sont inclus dans la sauvegarde<br/>true par défaut |
-| callingPackage| Nom du package appelant | any text      | com.example.app | Non | Identifiant de package pour les appels Content Provider |
+| includeAccountSensitiveInfo | Inclure les données sensibles du compte | boolean | false | Non | Par défaut `true` |
+| includeEmojiImages | Inclure les images des émojis | boolean | true | Non | Par défaut `false`, `withMedia=true` |
+
+Vérifiez d’abord que `capabilities` dans `/info` contient `backup.options`. Les données sensibles du compte sont incluses par défaut. Pour les exclure, envoyez explicitement `false` en minuscules et vérifiez les options effectives dans la réponse. Les anciennes versions peuvent ignorer les nouvelles options. Exclure les médias exclut aussi les images des émojis.
+
+`lifeup://api/export_backup?withMedia=true&includeAccountSensitiveInfo=false&includeEmojiImages=true`
 
 **Réponse:**
 
 | Champ          | Type   | Description          | Exemple                                       |
 | -------------- | ------ | -------------------- | --------------------------------------------- |
-| backup_file_uri | Text   | URI du fichier de sauvegarde      | content://net.sarasarasa.lifeup.api/backup/file.zip |
+| backup_file_uri | Text | URI du fichier de sauvegarde | content://net.sarasarasa.lifeup.provider/cache/LifeUpExport-123.zip |
+| withMedia | boolean | Inclure les fichiers média | true |
+| includeAccountSensitiveInfo | boolean | Inclure les données sensibles du compte | false |
+| includeEmojiImages | boolean | Inclure les images des émojis | true |
 
 <br/>
 
@@ -1956,6 +2148,8 @@ Si l'Objet a `purchase_limit` configuré et que `limit_scope` inclut `purchase`,
 
 **Description:** Ajouter ou modifier des Succès personnalisés et des sous-catégories de Succès
 
+`error_code=save_failed` — Impossible de modifier ou de supprimer le succès.
+
 **Exemples:**
 
 - Créer un Succès : [lifeup://api/achievement?name=Collector&desc=Collect 100 items&category_id=1](lifeup://api/achievement?name=Collector&desc=Collect 100 items&category_id=1)
@@ -1966,6 +2160,19 @@ Si l'Objet a `purchase_limit` configuré et que `limit_scope` inclut `purchase`,
 - Modifier un Succès existant : [lifeup://api/achievement?edit_id=1&name=New Achievement Name&exp=100](lifeup://api/achievement?edit_id=1&name=New Achievement Name&exp=100)
 
 #### 1. Achievement Parameters
+
+`/info` → `capabilities` → `achievement.condition_ids` / `achievement.secret_masked`
+
+Envoyez la liste complète. Les ID uniques de ce succès conservent la progression des conditions inchangées. Les conditions modifiées ou sans ID repartent de zéro. Omettez la liste pour la conserver ou envoyez un tableau vide pour l’effacer.
+
+- `/achievement_conditions/1` → `_ID` → `id`
+- `condition_ids=true` + `conditions_json` → `[{"id":12,"type":7,"target":1000000}]`
+- `id ≤ 0` / `id ∉ /achievement_conditions/1` → `invalid_parameter`
+
+`/achievements/{categoryId}` → `secret`, `secretMasked`, `color`, `skills`, `exp`, `coin`, `coinVariable`, `items`, `autoUseItem`, `writeFeeling`, `unclaimedCount`. Les succès secrets verrouillés masquent le contenu et les récompenses et ne renvoient aucune condition. Pour un succès secret verrouillé, seul le nom littéral `???` exige `manage_secret=true`. Les valeurs d’origine restent masquées.
+
+- `secretMasked=1` → `name="???"`, `progress=0`, `items=[]`, `unclaimedCount=0`
+- `secretMasked=1` + `name=???` → `secret_achievement_masked`
 
 | Paramètre      | Signification           | Valeurs               | Exemple   | Obligatoire | Notes                           |
 | ------------- | ----------------- | -------------------- | --------- | -------- | ------------------------------- |
@@ -1980,6 +2187,7 @@ Si l'Objet a `purchase_limit` configuré et que `limit_scope` inclut `purchase`,
 | unlock_time   | Heure de déverrouillage       | timestamp (milliseconds) | 1640995200000 | Non | Effectif uniquement lorsque déjà déverrouillé |
 | delete        | Marque de suppression       | true or false        | false     | Non       |                                |
 | secret        | Succès masqué| true or false        | false     | Non       |                                |
+| manage_secret | Modifier le contenu masqué | true / false | true | Non | `secret_achievement_masked` |
 | write_feeling | Enregistrer des Émotions   | true or false        | false     | Non       |                                |
 | color         | Couleur du titre       | color string         | #66CCFF   | Non       | # doit être échappé en %23        |
 | auto_use_item | Utiliser l'Objet automatiquement     | true or false        | false     | Non       |                                |
@@ -1990,6 +2198,7 @@ Si l'Objet a `purchase_limit` configuré et que `limit_scope` inclut `purchase`,
 | item_amount   | Quantité d'Objet     | [1, 99]             | 1         | Non       | 1 par défaut                   |
 | items         | JSON de Récompenses d'Objet | JSON text            | [{"item_id":1,"amount":2}] | Non | Définir plusieurs Récompenses d'Objet ; voir le format ci-dessous |
 | conditions_json| JSON de conditions de déverrouillage | JSON text      | [{"type":7,"target":1000000}] | Non | Définir les conditions de déverrouillage ; voir le format ci-dessous |
+| condition_ids | Modifier par ID de condition | true / false | true | Non | `conditions_json` |
 | coin         | Récompense en pièces       | [0, 999999]      | 10         | Non       | Nombre de pièces obtenues lors du déverrouillage du Succès |
 | coin_var     | Variation de Récompense en pièces | integer              | 5          | Non       | Plage de variation des Récompenses en pièces |
 | coin_set_type| Mode de définition des pièces | One of:<br/>absolute<br/>relative | absolute | Non | absolute - fixe directement les pièces à la valeur<br/>relative - ajoute ou soustrait par rapport à la valeur d'origine |
@@ -2053,25 +2262,27 @@ Les sous-catégories rejettent `icon_uri` (y compris emoji) avec `unsupported_pa
 
 ##### Unlock Conditions (conditions_json)
 
+Le type `10` compte les achats d’un objet précis. Le type `520` compte les tâches distinctes terminées dans la journée et le type `524` toutes les réalisations de la journée.
+
 ```json
 [
     {
-        "type": 7,           // Condition type (refer to table above)
-        "related_id": null,  // Related ID (required for some types)
-        "target": 1000000    // Target value
+        "type": 7,
+        "related_id": null,
+        "target": 1000000
     },
     {
-        "type": 10,          // Example: Purchase specific item
-        "related_id": 1,     // Item ID
-        "target": 5          // Purchase 5 times
+        "type": 10,
+        "related_id": 1,
+        "target": 5
     },
     {
-        "type": 520,         // Complete N distinct tasks daily
+        "type": 520,
         "related_id": null,
         "target": 5
     },
     {
-        "type": 524,         // Complete N task completions daily
+        "type": 524,
         "related_id": null,
         "target": 10
     }
@@ -2083,8 +2294,8 @@ Les sous-catégories rejettent `icon_uri` (y compris emoji) avec `unsupported_pa
 ```json
 [
     {
-        "item_id": 1,    // Item ID
-        "amount": 2      // Quantity
+        "item_id": 1,
+        "amount": 2
     },
     {
         "item_id": 2,
@@ -2109,11 +2320,18 @@ Les sous-catégories rejettent `icon_uri` (y compris emoji) avec `unsupported_pa
 - Modifier les Points d'Expérience d'une Compétence : [lifeup://api/skill?id=1&exp=100](lifeup://api/skill?id=1&exp=100)
 - Supprimer une Compétence : [lifeup://api/skill?id=1&delete=true](lifeup://api/skill?id=1&delete=true)
 
+`/info` → `capabilities` → `skill.clear_desc` → `lifeup://api/skill?id=1&clear_desc=true`
+
+`/info` → `capabilities` → `skill.include_hidden` → `/skills?include_hidden=true`
+
+Inclut les attributs masqués et exclut ceux supprimés. Passez le statut de 1 à 0 pour réafficher un attribut. `lifeup://api/skill?id=1&status=0`
+
 | Paramètre    | Signification           | Valeurs               | Exemple    | Obligatoire | Notes                           |
 | ----------- | ----------------- | -------------------- | ---------- | -------- | ------------------------------- |
 | id          | ID de Compétence          | number greater than 0 | 1         | Non       | Requis lors de la modification           |
 | content     | Nom de Compétence        | any text             | Programming| Non*      | Requis pour les nouvelles Compétences         |
 | desc        | Description       | any text             | Coding ability | Non    |                                |
+| clear_desc | Effacer la description | true / false | true | Non | Un texte omis ou vide conserve la description. Pour l’effacer, ne fournissez aucun nouveau texte. (`desc`) |
 | icon        | Icône              | any text             | 💻         | Non       | Peut utiliser un emoji                   |
 | color       | Couleur             | color string         | #FF6B6B    | Non       | # doit être échappé en %23        |
 | type        | Type              | integer              | 0          | Non       |                                |
@@ -2128,6 +2346,33 @@ Les sous-catégories rejettent `icon_uri` (y compris emoji) avec `unsupported_pa
 | Champ  | Type    | Description    | Exemple | Notes                    |
 | ------ | ------- | -------------- | ------- | ------------------------ |
 | id     | Number  | ID de Compétence       | 1000    | ID de la Compétence nouvellement créée ou modifiée |
+
+<br/>
+
+### Règles de niveau :id=level_define
+
+**Nom de la méthode:** level_define
+
+**Description:** Prévisualiser, sélectionner ou remplacer les règles de niveau
+
+`/info` → `capabilities` → `level_define.source` → `lifeup://api/level_define?query=true&source=custom`
+
+| Paramètre | Signification | Exemple |
+| --- | --- | --- |
+| query | Lecture seule. Sans source, lit les règles actives. | true |
+| source | `query=true` → `custom` / `builtin` | custom |
+| custom | Choisit les règles personnalisées ou intégrées. | `true` / `false` |
+| levels | Enregistre et active les règles personnalisées en priorité sur le sélecteur. Commencez à 1 sans chevauchement. Les intervalles manquants reprennent le coût précédent. Complétez-les avant l’envoi aux anciennes versions. Utilisez un entier positif d’EXP par niveau et générez de 1 à 10 000 niveaux. | `[{"levelStart":1,"levelEnd":10,"perLevelExp":100}]` |
+
+Indique si les règles consultées sont personnalisées, si les règles personnalisées sont actives et renvoie les plages en JSON.
+
+- `level_define` → `custom`, `activeCustom`, `levels`
+- `GET /level_defines?source=builtin` → `custom`, `activeCustom`, `levels`
+- ContentProvider → `active_custom`
+- `levelStart` / `level_start`, `levelEnd` / `level_end`, `perLevelExp` / `per_level_exp`
+- `source` → `invalid_parameter`
+- `levels` → `invalid_levels` / `invalid_level_row`
+- `error_code=database_error` — Échec de l’enregistrement des règles personnalisées ou du tableau des niveaux. Les deux modifications ont été annulées.
 
 <br/>
 
@@ -2195,6 +2440,12 @@ Format de nœud `sort_json` :
 | is_enable_material_you| Activer Material You| true or false  | true    | Non       | Active le thème Material You       |
 | restart_activities    | Redémarrer l'interface | true or false   | true    | Non       | Applique les changements d'interface immédiatement |
 | broadcast_event | Événements broadcast LifeUp Labs | true or false | true | Non | Désactivé par défaut. Même interrupteur que Paramètres → Labs |
+| exp_punishment_factor | Facteur de pénalité d'expérience | float [0, 10] | 0.2 | Non | Valeur par défaut 0.2 |
+| coin_punishment_factor | Facteur de pénalité en pièces | float [0, 10] | 0 | Non | Valeur par défaut 0 |
+
+Tous les paramètres sont vérifiés avant l’enregistrement. Les coefficients doivent être des nombres finis. Les valeurs inférieures à 0 sont ramenées à 0 et celles qui dépassent 10 à 10.
+
+`lifeup://api/query?key=punishment` → `exp_factor`, `coin_factor`
 
 **Réponse:**
 
@@ -2212,18 +2463,38 @@ Format de nœud `sort_json` :
 
 **Description:** paramètres de requête
 
+`error_code=provider_only` — `query?key=profile` nécessite un appel autorisé via ContentProvider.
+
 **Exemple:** - Interroger le nombre actuel de pièces : [lifeup://api/query?key=coin](lifeup://api/query?key=coin)
 - Interroger l'interrupteur des événements broadcast : [lifeup://api/query?key=broadcast](lifeup://api/query?key=broadcast) → `{enabled}`
 
 | Paramètre   | Signification              | Type                                                         | Exemple | Obligatoire                                    | Notes                                                        |
 | ----------- | -------------------- | ------------------------------------------------------------ | ------- | ------------------------------------------- | ------------------------------------------------------------ |
-| key         | type de requête        | Une seule des valeurs suivantes :<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast | coin    | oui                                         | coin - montant actuel de pièces<br/>atm - solde actuel du distributeur<br/>item - informations de l'Objet pour l'`itemId` indiqué<br/>item_id_list - liste des IDs d'Objet pour le `categoryId` indiqué<br/>tomato - données tomate<br/>task - informations de Tâche (v1.101.0+)<br/>broadcast - interrupteur des événements broadcast Labs (`{enabled}`) |
+| key         | type de requête        | Une seule des valeurs suivantes :<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities<br/>profile | coin    | oui                                         | coin - montant actuel de pièces<br/>atm - solde actuel du distributeur<br/>item - informations de l'Objet pour l'`itemId` indiqué<br/>item_id_list - liste des IDs d'Objet pour...
+| achievement_id | ID du succès | entier | 12 | Uniquement pour `key=achievement` | > 0 |
 | item_id     | id de l'Objet   | nombre supérieur à 0                                      | 1       | Lorsque key est `item`, obligatoire |                                                              |
 | category_id | id de catégorie de la Boutique | nombre supérieur ou égal à 0                            | 0       | non*                                         | Obligatoire uniquement lorsque key est `item_id_list` ; représente l'ID de la liste à interroger. |
 | task_id / taskId | ID de Tâche          | nombre supérieur à 0                                        | 1       | Lorsque key est `task`, l'un des trois* est obligatoire | ID de Tâche interrogée |
 | task_gid / taskGid / task_group_id / taskGroupId | ID de groupe de Tâches | nombre supérieur à 0 | 1 | Lorsque key est `task`, l'un des trois* est obligatoire | ID de groupe de Tâches interrogé |
 | task_name / taskName | Nom de Tâche      | texte quelconque                                                     | Study   | Lorsque key est `task`, l'un des trois* est obligatoire | Nom de Tâche avec correspondance floue |
 | withSubTasks | Inclure les sous-tâches   | true or false                                                | true    | Non                                          | Disponible uniquement lorsque key est `task` ; true par défaut |
+
+Avec l’autorisation ContentProvider, `lifeup://api/query?key=capabilities` indique les fonctions du téléphone. `capabilities` contient un tableau JSON sous forme de texte. Pour les appels via Cloud, consultez `/info`.
+
+Avec un accès autorisé au ContentProvider, `lifeup://api/query?key=profile` renvoie `profile_id`, l’UUID de la sauvegarde actuelle. Vous pouvez ajouter un entier positif `item_id` pour obtenir aussi `item_name` et `item_created_at` (millisecondes depuis l’époque Unix), si ces données sont disponibles.
+
+`lifeup://api/query?key=achievement&achievement_id=12`
+
+- `achievement_id`, `name`, `desc`, `progress`, `status`, `unlocked_time`, `color`, `secret`, `secretMasked`, `unclaimedCount`, `exp`, `coin`, `coinVariable`, `items` (Tableau JSON sous forme de texte). Un succès secret verrouillé renvoie `secretMasked=true`. N’enregistrez pas les valeurs de substitution.
+- Uniquement si le contenu est visible — `skills` (Tableau JSON sous forme de texte), `autoUseItem`, `writeFeeling`.
+- `key=credit_limit` → `value`. `key=punishment` → `exp_factor`, `coin_factor`.
+
+**`key=task` (ContentProvider)** — Les requêtes de tâches autorisées renvoient aussi ces champs de modification. Toute valeur facultative absente est inconnue.
+
+- `taskType`, `currentCycle`, `isAutoStart`, `startAtDeadline`, `isTeamTask`, `isFrozen`, `importance`, `difficulty`, `autoUseItem`, `writeFeelings`.
+- `countProgressCurrent`, `countProgressTarget`, `isAffectShopReward`, `enableProportionalSettlement`, `expectedFocusMinutes`.
+- `reminderBeforeStartMillis`, `reminderBeforeDeadlineMillis`.
+- `repeatEndMode` (`COUNT`, `DATE`), `repeatEndBehavior` (`TERMINATE`, `FREEZE`), `repeatEndTargetCycleCount`, `repeatEndDateMillis`, `repeatEndInclusive`.
 
 **Valeur de retour:**
 
@@ -2251,6 +2522,10 @@ Lors de l'interrogation d'un Objet :
 | disable_purchase | Désactiver l'achat     | true or false | true | oui |       |
 | purchase_limit   | Règles de restriction               | JSON text | [{"limitType":0,"limitNumber":5}] | oui | Liste de restrictions actuelle |
 | limit_scope      | Portée de restriction               | purchase / use / both | use | oui | Renvoyé comme valeur texte de l'API |
+| title_color_string | Couleur du titre | string | #66CCFF | oui |  |
+| action_text | Texte du bouton d’utilisation | string | "" | oui |  |
+| unlist | Retiré de la boutique | boolean | false | oui |  |
+| disable_use | Utilisation désactivée | boolean | false | oui |  |
 
 Lors de l'interrogation item_id_list :
 
@@ -2308,6 +2583,27 @@ Le champ `subTasks` est un tableau JSON ; chaque élément contient les champs s
 - `items` : Liste de Récompenses d'Objets
 - `order` : Ordre
 - `autoUseItem` : Utiliser automatiquement l'Objet
+
+> [!NOTE]
+> Les tableaux ci-dessus décrivent le `query` **URL Scheme Activity** et les **extras de broadcast**. Ils **n’incluent pas** `effects` ni `background`, pour éviter de divulguer des URL d’images locales. Les lectures Content Provider autorisées, Cloud et MCP avec `detail=true` sont ci-dessous.
+
+### Lectures autorisées : `effects` et arrière-plan de tâche :id=authorized-read-effects-background
+
+Nécessite l’App **v1.109.6+** et Cloud/SDK à jour.
+
+**`effects` (objet) :** Content Provider autorisé (`query`, `key=item`) et Cloud `GET /items` renvoient `[{type,info}]` (chaîne JSON côté Provider ; tableau côté Cloud). Absent/`null` = **indisponible** (pas `[]`). `[]` = aucun effet d’utilisation. Omettre à l’écriture = conserver ; tableau explicite remplace. `disable_use=true` prime.
+
+**`background` (tâche) :** Seulement `query` `key=task` autorisé et `/tasks` (pas `/history`) ; fond personnalisé de la tâche. Clé absente = non exporté/inconnu — **pas** la preuve d’absence de fond dans l’App.
+
+**`schemeFrequency` :** Sur les lectures tâche autorisées et `/tasks` (récurrence d’écriture ; Ebbinghaus `-3` ; l’ancien `frequency` peut encore lire `1`).
+
+**Images :** `content://` local via Cloud `GET /files/{encodeURIComponent(uri)}`. `Authorization` uniquement vers Cloud. Ne pas recopier `iconUrl`/`backgroundUrl` (MCP `detail=true`) ni les URI lues dans `item`/`edit_task`.
+
+**Confidentialité :** Les URL lues (p. ex. dans `info` d’effet) peuvent contenir des paramètres privés ; ne pas les partager ni les récupérer automatiquement hors confiance.
+
+**Édition :** récompenses avec `amount` (lecture `itemCount`) ; ID objet inexistants et ensembles invalides refusés ; tableaux vides explicites = collections vidées. Comptage : `target_times` entier strictement positif.
+
+
 
 <br/>
 
@@ -2648,6 +2944,7 @@ Utiliser `Sans action` + `Valeur de retour par broadcast` permet d'obtenir cet e
 | item_id    | id d'Objet      | 1                 |
 | name       | nom d'Objet    | Break 10 branches |
 | amount     | quantité utilisée | 1                 |
+| inventory_record_id | Identifiant facultatif de l’écriture de stock enregistrée (Long, fourni si sa valeur est > 0). Il permet de retrouver l’écriture dont `resCode = 1` dans `GET /inventory_records` pour récupérer les écritures manquantes ou éliminer les doublons. Il est omis dans les anciennes versions ou s’il est indisponible. | 42 |
 
 ### Synthèse terminée
 

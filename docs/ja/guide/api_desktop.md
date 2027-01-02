@@ -1,28 +1,61 @@
 <h1 align="center" padding="100">ローカルネットワーク（API）デスクトップクライアント 🖥</h1>
 
-<p align="center">
- <img src="guide/_media/api/desktop.png" />
-</p>
-
-LifeUp API をベースに、軽量なデスクトップクライアントを用意しました。Windows、Linux、macOS に対応しています。
+Windows、Linux、macOS からスマートフォンのタスク、日記、ショップのアイテムを管理できます。デスクトップ版はローカルネットワーク経由で LifeUp Cloud に接続します。
 
 **スタンドアロン App ではありません。** API 経由で端末内の LifeUp オフラインデータを読み取ります。
 
-<br/>
-
-## 機能
+## LifeUp Desktop 2.0 のプレビュー :id=desktop_preview
 
 > [!NOTE]
-> 現行版は主に API 機能の技術プレビューです。コアの閲覧操作に重点を置いており、App 内のすべての機能をカバーしているわけではありません。
+> **2.0 は開発中で、まだリリースされていません。** パソコンの集中タイマーはオフラインでも使えます。同期やデータの読み取りにはペアリング済みのスマートフォンとの接続が必要です。旧バージョンでは、タスクの繰り返し終了条件の削除などはスマートフォンで行ってください。
 
-- 完全オープンソース。UI のカスタマイズや独自機能の実装が可能です。
-- 現在の基本機能：
-  - タスク一覧の照会とタスクの完了
-  - 属性一覧とレベルの照会
-  - アイテム一覧の照会とアイテムの購入
-  - 気分の照会とデスクトップでのフルサイズ画像表示
-  - 気分の Markdown ファイルへのエクスポート
-  - タスクの追加（App 内のすべてのオプションには未対応）
+「設定」の「言語」で、システム設定に従うか、14 言語から選べます。変更は再起動後に反映されます。
+
+横にスワイプして画像を切り替え、クリックして拡大できます。画面例は英語です。
+
+<link rel="stylesheet" href="../_media/screenshots/desktop-2/gallery.css">
+
+<div class="desktop-gallery" tabindex="0" style="--previous:'前の画像';--next:'次の画像'">
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/tasks.png" alt="ホーム画面でリスト、タスク、期限、報酬をまとめて確認できます。">
+    <figcaption>ホーム画面でリスト、タスク、期限、報酬をまとめて確認できます。</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/steam-use.png" alt="Steam ゲーム券を使う前に効果を確認します。">
+    <figcaption>Steam ゲーム券を使う前に効果を確認します。</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/steam-editor.png" alt="このパソコンの Steam と 30 分のカウントダウンを組み合わせます。">
+    <figcaption>このパソコンの Steam と 30 分のカウントダウンを組み合わせます。</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/feeling.png" alt="気分の詳細を開き、カードとしてコピーまたは共有します。">
+    <figcaption>気分の詳細を開き、カードとしてコピーまたは共有します。</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/connection.png" alt="自動接続できない場合は LifeUp Cloud に表示されたサービスの IP アドレスを入力します。">
+    <figcaption>自動接続できない場合は LifeUp Cloud に表示されたサービスの IP アドレスを入力します。</figcaption>
+  </figure>
+</div>
+
+<small>Steam™ (Valve) — <a href="https://fontawesome.com/icons/steam?f=brands">Font Awesome Free 6.7.2</a> / Fonticons, Inc. / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> / SVG → PNG, #173e61</small>
+
+### ゲーム券で Steam を起動する :id=desktop_effects
+
+**ショップ**で Steam ゲーム券を新規作成するか編集し、**デスクトップ効果**タブを開きます。**アプリを開く**アクションを追加してこのパソコンにインストールした Steam を選び、`30` 分のカウントダウンを追加します。順序は矢印で変更できます。**テスト**はアクションを実際に実行するので、このパソコンで Steam が起動しますが、券は消費されません。次にアイテム全体を**保存**し、必要なら 1 枚購入します。このパソコンで Steam だけを起動したい場合は、スマートフォン側の URL 効果を設定しないでください。
+
+1. **インベントリ**で券の**使用**を選びます。確認ウィンドウが開くだけで、まだ消費されません。デスクトップ効果は読み取り専用で表示されます。
+2. 数量と効果を確認して**使用**をクリックします。スマートフォンで使用が確認されると、このパソコンで Steam が起動し、カウントダウンが始まります。時間になると通知音とリマインダーが表示されます。ゲームは終了しません。
+
+購入だけでは効果は実行されません。このパソコンで使用を確定するたびに、複数枚まとめて使っても効果は 1 回だけ実行されます。スマートフォンや別のパソコンで使っても、ここでは実行されません。スマートフォン側の効果も引き続き実行されるので、同じ URL を両方で開かないようにしましょう。
+
+LifeUp と LifeUp Cloud を更新すると、`item.profile_guard` でローカル設定を該当のプロフィールとアイテムに紐付けられます。旧版でも基本機能は使えます。カウントダウンはスマートフォンのポモドーロとは別です。終了まで LifeUp Desktop を起動しておいてください。
+
+勉強券なら、ローカルアプリ、HTTP(S) ページ、ファイルやフォルダーを開いたり、対応するアプリリンクで Obsidian のノートを開いたりできます。カスタムメッセージの表示、macOS のショートカットの実行、ループバックアドレス上の Webhook への HTTP POST 送信も可能です。
+
+### タスクが終わったら :id=desktop_activity
+
+属性のレベルを確認したり、ショップでアイテムを探して購入したりできます。**気分**では画像を原寸で表示し、記録を Markdown に書き出せます。**設定**でデスクトップ版独自の機能を紹介しています。また、明示的な操作から公開ソースリポジトリを開き、[MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE) の下で AI 支援によるカスタマイズを行えます。認証情報やユーザーデータは送信されません。統計の概要では選択期間のタスク達成率と集中時間に加え、対応時は任意のアクティビティグラフを表示します。ラベル付きの EXP 増減バー（純増減付き）と、獲得のテキスト凡例および個別の消費数量を示すアイテム入手元のドーナツグラフです。累計日数は期間を変更しても変わりません。データが表示されない場合は、両端末が同じ Wi-Fi に接続され、LifeUp Cloud のサービスが起動しているか確認してください。
 
 <br/>
 
@@ -89,7 +122,7 @@ LifeUp API をベースに、軽量なデスクトップクライアントを用
 3. LifeUp Cloud を開き、必要な権限を付与します：
    - フローティングウィンドウ／他のアプリの上に重ねて表示する権限
    - LifeUp データ読み取り権限
-4. LifeUp Cloud で **Start Service** をタップします。
+4. LifeUp Cloud で **Start Service** をタップします。 カウントダウンが終わるとパソコンで通知音が鳴り、リマインダーが表示されます。
 
 **推奨する追加設定**
 
@@ -174,7 +207,7 @@ MIUI（Xiaomi/Redmi）の場合は、両 App で **Display UI in background** �
 
 ## 貢献
 
-SDK、LifeUp Cloud、LifeUp Desktop はすべてオープンソースです。
+デスクトップ版のソースコードは閲覧できます。変更や再配布には、標準の MIT ライセンスとは異なる [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE) の条件が適用されます。フォントやアイコンなどには個別の利用条件があります。
 
 ソースコード：
 

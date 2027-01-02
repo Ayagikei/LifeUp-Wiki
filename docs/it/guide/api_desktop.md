@@ -1,28 +1,61 @@
 <h1 align="center" padding="100">Client desktop (API) rete locale 🖥</h1>
 
-<p align="center">
- <img src="guide/_media/api/desktop.png" />
-</p>
-
-Abbiamo creato un client desktop leggero per LifeUp basato sulle API LifeUp. Supporta Windows, Linux e macOS.
+Gestisci le attività, il diario e gli articoli del negozio del telefono da Windows, Linux o macOS. Il client si collega a LifeUp Cloud tramite la rete locale.
 
 **Non è un'app autonoma.** Legge i dati offline di LifeUp dal telefono tramite accesso API.
 
-<br/>
-
-## Funzionalità
+## Anteprima di LifeUp Desktop 2.0 :id=desktop_preview
 
 > [!NOTE]
-> La versione attuale è soprattutto un'anteprima tecnica delle capacità API. Si concentra sulle operazioni di consultazione principali e non copre ogni funzione in-app.
+> **La versione 2.0 è in sviluppo e non è ancora stata pubblicata.** Il timer di concentrazione funziona anche offline sul computer. Per sincronizzare e leggere i dati devi connetterti al telefono associato. Con le versioni precedenti, esegui sul telefono modifiche come la rimozione della condizione di fine di un’attività ricorrente.
 
-- Completamente open source. Puoi personalizzare l'interfaccia e implementare funzioni tue.
-- Capacità base attuali:
-  - Consultare l'elenco Compiti e completarli
-  - Consultare l'elenco Attributi e Livelli
-  - Consultare l'elenco Oggetti e acquistarli
-  - Consultare Riflessioni e vedere immagini a dimensione piena sul desktop
-  - Esportare Riflessioni in file Markdown
-  - Aggiungere Compiti (non copre ancora tutte le opzioni in-app)
+In **Impostazioni → Lingua** puoi seguire la lingua del sistema o scegliere fra 14 lingue. Riavvia l’app per applicare la modifica.
+
+Scorri le immagini in orizzontale e fai clic per ingrandirle. Gli esempi sono in inglese.
+
+<link rel="stylesheet" href="../_media/screenshots/desktop-2/gallery.css">
+
+<div class="desktop-gallery" tabindex="0" style="--previous:'Immagine precedente';--next:'Immagine successiva'">
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/tasks.png" alt="Nella schermata principale trovi elenchi, attività, scadenze e ricompense.">
+    <figcaption>Nella schermata principale trovi elenchi, attività, scadenze e ricompense.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/steam-use.png" alt="Controlla gli effetti prima di usare il buono per giocare su Steam.">
+    <figcaption>Controlla gli effetti prima di usare il buono per giocare su Steam.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/steam-editor.png" alt="Abbina Steam a un conto alla rovescia di 30 minuti.">
+    <figcaption>Abbina Steam a un conto alla rovescia di 30 minuti.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/feeling.png" alt="Apri i dettagli di una riflessione per copiarla o condividerla come scheda.">
+    <figcaption>Apri i dettagli di una riflessione per copiarla o condividerla come scheda.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/connection.png" alt="Se la connessione automatica non riesce, inserisci l’IP del servizio indicato in LifeUp Cloud.">
+    <figcaption>Se la connessione automatica non riesce, inserisci l’IP del servizio indicato in LifeUp Cloud.</figcaption>
+  </figure>
+</div>
+
+<small>Steam™ (Valve) — <a href="https://fontawesome.com/icons/steam?f=brands">Font Awesome Free 6.7.2</a> / Fonticons, Inc. / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> / SVG → PNG, #173e61</small>
+
+### Avviare Steam con un buono :id=desktop_effects
+
+Nel **Negozio**, crea o modifica un buono Steam e apri la scheda **Effetti desktop**. Aggiungi l’azione per aprire un’app, scegli l’installazione di Steam su questo computer e aggiungi un conto alla rovescia di `30` minuti. Le frecce cambiano l’ordine. **Prova** esegue davvero l’azione, quindi Steam si apre su questo computer, ma il buono non viene consumato. Poi **salva** l’oggetto intero e, se serve, acquistane uno. Se vuoi aprire Steam solo sul computer, lascia vuoto l’effetto URL sul telefono.
+
+1. Nell’**Inventario**, seleziona **Usa** sul buono. Si apre solo una finestra di conferma senza consumarlo; gli effetti desktop sono mostrati in sola lettura.
+2. Controlla quantità ed effetti, poi fai clic su **Usa**. Dopo la conferma dell’utilizzo da parte del telefono, Steam si apre sul computer e parte il conto alla rovescia. Allo scadere senti un suono e vedi un promemoria. Il gioco resta aperto.
+
+Il solo acquisto non attiva mai gli effetti. Gli effetti si attivano una volta per ogni utilizzo confermato su questo computer, anche con più buoni insieme. Usare il buono sul telefono o su un altro computer non li attiva qui. Gli effetti sul telefono restano attivi: evita di aprire due volte lo stesso URL.
+
+Aggiorna LifeUp e LifeUp Cloud per consentire a `item.profile_guard` di associare le impostazioni locali al profilo e all’oggetto corretti. Le funzioni di base restano disponibili nelle versioni precedenti. Il conto alla rovescia è indipendente dal Pomodoro del telefono. Tieni aperto LifeUp Desktop fino alla fine.
+
+Un buono studio può aprire un’app locale, una pagina HTTP(S), un file, una cartella o una nota di Obsidian tramite un link supportato dall’app. Puoi anche mostrare un messaggio personalizzato, eseguire un comando rapido di macOS o inviare una richiesta HTTP POST a un webhook sull’indirizzo di loopback locale.
+
+### Dopo un compito :id=desktop_activity
+
+Controlla i livelli degli attributi o sfoglia il negozio per acquistare oggetti. In **Riflessioni**, visualizza le foto a grandezza naturale o esporta le voci in Markdown. Le **Impostazioni** presentano le funzioni per computer, inclusa un’azione esplicita che apre il repository pubblico per la personalizzazione assistita dall’IA ai sensi della [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE); non vengono inviate credenziali né dati utente. Le statistiche mostrano la percentuale di attività completate e il tempo di concentrazione nel periodo scelto, oltre a grafici di attività facoltativi quando supportati: barre etichettate di guadagno/perdita EXP con il netto, e un grafico ad anello delle fonti degli oggetti con legenda testuale per i guadagni e quantità di consumo separate. Il totale dei giorni non dipende dal periodo selezionato. Se i dati non si caricano, verifica che i dispositivi siano sulla stessa rete Wi-Fi e che il servizio LifeUp Cloud sia attivo.
 
 <br/>
 
@@ -89,7 +122,7 @@ Se un pacchetto manca temporaneamente, riprova più tardi. Gli asset del release
 3. Apri LifeUp Cloud e concedi i permessi richiesti:
    - Permesso finestra flottante / disegna sopra altre app
    - Permesso lettura dati LifeUp
-4. Tocca **Start Service** in LifeUp Cloud.
+4. Tocca **Start Service** in LifeUp Cloud. Al termine del conto alla rovescia il computer emette un suono e mostra un promemoria.
 
 **Configurazione aggiuntiva consigliata**
 
@@ -174,7 +207,7 @@ Dopo la modifica, riavvia l'app e riprova.
 
 ## Contributo
 
-SDK, LifeUp Cloud e LifeUp Desktop sono tutti open source.
+Il codice sorgente di LifeUp Desktop è disponibile con licenza [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE), diversa dalla MIT standard. Consulta le condizioni prima di modificare o ridistribuire il codice. Font, icone e altre risorse hanno condizioni proprie.
 
 Codice sorgente:
 

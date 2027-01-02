@@ -1,28 +1,61 @@
 <h1 align="center" padding="100">로컬 네트워크(API) 데스크톱 클라이언트 🖥</h1>
 
-<p align="center">
- <img src="guide/_media/api/desktop.png" />
-</p>
-
-LifeUp API를 기반으로 가벼운 데스크톱 클라이언트를 만들었습니다. Windows, Linux, macOS를 지원합니다.
+Windows, Linux, macOS에서 휴대폰의 할 일, 일기, 상점 아이템을 관리하세요. 데스크톱 앱은 로컬 네트워크를 통해 LifeUp Cloud에 연결됩니다.
 
 **독립 App이 아닙니다.** API 접근을 통해 휴대폰의 LifeUp 오프라인 데이터를 읽습니다.
 
-<br/>
-
-## 기능
+## LifeUp Desktop 2.0 미리 보기 :id=desktop_preview
 
 > [!NOTE]
-> 현재 버전은 주로 API 기능의 기술 미리보기입니다. 핵심 탐색 작업에 초점을 맞추며 App 내 모든 기능을 다루지는 않습니다.
+> **2.0은 개발 중이며 아직 출시되지 않았습니다.** 컴퓨터의 집중 타이머는 오프라인에서도 작동합니다. 데이터를 동기화하거나 읽으려면 페어링된 휴대폰에 연결해야 합니다. 이전 버전에서는 작업의 반복 종료 조건 삭제와 같은 변경을 휴대폰에서 진행하세요.
 
-- 완전 오픈 소스. UI를 커스터마이즈하고 자신만의 기능을 구현할 수 있습니다.
-- 현재 기본 기능:
-  - 작업 목록 조회 및 작업 완료
-  - 속성 목록 및 레벨 조회
-  - 아이템 목록 조회 및 아이템 구매
-  - 감정 조회 및 데스크톱에서 원본 크기 이미지 보기
-  - 감정을 Markdown 파일로 내보내기
-  - 작업 추가(App 내 모든 옵션은 아직 지원되지 않음)
+설정에서 시스템 언어를 따르거나 14개 언어 중 하나를 선택하고 앱을 다시 시작하세요.
+
+옆으로 밀어 보세요. 이미지를 클릭하면 확대됩니다. 예시는 영어 화면입니다.
+
+<link rel="stylesheet" href="../_media/screenshots/desktop-2/gallery.css">
+
+<div class="desktop-gallery" tabindex="0" style="--previous:'이전 이미지';--next:'다음 이미지'">
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/tasks.png" alt="홈 화면에서 목록, 할 일, 마감일, 보상을 한눈에 확인하세요.">
+    <figcaption>홈 화면에서 목록, 할 일, 마감일, 보상을 한눈에 확인하세요.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/steam-use.png" alt="Steam 게임 이용권을 쓰기 전에 효과를 확인하세요.">
+    <figcaption>Steam 게임 이용권을 쓰기 전에 효과를 확인하세요.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/steam-editor.png" alt="이 컴퓨터의 Steam과 30분 카운트다운을 함께 설정하세요.">
+    <figcaption>이 컴퓨터의 Steam과 30분 카운트다운을 함께 설정하세요.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/feeling.png" alt="감정 상세 화면에서 카드를 복사하거나 공유하세요.">
+    <figcaption>감정 상세 화면에서 카드를 복사하거나 공유하세요.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/connection.png" alt="자동 연결에 실패하면 LifeUp Cloud에 표시된 서비스 IP 주소를 입력하세요.">
+    <figcaption>자동 연결에 실패하면 LifeUp Cloud에 표시된 서비스 IP 주소를 입력하세요.</figcaption>
+  </figure>
+</div>
+
+<small>Steam™ (Valve) — <a href="https://fontawesome.com/icons/steam?f=brands">Font Awesome Free 6.7.2</a> / Fonticons, Inc. / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> / SVG → PNG, #173e61</small>
+
+### 게임 이용권으로 Steam 실행하기 :id=desktop_effects
+
+**상점**에서 Steam 게임 이용권을 새로 만들거나 편집한 뒤 **데스크톱 효과** 탭을 여세요. **앱 열기** 동작을 추가하고 이 컴퓨터에 설치된 Steam을 선택한 다음 `30`분 카운트다운을 추가하세요. 화살표로 순서를 바꿀 수 있습니다. **테스트**는 동작을 실제로 실행하므로 이 컴퓨터에서 Steam이 열리지만 이용권은 소모되지 않습니다. 그다음 항목 전체를 **저장**하고, 필요하면 한 장 구매하세요. 이 컴퓨터에서 Steam만 열고 싶다면 휴대폰의 URL 효과를 비워 두세요.
+
+1. **인벤토리**에서 이용권의 **사용**을 선택하세요. 확인 창이 열릴 뿐 아직 소모되지 않으며, 데스크톱 효과는 읽기 전용으로 표시됩니다.
+2. 수량과 효과를 확인한 뒤 **사용**을 클릭하세요. 휴대폰에서 사용이 확인되면 이 컴퓨터에서 Steam이 열리고 카운트다운이 시작됩니다. 시간이 되면 알림음과 알림이 표시됩니다. 게임은 종료되지 않습니다.
+
+구매만으로는 효과가 실행되지 않습니다. 이 컴퓨터에서 사용을 확정할 때마다 여러 장을 한꺼번에 써도 효과는 한 번만 실행됩니다. 휴대폰이나 다른 컴퓨터에서 사용하면 여기서는 실행되지 않습니다. 휴대폰의 기존 효과도 실행되므로 같은 URL이 두 번 열리지 않도록 하세요.
+
+LifeUp과 LifeUp Cloud를 업데이트하면 `item.profile_guard`로 로컬 설정을 해당 프로필과 아이템에 연결할 수 있습니다. 이전 버전에서도 기본 기능은 사용할 수 있습니다. 카운트다운은 휴대폰의 뽀모도로와 별개입니다. 끝날 때까지 LifeUp Desktop을 켜 두세요.
+
+공부 이용권으로 로컬 앱, HTTP(S) 웹페이지, 파일이나 폴더를 열거나 지원되는 앱 링크로 Obsidian 노트를 열어 보세요. 사용자 지정 메시지 표시, macOS 단축어 실행, 로컬 루프백 주소의 웹훅으로 HTTP POST 요청 전송도 가능합니다.
+
+### 작업을 마친 뒤 :id=desktop_activity
+
+속성 레벨을 확인하거나 상점에서 아이템을 둘러보고 구매하세요. **감정**에서는 원본 크기로 사진을 보고 기록을 Markdown으로 내보낼 수 있습니다. **설정**에서 데스크톱 전용 기능을 살펴보세요. 또한 명시적인 작업으로 공개 소스 저장소를 열어 [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE)에 따라 AI 지원 사용자 지정을 할 수 있습니다. 자격 증명이나 사용자 데이터는 전송되지 않습니다. 통계 개요에는 선택한 기간의 할 일 완료율과 집중 시간이 표시되며, 지원되는 경우 선택적 활동 차트도 표시됩니다. 라벨이 있는 EXP 획득/손실 막대(순증 포함)와, 획득을 위한 텍스트 범례 및 별도의 소비 수량을 보여 주는 아이템 출처 도넛 차트입니다. 누적 일수는 기간 선택에 영향을 받지 않습니다. 데이터가 보이지 않으면 두 기기가 같은 Wi-Fi에 연결되어 있는지, LifeUp Cloud 서비스가 실행 중인지 확인하세요.
 
 <br/>
 
@@ -89,7 +122,7 @@ LifeUp API를 기반으로 가벼운 데스크톱 클라이언트를 만들었�
 3. LifeUp Cloud를 열고 필요한 권한을 부여하세요:
    - 플로팅 창 / 다른 App 위에 표시 권한
    - LifeUp 데이터 읽기 권한
-4. LifeUp Cloud에서 **Start Service**를 탭하세요.
+4. LifeUp Cloud에서 **Start Service**를 탭하세요. 카운트다운이 끝나면 컴퓨터에서 소리가 나고 알림이 표시됩니다.
 
 **권장 추가 설정**
 
@@ -174,7 +207,7 @@ MIUI(Xiaomi/Redmi)를 사용하는 경우 두 App 모두 **Display UI in backgro
 
 ## 기여
 
-SDK, LifeUp Cloud, LifeUp Desktop은 모두 오픈 소스입니다.
+LifeUp Desktop의 소스 코드는 열람할 수 있습니다. 코드를 수정하거나 재배포할 때는 표준 MIT 라이선스가 아닌 [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE)의 조건을 따라야 합니다. 글꼴과 아이콘 등에는 별도의 이용 조건이 적용됩니다.
 
 소스 코드:
 

@@ -1,28 +1,61 @@
 <h1 align="center" padding="100">Cliente Desktop de API (rede local) 🖥</h1>
 
-<p align="center">
- <img src="guide/_media/api/desktop.png" />
-</p>
-
-Construímos um cliente desktop leve para o LifeUp com base nas APIs do LifeUp. Suporta Windows, Linux e macOS.
+Gerencie as tarefas, o diário e os itens da loja do celular no Windows, Linux ou macOS. O aplicativo se conecta ao LifeUp Cloud pela rede local.
 
 **Não é um app independente.** Ele lê seus dados offline do LifeUp a partir do celular por meio de acesso à API.
 
-<br/>
-
-## Recursos
+## Prévia do LifeUp Desktop 2.0 :id=desktop_preview
 
 > [!NOTE]
-> A versão atual é principalmente uma prévia técnica das capacidades da API. Foca em operações básicas de navegação e não cobre todos os recursos do App.
+> **A versão 2.0 está em desenvolvimento e ainda não foi lançada.** O temporizador de foco funciona offline no computador. Para sincronizar e ler dados, é preciso se conectar ao celular pareado. Nas versões anteriores, faça alterações como remover a condição de término de uma tarefa recorrente pelo celular.
 
-- Totalmente de código aberto. Você pode personalizar a UI e implementar seus próprios recursos.
-- Capacidades básicas atuais:
-  - Consultar lista de Tarefas e concluir Tarefas
-  - Consultar lista de Atributos e Níveis
-  - Consultar lista de Itens e comprar Itens
-  - Consultar Reflexões e ver imagens em tamanho completo no desktop
-  - Exportar Reflexões para arquivos Markdown
-  - Adicionar Tarefas (nem todas as opções do App estão cobertas ainda)
+Em **Configurações → Idioma**, use o idioma do sistema ou escolha entre 14 idiomas. Reinicie o aplicativo para aplicar a alteração.
+
+Deslize para o lado e clique nas imagens para ampliá-las. Os exemplos estão em inglês.
+
+<link rel="stylesheet" href="../_media/screenshots/desktop-2/gallery.css">
+
+<div class="desktop-gallery" tabindex="0" style="--previous:'Imagem anterior';--next:'Próxima imagem'">
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/tasks.png" alt="Veja suas listas, tarefas, prazos e recompensas na tela inicial.">
+    <figcaption>Veja suas listas, tarefas, prazos e recompensas na tela inicial.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/steam-use.png" alt="Confira os efeitos antes de usar seu vale para jogar no Steam.">
+    <figcaption>Confira os efeitos antes de usar seu vale para jogar no Steam.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/steam-editor.png" alt="Combine o Steam com uma contagem regressiva de 30 minutos.">
+    <figcaption>Combine o Steam com uma contagem regressiva de 30 minutos.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/feeling.png" alt="Abra os detalhes de uma reflexão para copiá-la ou compartilhá-la como cartão.">
+    <figcaption>Abra os detalhes de uma reflexão para copiá-la ou compartilhá-la como cartão.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/connection.png" alt="Se a conexão automática falhar, informe o IP do serviço exibido no LifeUp Cloud.">
+    <figcaption>Se a conexão automática falhar, informe o IP do serviço exibido no LifeUp Cloud.</figcaption>
+  </figure>
+</div>
+
+<small>Steam™ (Valve) — <a href="https://fontawesome.com/icons/steam?f=brands">Font Awesome Free 6.7.2</a> / Fonticons, Inc. / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> / SVG → PNG, #173e61</small>
+
+### Abrir o Steam com um vale :id=desktop_effects
+
+Na **Loja**, crie ou edite um vale do Steam e abra a aba **Efeitos no computador**. Adicione a ação de abrir um aplicativo, selecione a instalação do Steam neste computador e adicione uma contagem regressiva de `30` minutos. Use as setas para mudar a ordem. **Testar** executa a ação de verdade, então o Steam abre neste computador, mas o vale não é gasto. Depois **salve** o item inteiro e compre um se precisar. Se você só quer abrir o Steam no computador, deixe o efeito de URL no celular sem configurar.
+
+1. No **Inventário**, selecione **Usar** no vale. Isso abre apenas uma janela de confirmação, sem gastar o vale; os efeitos no computador aparecem somente para leitura.
+2. Confira a quantidade e os efeitos e clique em **Usar**. Assim que o celular confirmar o uso, o Steam abre no computador e a contagem regressiva começa. Quando o tempo acabar, você ouve um som e vê um lembrete. O jogo continua aberto.
+
+Só comprar não ativa os efeitos. Eles são executados uma vez por uso confirmado neste computador, mesmo que você use vários vales de uma só vez. Usar o vale no celular ou em outro computador não ativa nada aqui. Os efeitos do celular continuam funcionando, então evite abrir a mesma URL duas vezes.
+
+Atualize o LifeUp e o LifeUp Cloud para que `item.profile_guard` vincule as configurações locais ao perfil e ao item corretos. As funções básicas continuam disponíveis nas versões anteriores. A contagem regressiva é independente do Pomodoro do celular. Mantenha o LifeUp Desktop aberto até o fim.
+
+Um vale de estudo pode abrir um aplicativo local, uma página HTTP(S), um arquivo, uma pasta ou uma nota do Obsidian por um link de aplicativo compatível. Você também pode exibir uma mensagem personalizada, executar um atalho do macOS ou enviar uma solicitação HTTP POST a um webhook no endereço de loopback local.
+
+### Depois de concluir uma tarefa :id=desktop_activity
+
+Confira os níveis dos atributos ou explore a loja para comprar itens. Em **Reflexões**, veja as fotos em tamanho original ou exporte os registros em Markdown. Em **Configurações**, conheça as funções do computador, incluindo uma ação explícita que abre o repositório público para personalização assistida por IA conforme a [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE); nenhuma credencial ou dado do usuário é enviado. As estatísticas mostram a taxa de conclusão de tarefas e o tempo de foco no período selecionado, além de gráficos opcionais de atividade quando compatíveis: barras rotuladas de ganho/perda de EXP com o líquido, e um gráfico de rosca das origens de itens com legenda textual para ganhos e quantidades de consumo separadas. Os dias acumulados não mudam com o filtro de datas. Se os dados não carregarem, confira se os dois dispositivos estão na mesma rede Wi-Fi e se o serviço do LifeUp Cloud está ativo.
 
 <br/>
 
@@ -89,7 +122,7 @@ Se um pacote estiver temporariamente ausente, atualize mais tarde. Os assets de 
 3. Abra o LifeUp Cloud e conceda as permissões necessárias:
    - Permissão de janela flutuante / desenhar sobre outros apps
    - Permissão de leitura de dados do LifeUp
-4. Toque em **Iniciar serviço** no LifeUp Cloud.
+4. Toque em **Iniciar serviço** no LifeUp Cloud. Ao fim da contagem regressiva, o computador emite um som e mostra um lembrete.
 
 **Configuração adicional recomendada**
 
@@ -174,7 +207,7 @@ Depois de editar, reinicie o app e teste novamente.
 
 ## Contribuição
 
-O SDK, o LifeUp Cloud e o LifeUp Desktop são todos de código aberto.
+O código-fonte do LifeUp Desktop está disponível sob a licença [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE), diferente da MIT padrão. Consulte os termos antes de modificar ou redistribuir o código. Fontes, ícones e outros recursos têm termos próprios.
 
 Código-fonte:
 

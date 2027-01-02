@@ -10,7 +10,7 @@ Soll KI mit LifeUp arbeiten? Es gibt zwei Ebenen:
 Der Agent auf dem Computer erreicht LifeUp Cloud auf dem Telefon über das LAN und spricht dann mit LifeUp. HTTP-Details stehen in der [LifeUp Cloud API](guide/api_cloud.md). MCP-Quellcode: [LifeUp-SDK/mcp](https://github.com/Ayagikei/LifeUp-SDK/tree/main/mcp).
 
 > [!NOTE]
-> Erfordert **LifeUp 1.106.0**+ und **LifeUp Cloud 3.0.0**+. Ältere Builds verbinden ggf. noch, aber Journale, Statistiken und die Stufenkurve sind unvollständig. `status.update` kann den Nutzer zum Upgrade auffordern.
+> Erfordert **LifeUp 1.106.0**+ und **LifeUp Cloud 3.0.1**+. Ältere Builds verbinden ggf. noch, aber Journale, Statistiken und die Stufenkurve sind unvollständig. `status.update` kann den Nutzer zum Upgrade auffordern.
 
 MCP liefert dem Agenten **Lese-/Schreib-APIs**; die KI-Schicht ergänzt **Schlussfolgerungen** — heutiges Backlog priorisieren, Wochenstatistiken aus Journals zusammenfassen, Aufgaben aus deinen Attribut-Stufen entwerfen oder **ein komplettes thematisches Gamification-Setup in einem Prompt** (Indie-Game-Dev, Magie-Akademie und mehr) — nicht nur rohe Listen abrufen.
 
@@ -149,11 +149,13 @@ GUI-Apps unter macOS haben oft kein `npx` im `PATH` — absoluten `npx`-/`node`-
 
 1. `discover` — mDNS `_lifeup._tcp`; TXT-`port` ist der HTTP-Port. Auto-Connect bei genau einer Cloud-Instanz.
 2. `connect` — `host` übergeben bei null oder mehreren Instanzen.
-3. `status` — Versionen prüfen; unter 1.106.0 / 3.0.0 auf `update` achten.
+3. `status` — Versionen prüfen; unter 1.106.0 / 3.0.1 auf `update` achten.
 4. Listen: `list_data` (kompakte Felder standardmäßig).
 5. Schreiben: `complete_task` / `add_task` / `reward` / `purchase_item`; alles andere via `call_api`. Mit `via=launch` App-UI öffnen.
 
 Destruktive Aufrufe brauchen `confirm: true`. Parameterwerte nicht vor-kodieren.
+
+Stelle nach einem Handywechsel oder Update die Verbindung erneut her und prüfe `status.info.capabilities`. Sende `claim_only` nur, wenn `achievement.claim_only` aufgeführt ist. `help query` erklärt den Listenabruf, `help method/query` die Parameter der Methode query und `help query-index` die HTTP-Abfrageparameter und Antwortfelder. Prüfe bei einem Schreibvorgang mit dem Ergebnis `unknown` zuerst auf dem Handy, was geändert wurde. Sende niemals den gesamten Stapel erneut.
 
 ## Events
 

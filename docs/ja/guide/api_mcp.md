@@ -10,7 +10,7 @@ AI に LifeUp を扱わせたい場合、2 つのレイヤーがあります：
 PC 上のエージェントは LAN 経由で端末の LifeUp Cloud に到達し、LifeUp と通信します。HTTP の詳細は [LifeUp Cloud API](guide/api_cloud.md) を参照。MCP ソース：[LifeUp-SDK/mcp](https://github.com/Ayagikei/LifeUp-SDK/tree/main/mcp)。
 
 > [!NOTE]
-> **LifeUp 1.106.0** 以降と **LifeUp Cloud 3.0.0** 以降が必要です。古いビルドでも接続できる場合がありますが、ジャーナル、統計、レベル曲線は不完全です。`status.update` でユーザーにアップグレードを促せます。
+> **LifeUp 1.106.0** 以降と **LifeUp Cloud 3.0.1** 以降が必要です。古いビルドでも接続できる場合がありますが、ジャーナル、統計、レベル曲線は不完全です。`status.update` でユーザーにアップグレードを促せます。
 
 MCP はエージェントに **読み書き API** を提供し、AI レイヤーが **推論** を担います——今日の未完了タスクの優先順位付け、ジャーナルからの週次統計の要約、属性レベルに基づくタスク設計、または **1 プロンプトでテーマ別ゲーミフィケーション一式を構築**（インディーゲーム開発、魔法学院など）——生データの取得だけにとどまりません。
 
@@ -149,11 +149,13 @@ macOS の GUI App は `PATH` に `npx` がないことが多い——`npx`/`node
 
 1. `discover` — mDNS `_lifeup._tcp`；TXT の `port` が HTTP ポート。Cloud インスタンスが 1 つだけ見つかれば自動接続。
 2. `connect` — 0 件または複数件のとき `host` を渡す。
-3. `status` — バージョン確認；1.106.0 / 3.0.0 未満なら `update` に注意。
+3. `status` — バージョン確認；1.106.0 / 3.0.1 未満なら `update` に注意。
 4. 一覧：`list_data`（デフォルトはコンパクトフィールド）。
 5. 書き込み：`complete_task` / `add_task` / `reward` / `purchase_item`；その他は `call_api`。App UI を開くには `via=launch`。
 
 破壊的操作には `confirm: true` が必要。パラメータ値を事前エンコードしないでください。
+
+スマートフォンの変更後やアップデート後は、再接続して `status.info.capabilities` を確認してください。`achievement.claim_only` がある場合に限り `claim_only` を指定します。一覧の取得手順は `help query`、query メソッドの引数は `help method/query`、HTTP のクエリパラメーターと応答フィールドは `help query-index` を参照してください。書き込み結果が `unknown` の場合は、次の操作に進む前にスマートフォンで結果を確認し、一括リクエスト全体を再送しないでください。
 
 ## イベント
 

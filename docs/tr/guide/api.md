@@ -3,15 +3,15 @@
 <p align="center">Sonsuz olasılıklar yaratın!</p>
 
 > [!NOTE]
-> **LifeUp v1.106.0** ve **LifeUp Cloud v3.0.0** sürümlerini kademeli olarak yayınlıyoruz. Platform inceleme süreleri değişkenlik gösterdiğinden, bu belge App'ler genel kullanıma sunulmadan önce güncellenmiş olabilir; gerçek yayın tarihi burada gördüğünüzden daha geç olabilir.
+> **2027-01-02** Bu değişiklikler LifeUp 1.109.7 ve LifeUp Cloud 4.0.0 dallarında geliştiriliyor. Kullanıma sunulma zamanı kanala göre değişir. Önce `GET /info` yanıtındaki `capabilities` dize dizisini inceleyin. Eski bir sürüm bir özelliği belirtmiyorsa özgün değeri koruyun. Yazma işlemiyle deneme yapmayın. Telefon değişince veya yeniden bağlanınca tekrar kontrol edin.
 
 ?> v1.90 sürümünde `LifeUp`, çeşitli işlev arayüzlerini açtı; harici uygulama entegrasyonlarına açıktır. <br/>Mağaza eşyaları için "URL" efektini de sunar; kullanıcılar eşyaları doğrudan harici uygulamaları veya `LifeUp` arayüzünü çağırmak için kullanabilir. <br/>Bu özellikler `LifeUp`'ınıza sınırsız olasılıklar kazandırır; ancak biraz öğrenme, anlama ve uygulama pratiği gerektirir.
 
-**Son güncelleme: 2026/10/30**
+**Son güncelleme: 2027/01/02**
 
-Bu belgedeki API parametreleri ve tanımları **v1.107.3** sürümüne dayanır.
+Bu belgedeki API parametreleri ve tanımları **v1.109.7 (in development)** sürümüne dayanır.
 
-En yeni API'yi kullanmadan önce uygulamanızın **v1.107.3** sürümüne güncellendiğinden emin olun.
+En yeni API'yi kullanmadan önce uygulamanızın **v1.109.7 (in development)** sürümüne güncellendiğinden emin olun.
 
 Güncelleme Google Play üzerinden kademeli olarak yayınlanmaktadır; henüz almadıysanız lütfen bekleyin — yakında gelecektir.
 
@@ -282,8 +282,8 @@ Eşya Ödüllerini belirten bir JSON dizisi; her öğe bir kimlik ve miktar içe
 ```json
 [
     {
-        "item_id": 1,    // Item ID
-        "amount": 2      // Quantity
+        "item_id": 1,
+        "amount": 2
     },
     {
         "item_id": 2,
@@ -294,12 +294,14 @@ Eşya Ödüllerini belirten bir JSON dizisi; her öğe bir kimlik ve miktar içe
 
 #### 2. Başarım Kilidi Açma Koşulu Yapısı
 
+`7` türü, jeton bakiyesinin `target` değerine ulaşıp ulaşmadığını denetler. İlişkili bir nesne gerekmez. `related_id` gerektiren türler tabloda gösterilir.
+
 ```json
 [
     {
-        "type": 7,           // Condition type
-        "related_id": null,  // Related ID (some types must provide)
-        "target": 1000000    // Target value
+        "type": 7,
+        "related_id": null,
+        "target": 1000000
     }
 ]
 ```
@@ -361,13 +363,15 @@ Eşya Ödüllerini belirten bir JSON dizisi; her öğe bir kimlik ve miktar içe
 
 #### 4. Eşya Efekti Yapısı
 
+`2` türündeki etki jeton verir. Bu örnekte ödül 100 ile 200 jeton arasındadır.
+
 ```json
 [
     {
-        "type": 2,           // Effect type
-        "info": {            // Effect parameters, different for different types
-            "min": 100,      // Minimum value (used for gold rewards, etc.)
-            "max": 200       // Maximum value (used for gold rewards, etc.)
+        "type": 2,
+        "info": {
+            "min": 100,
+            "max": 200
         }
     }
 ]
@@ -601,8 +605,23 @@ Kutu açma efekti:
 
 **Açıklama:** Doğrudan bir Görev oluşturur
 
+API, negatif görev (`task_type=2`) oluştururken istekte veya şablonda `0` ya da başka bir değer belirtilse bile `coin_penalty_factor` ve `exp_penalty_factor` değerlerini `1` olarak sabitler.
+
 **Örnek:**
 [lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin](lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin)
+
+`lifeup://api/add_task?todo=Yoga&frequency=1&deadline=1924992000000&reminder_before_deadline_ms=600000&repeat_end_mode=0&repeat_target_times=3&repeat_end_behavior=1`
+
+`task.auto_rewards` — Ödülleri `importance` ve `difficulty` alanlarının son değerlerine göre hesaplamak için seçeneklerden birini veya ikisini `true` yapın. Deneyim hesabında `skills` içinde seçilen kullanılabilir özellik sayısı da dikkate alınır. Tekrarlar sayılmaz. Yalnızca miktarlar kaydedilir. Seçeneği göndermezseniz veya `false` kullanırsanız mevcut sayısal kurallar geçerli olur.
+
+2 numaralı özellik kullanılabiliyorsa bu istek 70 jeton ve 390 deneyim puanı kaydeder.
+
+`lifeup://api/add_task?todo=Study&importance=4&difficulty=2&skills=2&auto_coin=true&auto_exp=true`
+
+`/info` → `capabilities` — Önce ilgili özelliklerin desteklendiğini doğrulayın. Eski sürümler yeni parametreleri yok sayıp diğer değişiklikleri uygulayabilir.
+
+- `remind_time`, iki göreli hatırlatıcı ve hatırlatıcıyı kaldırma seçeneklerinden yalnızca birini seçin. Göreli hatırlatıcı için ilgili saat gerekir. 0 tam o saati belirtir.
+- Mod belirtilirse karşılık gelen pozitif değer kullanılır. Aksi halde eklerken verilen tarih, düzenlerken pozitif sayı önceliklidir. Tek başına 0 kuralı silmez. Varsayılan olarak bitiş saati dahil edilir ve tekrar durur.
 
 | Parametre | Anlam | Değer | Örnek | Gerekli | Notlar |
 | ---------------- | ------------------- | -------------------- | --------- | -------- | ------------------------------- |
@@ -610,6 +629,8 @@ Kutu açma efekti:
 | notes | Notlar | herhangi bir metin | Notes | Hayır | Varsayılan boş |
 | coin | Jeton Ödülü | number >= 0 | 10 | Hayır | Varsayılan 0; sistem limitlerine tabidir |
 | coin_var | Jeton Ödülü varyansı | number >= 0 | 1 | Hayır | Varsayılan 0; >0 ise [coin, coin+coin_var] arasında rastgele Ödül |
+| auto_coin | Jetonları bir kez hesapla | `true`, `false` | true | Hayır | `coin` değerini değiştirir ve `coin_var` değerini 0 yapar. |
+| auto_exp | Deneyimi bir kez hesapla | `true`, `false` | true | Hayır | `exp` değerini değiştirir. Geçerli özellik yoksa sonuç 0 olur. |
 | exp | Deneyim Puanı Ödülü | number >= 0 | 100 | Hayır | Varsayılan 0; sistem limitlerine tabidir |
 | skills | Yetenek kimlikleri | 0'dan büyük sayı dizisi | 1 | Hayır | Dizi desteklenir (ör. &skills=1&skills=2) |
 | category | Liste kimliği | number >= 0 | 0 | Hayır | Varsayılan 0 (varsayılan liste); akıllı listelere izin verilmez |
@@ -627,6 +648,8 @@ Kutu açma efekti:
 | start_time | Başlangıç zamanı | timestamp (milisaniye) | 1640995200000 | Hayır | Görev başlangıç zamanı |
 | auto_use_item | Ödül Eşyalarını otomatik kullan | true veya false | false | Hayır | Tamamlandığında Ödülleri otomatik kullanır |
 | remind_time | Hatırlatma zamanı | timestamp (milisaniye) | 1640995200000 | Hayır | Görev hatırlatma zamanı |
+| reminder_before_start_ms | Başlangıçtan önce hatırlat | ≥ 0 ms | 0 | Hayır | `task.relative_reminder` |
+| reminder_before_deadline_ms | Son tarihten önce hatırlat | ≥ 0 ms | 600000 | Hayır | `task.relative_reminder` |
 | pin | Görevi sabitle | true veya false | false | Hayır | Görevi üste sabitler |
 | words | Tamamlama Ödül metni | herhangi bir metin | Great job! | Hayır | Görev tamamlandığında gösterilen motivasyon metni |
 | frozen | Dondurma durumu | true veya false | false | Hayır | Varsayılan false |
@@ -647,6 +670,7 @@ Kutu açma efekti:
 | repeat_target_times | Tekrar bitiş sayısı | number > 0 | 3 | Hayır | repeat_end_mode=0 olduğunda (veya bu alanın varlığından çıkarıldığında) kullanılır; target_times ile karıştırmayın (v1.102.0+) |
 | repeat_end_date | Tekrar bitiş tarihi | timestamp (milisaniye) | 1640995200000 | Hayır | repeat_end_mode=1 olduğunda (veya bu alanın varlığından çıkarıldığında) kullanılır (v1.102.0+) |
 | repeat_end_behavior | Tekrar bitiş davranışı | 0 veya 1 | 0 | Hayır | 0 - Bitiş koşuluna ulaşınca Görevi sonlandır<br/>1 - Bitiş koşuluna ulaşınca Görevi dondur (v1.102.0+) |
+| repeat_end_inclusive | Bitiş saatini dahil et | `true` / `false` | true | Hayır | `repeat_end_mode=1`<br/>`task.repeat_end_mode` |
 
 **Yanıt:**
 
@@ -687,6 +711,14 @@ Kimliği almak için "Labs" sayfasında "Developer Mode"u açın ve ardından "T
 | count_set_type | Sayım değerini ayarlama yöntemi | Şunlardan biri:<br/>absolute<br/>relative | absolute | Hayır | Varsayılan relative<br/>absolute - Hedefi doğrudan değere ayarla<br/>relative - Orijinal değere göre ekle veya çıkar |
 | count_force_sum_up | Sayım Görevi Ödüllerini zorla topla | true veya false | true | Hayır | |
 | reward_factor | Ödül faktörü | 0'dan büyük ondalık sayı | 1.1 | Hayır | Sayım Görevlerine uygulanmaz<br/>Ödül faktörü Deneyim Puanı ve jeton miktarını etkiler (Eşya miktarını değil) |
+
+`/info` → `capabilities` → `complete.freeze`. Standart yerel tekrarlı görev sınıra ulaştığında `repeat_end_behavior=1` sonraki görevi oluşturup dondurur. 0 tekrarı durdurur.
+
+`lifeup://api/complete?gid=1&ui=false`
+
+`ui=false` ile eşzamanlı tamamlama `id` ve `operation=complete` döndürür. Tamamlanan sayaç görevleri buna dahildir, yalnızca ilerleme güncellemeleri dahil değildir. Yeni bir tekrar oluşturulursa `next_task_id` ve dondurulma durumu `next_frozen` da döndürülür.
+
+Ceza görevlerinden vazgeçilir ve `id`, `operation=give_up` ve `desc` döndürülür.
 
 **Not:**
 
@@ -803,6 +835,25 @@ Kimliği almak için "Labs" sayfasında "Developer Mode"u açın ve ardından "T
 **Örnek:**
 [lifeup://api/edit_task?id=1&todo=Modified task content&notes=notes&coin=10&exp=20&skills=1&skills=2&category=0](lifeup://api/edit_task?id=1&todo=Modified task content&notes=notes&coin=10&exp=20&skills=1&skills=2&category=0)
 
+`lifeup://api/edit_task?id=1&auto_start=true&clear_reminder=true`
+
+`task.auto_rewards` — Ödülleri `importance` ve `difficulty` alanlarının son değerlerine göre hesaplamak için seçeneklerden birini veya ikisini `true` yapın. Deneyim hesabında `skills` içinde seçilen kullanılabilir özellik sayısı da dikkate alınır. Tekrarlar sayılmaz. Yalnızca miktarlar kaydedilir. Seçeneği göndermezseniz veya `false` kullanırsanız mevcut sayısal kurallar geçerli olur.
+
+Bu düzenleme yalnızca jetonları yeniden hesaplar. Sonraki düzenlemelerde yeniden hesaplamak için ilgili seçeneği tekrar gönderin.
+
+`lifeup://api/edit_task?id=1&difficulty=3&auto_coin=true`
+
+Aylık veya yıllık tekrarlarda yeni tarih sonraki dönemlerde de geçerlidir. Ayın son günü seçilirse sonraki tarihler de ay sonuna denk gelir.
+
+`/info` → `capabilities` — Önce ilgili özelliklerin desteklendiğini doğrulayın. Eski sürümler yeni parametreleri yok sayıp diğer değişiklikleri uygulayabilir.
+
+- `remind_time`, iki göreli hatırlatıcı ve hatırlatıcıyı kaldırma seçeneklerinden yalnızca birini seçin. Göreli hatırlatıcı için ilgili saat gerekir. 0 tam o saati belirtir.
+- Mod belirtilirse karşılık gelen pozitif değer kullanılır. Aksi halde eklerken verilen tarih, düzenlerken pozitif sayı önceliklidir. Tek başına 0 kuralı silmez. Sayı geçerli döngüden küçük olamaz. Belirtilmeyen davranış ve sınır ayarları korunur. Varsayılan olarak sınır dahil edilir ve tekrar durur.
+- Geçerli sayılar ve seçenekler için `true` veya `false` kullanın. Örneğin `repeat_target_times=abc` için `invalid_parameter` döner. Aynı istekteki başlık ve ödüller de değişmez.
+- `task.edit_fields` — Belirtilmeyen alanlar korunur. `skills=` özellikleri, `items=[]` eşya ödüllerini temizler. Hedef sayıyı veya ödülleri değiştirmek ilerlemeyi sıfırlayabilir ve verilen ödülleri geri alabilir. Hedef sayının veya özelliklerin değişmesi orantılı hesaplamayı sıfırlarsa önceden verilen deneyim puanları ilk verildikleri özelliklerden düşülür.
+- Tamamlanmamış ve dondurulmamış görevlerde hatırlatıcı kaydederken yeniden hesaplanan saate ayarlanır. Son tarihi kaldırmak ilgili hatırlatıcıyı devre dışı bırakır.
+- Son teslim gününde başlayan yerel görevlerde `deadline` değiştiğinde başlangıç saati ve göreli hatırlatıcılar yeniden hesaplanır. Başlangıç modunu açıkça yalnızca `start_time` veya `auto_start=true` değiştirir.
+
 | Parametre | Anlam | Değer | Örnek | Gerekli | Notlar |
 | ------------------ | -------------------- | -------------------- | --------- | -------- | ------------------------------- |
 | id | Görev kimliği | 0'dan büyük sayı | 1 | Hayır* | id, gid veya name'den biri gerekli |
@@ -812,6 +863,8 @@ Kimliği almak için "Labs" sayfasında "Developer Mode"u açın ve ardından "T
 | notes | Notlar | herhangi bir metin | Note content | Hayır | |
 | coin | Jeton Ödülü | number >= 0 | 10 | Hayır | Tamamlandığında kazanılan jeton; sistem limitlerine tabidir |
 | coin_var | Jeton varyansı | 0'dan büyük sayı | 1 | Hayır | [coin, coin+coin_var] arasında rastgele Ödül |
+| auto_coin | Jetonları bir kez hesapla | `true`, `false` | true | Hayır | `coin` değerini değiştirir ve `coin_var` değerini 0 yapar. |
+| auto_exp | Deneyimi bir kez hesapla | `true`, `false` | true | Hayır | `exp` değerini değiştirir. Geçerli özellik yoksa sonuç 0 olur. |
 | exp | Deneyim Puanı Ödülü | number >= 0 | 20 | Hayır | Kazanılan Deneyim Puanı; sistem limitlerine tabidir |
 | skills | Yetenek kimlikleri | 0'dan büyük sayı dizisi | 1 | Hayır | Dizi desteklenir (ör. &skills=1&skills=2) |
 | category | Liste kimliği | 0 veya daha büyük sayı | 0 | Hayır | Varsayılan liste için 0; akıllı listeler desteklenmez |
@@ -822,12 +875,17 @@ Kimliği almak için "Labs" sayfasında "Developer Mode"u açın ve ardından "T
 | deadline | Bitiş tarihi | timestamp (milisaniye) | 1640995200000 | Hayır | |
 | no_deadline | Bitiş tarihi yok | true/false | true | Hayır | v1.104.0+; yalnızca tekrarlayan Görevler için geçerli. `&no_deadline=true` geçmek belirli bitiş zamanını temizler |
 | remind_time | Hatırlatma zamanı | timestamp (milisaniye) | 1640995200000 | Hayır | |
+| reminder_before_start_ms | Başlangıçtan önce hatırlat | ≥ 0 ms | 0 | Hayır | `task.relative_reminder` |
+| reminder_before_deadline_ms | Son tarihten önce hatırlat | ≥ 0 ms | 600000 | Hayır | `task.relative_reminder` |
+| clear_reminder | Hatırlatıcıyı kaldır | `true` / `false` | true | Hayır | `remind_time=null` hatırlatıcıyı değiştirmez.<br/>`edit_task.clear_reminder` |
+| auto_start | Otomatik başlangıca dön | `true` / `false` | true | Hayır | Yalnızca Ebbinghaus kullanmayan yerel görevler. Birlikte kullanılamaz `start_time`<br/>`edit_task.auto_start` |
+| clear_background | Arka planı kaldır | `true` / `false` | true | Hayır | Birlikte kullanılamaz `background_url`, `background_alpha`, `enable_outline`, `use_light_remark_text_color`<br/>`edit_task.clear_background` |
 | start_time | Başlangıç zamanı | timestamp (milisaniye) | 1640995200000 | Hayır | |
 | color | Etiket rengi | renk dizesi | #66CCFF | Hayır | #, %23 olarak kaçırılmalıdır |
 | background_url | Arka plan görseli URL'si | web URL adresi | http://example.com/bg.jpg | Hayır | |
 | background_alpha | Arka plan opaklığı | [0, 1] arası ondalık | 0.5 | Hayır | |
-| enable_outline | Metin dış çizgisi | true veya false | false | Hayır | Yalnızca background_url ile geçerli; okunabilirlik için metne dış çizgi ekler |
-| use_light_remark_text_color | Notlar için açık metin | true veya false | false | Hayır | Yalnızca background_url ile geçerli; not metni için açık renk kullanır |
+| enable_outline | Metin dış çizgisi | true veya false | false | Hayır | Mevcut arka planın stilini ayrı olarak değiştirebilirsiniz |
+| use_light_remark_text_color | Notlar için açık metin | true veya false | false | Hayır | Mevcut arka planın stilini ayrı olarak değiştirebilirsiniz |
 | item_id | Eşya kimliği | 0'dan büyük sayı | 1 | Hayır* | item_id veya item_name gerekli |
 | item_name | Eşya adı | herhangi bir metin | Treasure | Hayır* | item_id veya item_name gerekli |
 | item_amount | Eşya miktarı | [1, 99] | 1 | Hayır | Varsayılan 1 |
@@ -845,9 +903,12 @@ Kimliği almak için "Labs" sayfasında "Developer Mode"u açın ve ardından "T
 | is_affect_shop_reward | Mağaza Ödülünü etkiler | true/false | false | Hayır | Yalnızca task_type 1 (sayım Görevi) iken geçerli; Eşya Ödül hesaplamasını etkileyip etkilemeyeceği |
 | enable_proportional_settlement | Orantılı hesaplamayı etkinleştir | true/false | false | Hayır | v1.104.0+; yalnızca task_type 1 (sayım Görevi) iken geçerli. Mevcut sayım Görevlerinde bu parametre yalnız başına geçirilerek orantılı hesaplama açılıp kapatılabilir; bu ayar veya Ödül yapılandırması değiştirildiğinde uygulama kurallarına göre hesaplanmış ilerleme sıfırlanabilir veya geri alınabilir |
 | expected_focus_minutes | Beklenen Odak dakikası | number > 0 | 25 | Hayır | Yalnızca task_type 4 (zamanlı Görev) iken geçerli; varsayılan 25 (v1.102.0+) |
-| repeat_target_times | Tekrar bitiş sayısı | number > 0 | 3 | Hayır | Yalnızca tekrarlayan Görevler için geçerli (frequency 0 / -1 değil); repeat_target_times ve repeat_end_date birlikte verilirse repeat_target_times önceliklidir (v1.102.0+) |
+| repeat_end_mode | Tekrar bitiş modu | 0 veya 1 | 0 | Hayır | 0 → `repeat_target_times`, 1 → `repeat_end_date`. `task.repeat_end_mode` |
+| repeat_target_times | Tekrar bitiş sayısı | number > 0 | 3 | Hayır | `repeat_end_mode=0`, ≥ `current_cycle` (v1.102.0+) |
 | repeat_end_date | Tekrar bitiş tarihi | timestamp (milisaniye) | 1640995200000 | Hayır | Yalnızca tekrarlayan Görevler için geçerli (frequency 0 / -1 değil) (v1.102.0+) |
 | repeat_end_behavior | Tekrar bitiş davranışı | 0 veya 1 | 0 | Hayır | 0 - Bitiş koşuluna ulaşınca Görevi sonlandır<br/>1 - Bitiş koşuluna ulaşınca Görevi dondur (v1.102.0+) |
+| repeat_end_inclusive | Bitiş saatini dahil et | `true` / `false` | true | Hayır | `repeat_end_mode=1`<br/>`task.repeat_end_mode` |
+| clear_repeat_end | Tekrar sınırını kaldır | `true` / `false` | true | Hayır | Yalnızca Ebbinghaus kullanmayan yerel görevler. Sınırı kaldırmak için görev tamamlanmamış olmalıdır. Birlikte kullanılamaz `repeat_target_times`, `repeat_end_*`<br/>`edit_task.clear_repeat_end` |
 | coin_set_type | Jeton değerini ayarlama yöntemi | Şunlardan biri:<br/>absolute<br/>relative | absolute | Hayır | absolute - jetonu doğrudan değere ayarla<br/>relative - orijinal jeton değerine ekle/çıkar |
 | exp_set_type | Deneyim Puanı değerini ayarlama yöntemi | Şunlardan biri:<br/>absolute<br/>relative | absolute | Hayır | absolute - Deneyim Puanını doğrudan değere ayarla<br/>relative - orijinal Deneyim Puanı değerine ekle/çıkar |
 
@@ -857,6 +918,16 @@ Kimliği almak için "Labs" sayfasında "Developer Mode"u açın ve ardından "T
 | --------- | ------- | ---------------- | ------- | ---------------- |
 | task_id | Number | Görev kimliği | 1000 | |
 | task_gid | Number | Görev grup kimliği | 1000 | |
+| current_cycle | Number | Geçerli döngü | 2 |  |
+| repeat_end_enabled | `true` / `false` | Tekrar sınırı etkin | true |  |
+| repeat_end_mode | Number | Tekrar bitiş modu | 0 | `repeat_end_enabled=true` |
+| repeat_end_behavior | Number | Tekrar bitiş davranışı | 1 | `repeat_end_enabled=true` |
+| repeat_end_inclusive | `true` / `false` | Bitiş saatini dahil et | true | `repeat_end_enabled=true` |
+| repeat_target_times | Number | Tekrar bitiş sayısı | 3 | `repeat_end_mode=0` |
+| repeat_end_date | Number | Tekrar bitiş tarihi | 1924992000000 | `repeat_end_mode=1` |
+| auto_start | `true` / `false` | Otomatik başlangıç | true |  |
+| reminder_enabled | `true` / `false` | Hatırlatıcı ayarlı | true |  |
+| background_enabled | `true` / `false` | Özel arka plan etkin | false |  |
 
 <br/>
 
@@ -866,7 +937,9 @@ Kimliği almak için "Labs" sayfasında "Developer Mode"u açın ve ardından "T
 
 **Yöntem adı:** task_template
 
-**Açıklama:** Görev şablonları için CRUD.
+**Açıklama:** Şablonları yönetin, görevleri önizleyin veya şablondan görev oluşturun.
+
+Şablon deneyimi otomatik hesaplıyorsa ve telefonda otomatik ödül hesaplama gizlenmemişse `method=apply` önem, zorluk ve seçilen kullanılabilir özelliklerin tekrarsız sayısına göre deneyimi yeniden hesaplar. Negatif görev oluşturulurken her iki ceza katsayısı da her zaman `1` olur.
 
 **Örnekler:**
 
@@ -877,13 +950,26 @@ Kimliği almak için "Labs" sayfasında "Developer Mode"u açın ve ardından "T
 - Şablon adını güncelle: `lifeup://api/task_template?method=update&id=1&name=NewName`
 - Bir Görevden şablon içeriğini güncelle: `lifeup://api/task_template?method=update&id=1&from_task_id=1`
 - Şablon sil: `lifeup://api/task_template?method=delete&id=1`
+- Seçili alanları güncelle (`task_template.patch`) → `lifeup://api/task_template?method=update&id=1&importance=3`
+- Önizle (`task_template.preview`) → `lifeup://api/task_template?method=preview&id=1`
+- Görev oluştur (`task_template.apply`) → `lifeup://api/task_template?method=apply&id=1`
+
+`/info` → `capabilities` — Önce ilgili özelliklerin desteklendiğini doğrulayın. Eski sürümler yeni parametreleri yok sayıp diğer değişiklikleri uygulayabilir.
+
+`method=update` ile şablonun adını değiştirebilir, içeriğini bir görevden alabilir veya yalnızca şu alanları güncelleyebilirsiniz → `todo`, `notes`, `words`, `category`, `category_id`, `importance`, `difficulty`, `exp`, `coin`, `coin_var`, `frequency`, `weekdays`. Kısmi güncellemeleri `from_task_id` veya `from_task_gid` ile birleştirmeyin. `todo` boş olamaz, ödüller negatif olamaz ve `weekdays` için `edit_task` kuralları geçerlidir.
+
+Önizleme telefonun saat dilimini ve varsayılanlarını kullanır. Görevi kaydetmez ve yalnızca geçerli saat alanlarını döndürür. Her uygulamada tamamlanmamış alt görevlerle yeni bir görev oluşturulur.
+
+Önizleme, otomatik ödüller dahil telefonda hesaplanan tutarları gösterir. Tek seferlik ve sınırsız şablonlar (`frequency=0` ve `frequency=-1`) tekrar bitiş hedefini ve davranışını devre dışı olarak saklar.
+
+Son tarih kaldırıldığında hatırlatma aralığı kayıtlı kalabilir. Yeniden tarih belirlenene kadar bu hatırlatıcı önizlemede görünmez ve şablon uygulandığında planlanmaz. Doğrudan görev oluştururken veya düzenlerken son tarih olmadan `reminder_before_deadline_ms` reddedilir.
 
 | Parametre | Anlam | Değer | Örnek | Gerekli | Notlar |
 | --------- | ------- | ----- | ------- | -------- | ----- |
-| method | İşlem | list / get / create / update / delete | list | Evet | - |
-| id | Şablon kimliği | number > 0 | 1 | Hayır* | get/update/delete için gerekli; takma ad: template_id |
+| method | İşlem | list / get / create / update / delete / preview / apply | list | Evet | - |
+| id | Şablon kimliği | number > 0 | 1 | Hayır* | get/update/delete/preview/apply için zorunlu (`template_id`) |
 | template_id | Şablon kimliği | number > 0 | 1 | Hayır* | id takma adı |
-| name | Şablon adı | metin | MyTemplate | Hayır* | create için gerekli; from_task_id/from_task_gid kullanılmıyorsa update için de gerekli |
+| name | Şablon adı | metin | MyTemplate | Hayır* | create için zorunlu, update için isteğe bağlı |
 | from_task_id | Görev kimliğinden oluştur | number > 0 | 1 | Hayır | create/update için |
 | from_task_gid | Görev grup kimliğinden oluştur | number > 0 | 1 | Hayır | create/update için |
 | todo | Görev içeriği | metin | Write diary | Hayır* | from_task_id/from_task_gid kullanılmadan create yapılırken gerekli |
@@ -923,6 +1009,17 @@ Kimliği almak için "Labs" sayfasında "Developer Mode"u açın ve ardından "T
 | id | şablon kimliği | number | get/create/update/delete için |
 | name | şablon adı | text | get/create/update için |
 | success | başarılı olup olmadığı | true / false | create/update/delete için |
+| todo | Görev içeriği | metin | `method=preview` |
+| notes | Notlar | metin | `method=preview` |
+| time_zone | Telefonun saat dilimi | metin | `method=preview` |
+| subtask_count | Alt görev sayısı | number | `method=preview` |
+| coin | Temel para ödülü | Long | `method=preview` |
+| coin_var | Ek değişim miktarı | Long | `method=preview` |
+| start_time | Başlangıç zamanı | number (ms) | `method=preview` |
+| deadline | Bitiş zamanı | number (ms) | `method=preview` |
+| remind_time | Hatırlatma zamanı | number (ms) | `method=preview` |
+| task_id | Görev kimliği | number | `method=apply` |
+| task_gid | Görev grup kimliği | number | `method=apply` |
 
 <br/>
 
@@ -1116,11 +1213,21 @@ Sentez sayfasını bir filtreyle de açabilirsiniz (v1.102.0+):
 
 **Örnek:** [lifeup://api/add_item?name=Take a 10-minute break&desc=Go and take a short break!&price=10&action_text=rest&icon=☕](lifeup://api/add_item?name=Take a 10-minute break&desc=Go and take a short break!&price=10&action_text=rest&icon=☕)
 
+`/info` → `capabilities` → `item.upload_media`
+
+Cloud LifeUp ile yüklenen dosyanın okuma izinli URI’sini kullanın. Görüntüler çözülebilir olmalı ve ses dosyalarında ses parçası bulunmalıdır. Mevcut sesler için yol olmadan dosya adını verin.
+
+- `icon` / `set_icon` → `content://net.lifeupapp.lifeup.http.fileprovider/temp_files/icon.png` (jpg, jpeg, png, webp, gif)
+- `effects` → `[{"type":16,"info":{"uri":"content://net.lifeupapp.lifeup.http.fileprovider/temp_files/bell.mp3"}}]` (mp3, ogg, m4a, flac, wav, aac)
+- `effects` → `[{"type":16,"info":{"file_name":"bell.mp3"}}]`
+
+`purchase_limit` → `[{"limitType":0,"limitNumber":5}]`. Tek bir geçersiz kural tüm değişikliği reddeder. Her kuralın türünü, adet sınırları için de miktarı belirtin. → `invalid_parameter`
+
 | Parametre        | Anlam                | Değerler               | Örnek       | Gerekli | Notlar                           |
 | --------------- | --------------------- | -------------------- | ------------- | -------- | ------------------------------- |
 | name            | Eşya adı             | herhangi bir metin             | 10 minute break | Evet    |                                 |
 | desc            | Açıklama           | herhangi bir metin             | Take a break  | Hayır       |                                 |
-| icon            | Simge                  | emoji, http(s) URL veya yerleşik örnek adı | ☕ | Hayır | `emoji_*.webp`, `lifeup_sample_*` veya URL olarak saklanır. Ad emojisi simgeyi ayarlamaz. |
+| icon | Simge | emoji, http(s) URL veya yerleşik örnek adı / `content://…` | ☕ | Hayır | `emoji_*.webp`, `lifeup_sample_*` veya URL olarak saklanır. Ad emojisi simgeyi ayarlamaz. |
 | price           | Fiyat                 | [0, 999999]         | 10            | Hayır       | Varsayılan 0                    |
 | stock_number    | Stok miktarı        | [-1, 99999]         | -1            | Hayır       | -1 sınırsız anlamına gelir              |
 | action_text     | Eylem düğmesi metni    | herhangi bir metin             | rest          | Hayır       |                                 |
@@ -1141,7 +1248,8 @@ Sentez sayfasını bir filtreyle de açabilirsiniz (v1.102.0+):
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | item_id  | Number  | Eşya kimliği        | 1000    | Oluşturulan eşyanın kimliği   |
 
-!> `effects` parametresi `disable_use` değerini geçersiz kılar. Kullanılamaz bir eşyayı belirtmek için `effects` ayarlarsanız `disable_use` yok sayılır.
+> [!NOTE]
+> Tek bir `item` isteğinde `disable_use` ve `effects` birlikte gönderilirse **`disable_use=true` önceliklidir** ve kullanılamaz yapar. `add_item` ile devre dışı bırakmayı iki kez ifade etmeyin.
 
 <br/>
 
@@ -1159,13 +1267,31 @@ Sentez sayfasını bir filtreyle de açabilirsiniz (v1.102.0+):
 - Efektleri değiştir: [lifeup://api/item?effects=%5B%7B%22type%22%3A2%2C%22info%22%3A%7B%22min%22%3A100%2C%22max%22%3A200%7D%7D%5D&id=1](lifeup://api/item?effects=%5B%7B%22type%22%3A2%2C%22info%22%3A%7B%22min%22%3A100%2C%22max%22%3A200%7D%7D%5D&id=1)
   - `effects` parametresinin çözümlenmiş içeriği: `[{"type":2,"info":{"min":100,"max":200}}]`
 
+`/info` → `capabilities` → `item.upload_media`
+
+Cloud LifeUp ile yüklenen dosyanın okuma izinli URI’sini kullanın. Görüntüler çözülebilir olmalı ve ses dosyalarında ses parçası bulunmalıdır. Mevcut sesler için yol olmadan dosya adını verin.
+
+- `icon` / `set_icon` → `content://net.lifeupapp.lifeup.http.fileprovider/temp_files/icon.png` (jpg, jpeg, png, webp, gif)
+- `effects` → `[{"type":16,"info":{"uri":"content://net.lifeupapp.lifeup.http.fileprovider/temp_files/bell.mp3"}}]` (mp3, ogg, m4a, flac, wav, aac)
+- `effects` → `[{"type":16,"info":{"file_name":"bell.mp3"}}]`
+
+`purchase_limit` → `[{"limitType":0,"limitNumber":5}]`. Tek bir geçersiz kural tüm değişikliği reddeder. Her kuralın türünü, adet sınırları için de miktarı belirtin. → `invalid_parameter`
+
+`/info` → `capabilities` → `item.clear_desc` → `lifeup://api/item?id=1&clear_desc=true`
+
+`/info` → `capabilities` → `item.inventory` / `item.relist`
+
+- `/items?inventory=true` → `ownNumber > 0`. Satıştan kaldırılanlar dahil sahip olduğunuz öğeleri listeler.
+- `lifeup://api/item?id=1&relist=true` → `/items?id=1` → `unlist=0`
+
 | Parametre         | Anlam             | Değerler               | Örnek   | Gerekli | Notlar                           |
 | ---------------- | ------------------- | -------------------- | --------- | -------- | ------------------------------- |
 | id               | Eşya kimliği             | 0'dan büyük sayı| 1         | Hayır*      | id veya name gerekli      |
 | name             | Eşya adı           | herhangi bir metin             | Treasure  | Hayır*      | Bulanık arama için, yeniden adlandırma değil  |
 | set_name         | Adı ayarla            | herhangi bir metin             | Treasure  | Hayır       | Boş olamaz                 |
 | set_desc         | Açıklamayı ayarla     | herhangi bir metin             | Get gift  | Hayır       |                                |
-| set_icon         | Simgeyi ayarla            | emoji, http(s) URL veya yerleşik örnek adı | ☕ | Hayır | `icon` ile aynı. Desteklenmeyen değerler `unsupported_parameter` döndürür. |
+| clear_desc | Açıklamayı temizle | true / false | true | Hayır | Metin atlanır veya boş bırakılırsa açıklama korunur. Temizlerken yeni metin göndermeyin. (`set_desc`) |
+| set_icon | Simgeyi ayarla | emoji, http(s) URL veya yerleşik örnek adı / `content://…` | ☕ | Hayır | `icon` ile aynı. Desteklenmeyen değerler `unsupported_parameter` döndürür. |
 | set_price        | Fiyatı ayarla        | tam sayı              | 1         | Hayır       |                                |
 | set_price_type   | Fiyat ayarlama yöntemi | absolute veya relative | relative  | Hayır       | absolute-doğrudan ayarla<br/>relative-ekle/çıkar |
 | own_number       | Sahip olunan miktarı ayarla| tam sayı             | 1         | Hayır       | relative ile negatif değerler desteklenir |
@@ -1177,11 +1303,12 @@ Sentez sayfasını bir filtreyle de açabilirsiniz (v1.102.0+):
 | action_text      | Kullan düğmesi metni     | herhangi bir metin             | Use       | Hayır       |                                |
 | title_color_string| Başlık rengi        | renk dizesi         | #66CCFF   | Hayır       | # karakteri %23 olarak kaçırılmalıdır<br/>Boş değer varsayılanı geri yükler |
 | effects          | Kullanım efektleri         | JSON metni            | Bkz. [Eşya Efekti Yapısı](#4-esya-efekti-yapisi) | Hayır | Eşya kullanım efektlerini ayarla |
-| purchase_limit   | Kısıtlama kuralları   | JSON metni            | Bkz. [Satın Alma Limiti Yapısı](#3-satin-alma-limiti-yapisi) | Hayır | Tüm kısıtlamaları temizlemek için `null` geçin |
+| purchase_limit | Kısıtlama kuralları | JSON metni | Bkz. [Satın Alma Limiti Yapısı](#3-satin-alma-limiti-yapisi) | Hayır | `null` / `[]` → `[]` |
 | limit_scope      | Kısıtlama kapsamı   | purchase / use / both | purchase | Hayır | Yalnızca bu alan sağlandığında güncellenir; `purchase_limit` boş olduğunda otomatik temizlenir |
 | category_id      | Kategori kimliği         | sayı >= 0          | 1         | Hayır       | 0 varsayılan kategori         |
 | order            | Görüntüleme sırası       | tam sayı              | 1         | Hayır       | Kategori içindeki konum           |
 | unlist           | Mağazadan kaldır    | true veya false        | false     | Hayır       | Varsayılan false              |
+| relist | Yeniden satışa çıkar | true / false | true | Hayır | Yalnızca satıştan kaldırılmış ve hâlâ sahip olduğunuz öğeler için. Bu seçenekle sadece kimliği gönderin. |
 
 !> Değiştirilecek eşyayı bulmak için id veya name parametresinden biri sağlanmalıdır
 
@@ -1271,6 +1398,8 @@ Sentez sayfasını bir filtreyle de açabilirsiniz (v1.102.0+):
 
 **Açıklama:** Belirtilen bir eşyayı kullanır.
 
+`error_code=provider_only` — Herhangi bir doğrulama parametresi kullanıldığında ContentProvider üzerinden yetkili çağrı gerekir.
+
 **Örnek:**
 
 - Bir jeton kutusu aç: [lifeup://api/use_item?name=coin_box&use_times=1](lifeup://api/use_item?name=coin_box&use_times=1)
@@ -1280,6 +1409,8 @@ Sentez sayfasını bir filtreyle de açabilirsiniz (v1.102.0+):
 | id        | Eşya kimliği     | 0'dan büyük sayı | 1        | Hayır*      | Eşya kimliğinin nasıl alınacağı için "Temel bilgiler - LifeUp Veri Kimliği" bölümüne bakın |
 | name      | Eşya adı   | Herhangi bir metin                | coin_box | Hayır*      | Bilinmeyen kimlikler için; eşyalar üzerinde bulanık arama yapar      |
 | use_times | Kullanım sayısı | 0'dan büyük sayı | 1        | Hayır       | Varsayılan 1 kez<br/>Normal eşyalar veya kutu açma için eşya miktarına karşılık gelir<br/>Basit Sentez eşyaları için bu değer tüketilen eşya sayısı yerine "sentez miktarına" karşılık gelir |
+
+Korumalı `use_item` çağrısı (önizleme) için `item.profile_guard` gerekir. Bu çağrı yalnızca ContentProvider üzerinden yetkili erişimle yapılabilir. `id` veya `name` yerine `guarded_item_id` kullanın ve `expected_profile_id` ile `expected_item_created_at` parametrelerini ekleyin. Üç parametrenin her birini tam bir kez gönderin. Değerler eşleşmezse eşya tüketilmeden önce `profile_mismatch` veya `item_mismatch` döner. Yanıtta `api_result: true` ve `result=0` olduğunu, ayrıca `profile_id` ve `item_created_at` değerlerinin beklenenlerle eşleştiğini doğrulayın. Normal kullanım değişmez.
 
 **Dönüş:**
 
@@ -1379,6 +1510,11 @@ Sentez sayfasını bir filtreyle de açabilirsiniz (v1.102.0+):
 | task_gid | Görev grup kimliği | pozitif tam sayı | hayır | Eşleşmeyi daraltmak için `task_name` ile birleştirilebilir. |
 | task_name | Görev adı | metin | hayır | Tam eşleşme tercih edilir, yedek olarak bulanık eşleşme. |
 | clear_task | Zamanlayıcı Görevini temizle | `true` veya `false` | hayır | `true`, bir Görev bulucu ile birleştirilemez. |
+| expected_session_id | Hedef oturum | Metin | Hayır | `action=status` → `countdown_session_id` / `count_up_session_id` |
+
+Önce `/info` içindeki `capabilities` listesinde şu özelliği kontrol edin `pomodoro.expected_session_id`. `action=status` ile hedef modun oturum kimliğini alın. Oturum yoksa `idle` kullanın. Parametreyi atlarsanız denetim yapılmaz. Eski kimlikte işlem yapılmadan güncel durum ve `applied=false` döner. `skip` geri sayımı, `select_task` varsayılan olarak geçerli modu denetler.
+
+`lifeup://api/pomodoro_timer?action=pause&mode=count_up&expected_session_id=up-1659322800000`
 
 `select_task` bir Görev bulucu veya `clear_task=true` gerektirir. `start` aynı Görev seçim parametrelerini içerebilir. Özel süre parametreleri desteklenmez: geri sayımlar geçerli varsayılan süreyi veya seçilen Görevin Pomodoro süresini kullanır.
 
@@ -1405,7 +1541,8 @@ Sentez sayfasını bir filtreyle de açabilirsiniz (v1.102.0+):
 | countdown_state | Kanonik geri sayım durumu | `running`, `paused` veya `stopped` |
 | countdown_phase | Geri sayım yaşam döngüsü aşaması | `idle`, `running`, `paused`, `completing`, `completed` veya `cancelled` |
 | countdown_stage | Kanonik geri sayım aşaması | `work`, `short_break` veya `long_break` |
-| countdown_session_id | Kanonik geri sayım oturum kimliği | text veya null |
+| countdown_session_id | Kanonik geri sayım oturum kimliği | Metin / `null`<br/>`countdown_state=stopped` + (`null` / HTTP `"null"`) → `expected_session_id=idle` |
+| count_up_session_id | Kronometre oturum kimliği | Metin / `idle` |
 | countdown_total_millis | Geri sayım toplam süresi | milisaniye |
 | countdown_remaining_millis | Geri sayım kalan süresi | milisaniye |
 | count_up_state | Kanonik yukarı sayım durumu | `running`, `paused` veya `stopped` |
@@ -1443,6 +1580,8 @@ Android 12 ve sonrasında arka plandaki bir ContentProvider çağrısı yalnızc
 
 **Açıklama:** Domates zamanlama kaydı ekler
 
+`error_code=save_failed` — Yeni Pomodoro kaydı kaydedilemedi.
+
 **Örnek:**
 
 - 25 dakika (1500000 ms) süreli bir zamanlama kaydı ekle ve adında learning geçen bir Göreve bağla: [lifeup://api/add_pomodoro?task_name=learning&duration=1500000](lifeup://api/add_pomodoro?task_name=learning&duration=1500000)
@@ -1457,17 +1596,20 @@ Android 12 ve sonrasında arka plandaki bir ContentProvider çağrısı yalnızc
 | end_time         | zamanlama bitiş zamanı            | timestamp               | 1659326400000 | hayır*      |       |
 | reward_tomatoes  | domates Ödülü verilip verilmeyeceği | true veya false           | true          | hayır       | varsayılan false |
 | task_id          | görev kimliği                    | 0'dan büyük sayı | 1             | hayır       |       |
-| task_gid         | görev grup kimliği              | 0'dan büyük sayı | 1             | hayır       |       |
-| task_name        | ad                       | herhangi bir metin                | learning      | hayır       | bulanık arama, bulunan Görevlerden yalnızca biri |
+| task_gid         | görev grup kimliği              | 0'dan büyük sayı | 1             | hayır       | Birlikte kullanılamaz `client_record_id` |
+| task_name        | ad                       | herhangi bir metin                | learning      | hayır       | bulanık arama, bulunan Görevlerden yalnızca biri<br/> Birlikte kullanılamaz `client_record_id` |
 | ui               | Ödüllendirilen domates arayüzünü göster | true veya false         | true          | hayır       | v1.94.0'da eklendi, varsayılan true |
+| client_record_id | İstemci kayıt kimliği | Metin | desk-42 | Hayır | `pomodoro.client_record_id` |
 
-**Not:**
+İstemci kimliği olmadan yalnız `start_time` veya `duration` verilirse bitiş zamanı şu andır. Tek başına `end_time` geçersizdir. `0 < start_time < end_time`, `30000 < duration ≤ end_time - start_time` (ms).
 
-1. start_time, duration, end_time parametrelerinden biri sağlanmalıdır.
-2. Yalnızca duration verildiğinde varsayılan end_time geçerli zamandır.
-3. end_time, start_time'dan büyük olmalıdır.
-4. duration en az 30000 milisaniye (30 saniye) olmalıdır.
-5. start_time, duration ve end_time birlikte sağlanırsa duration, (end_time - start_time) değerinden küçük veya ona eşit olmalıdır.
+Önce `/info` içindeki `capabilities` listesinde şu özelliği kontrol edin `pomodoro.client_record_id`. Boş olmayan bir kimlik ve üç zaman alanından en az ikisini ms cinsinden pozitif tam sayı olarak girin. Görev için yalnızca geçerli bir `task_id` kullanın. Başlangıç, bitiş, süre, görev ve `reward_tomatoes` aynıysa yeniden denemede ek ödül verilmeden ilk kayıt ve `duplicate=true` döner. Fark varsa veya kayıt silinmişse `record_conflict` döner. `reward_tomatoes=true` / `false`.
+
+Aynı `client_record_id` ve aynı verilerle yeniden denendiğinde görev sonradan silinmiş olsa bile ilk sonuç döner. Yeni bir kayıt bulunmayan veya silinmiş bir göreve bağlanırsa `task_not_found` döner.
+
+`lifeup://api/add_pomodoro?client_record_id=desk-42&start_time=1659322800000&duration=1500000&task_id=101&reward_tomatoes=true`
+
+**Yanıt** `{"record_id":123,"task_id":101,"tomatoes":1,"duplicate":false}`. Bağlantı yoksa `task_id=0` olur. `tomatoes` kaydın domates sayısıdır. `ui` yalnızca bildirimi denetler.
 
 <br/>
 
@@ -1476,7 +1618,9 @@ Android 12 ve sonrasında arka plandaki bir ContentProvider çağrısı yalnızc
 > v1.94.0'da eklendi
 > **Yöntem adı:** edit_pomodoro
 
-**Açıklama:** Mevcut bir Pomodoro zamanlama kaydını düzenler veya geçerli bir `edit_item_id` sağlandığında yeni kayıt ekler.
+**Açıklama:** Yalnızca mevcut kayıtlar düzenlenir. Kayıt yoksa `entity_not_found` döner. Belirtilmeyen zamanlar ve görev bağlantısı korunur.
+
+`error_code=save_failed` — Kayıt güncellenemedi, silinemedi veya görev bağlantısı kaydedilemedi.
 
 **Örnek:**
 
@@ -1488,28 +1632,31 @@ Android 12 ve sonrasında arka plandaki bir ContentProvider çağrısı yalnızc
 | Parametre       | Anlam                    | Tür                  | Örnek       | Gerekli | Notlar                                            |
 | --------------- | -------------------------- | --------------------- | ------------- | -------- | ------------------------------------------------ |
 | task_id         | Görev kimliği                    | 0'dan büyük sayı | 101           | Hayır       | Görevin benzersiz tanımlayıcısı                   |
-| task_gid        | Görev grup kimliği              | 0'dan büyük sayı | 5             | Hayır       | Sağlanırsa task_id değerini geçersiz kılar                |
-| task_name       | Görev adı                  | Herhangi bir metin              | Study         | Hayır       | task_id veya task_gid sağlanmadıysa gerekli   |
-| start_time      | Zamanlama başlangıç zamanı          | Timestamp             | 1659322800000 | Hayır*      | Timestamp nedir anlamak için google'da arayabilirsiniz     |
-| end_time        | Zamanlama bitiş zamanı            | Timestamp             | 1659326400000 | Hayır*      | -                                                |
-| duration        | Odak süresi             | Sayı (milisaniye) | 2700000       | Hayır*      | En az 30000 milisaniye (30 saniye) olmalı |
+| task_gid | Görev grup kimliği | 0'dan büyük sayı | 5 | Hayır |  |
+| task_name | Görev adı | Herhangi bir metin | Study | Hayır |  |
+| start_time | Zamanlama başlangıç zamanı | Timestamp | 1659322800000 | Hayır | `0 < start_time < end_time` (ms) |
+| end_time | Zamanlama bitiş zamanı | Timestamp | 1659326400000 | Hayır |  |
+| duration | Odak süresi | Sayı (milisaniye) | 2700000 | Hayır | `30000 < duration ≤ end_time - start_time` (ms) |
 | reward_tomatoes | Domates Ödülü verilip verilmeyeceği | true veya false         | true          | Hayır       | Varsayılan false                                 |
 | edit_item_id    | Düzenlenecek öğenin kimliği     | 0'dan büyük sayı | 123           | Evet      | Düzenlenecek kayıt kimliğini belirtir                  |
 | ui              | Domates Ödülü arayüzünü göster | true veya false         | true          | Hayır       |                                                  |
 | delete          | Kaydı sil          | true veya false         | true          | Hayır       | v1.105.1+. Pomodoro kaydını yumuşak siler (`isDel`), App ile aynı |
+| link_only | Yalnızca görev bağlantısını değiştir | boolean | true | Hayır | Varsayılan `false` |
+| clear_task | Bağlantıyı kaldır | boolean | true | Hayır | Varsayılan `false` |
 
-**Dönüş değerleri:**
+Önce `/info` içindeki `capabilities` listesinde şu özelliği kontrol edin `pomodoro.link_only`. `link_only=true` ile görevi değiştirmek için `task_id` gönderin, korumak için atlayın. Bağlantıyı kaldırmak için `task_id` olmadan `clear_task=true` kullanın. Her iki işlem de süre ve ödülleri korur. Şu parametreleri eklemeyin. `duration`, `start_time`, `end_time`, `reward_tomatoes`, `task_gid`, `task_name`, `delete=true`.
 
-| Parametre | Anlam                          | Tür   | Örnek | Gerekli | Notlar                    |
-| --------- | -------------------------------- | ------ | ------- | -------- | ------------------------ |
-| tomatoes  | Bu eylemden kazanılan domatesler | Number | 2       | Hayır       | `ui` true ise döndürülür |
+`reward_tomatoes=true` yarım domatesler dahil önceki ödülü düşer ve ödülü tam domateslerle yeniden hesaplar. `link_only=true` ödülü değiştirmez.
 
-**Notlar:**
+`lifeup://api/edit_pomodoro?edit_item_id=123&link_only=true&task_id=101`
 
-1. `start_time`, `duration`, `end_time` parametrelerinden en az biri sağlanmalıdır.
-2. `end_time`, `start_time` değerinden büyük olmalıdır.
-3. `duration`, (`end_time` - `start_time`) değerinden küçük veya ona eşit olmalıdır.
-4. `edit_item_id` sağlanır ve ilgili kayıt bulunursa düzenlenir; aksi halde diğer parametrelere göre yeni kayıt oluşturulur.
+`lifeup://api/edit_pomodoro?edit_item_id=123&clear_task=true`
+
+**Yanıt** Bağlantı yoksa `task_id=0` olur. `tomatoes` kaydın domates sayısıdır. `ui` yalnızca bildirimi denetler.
+
+- `edit_pomodoro` → `record_id`, `task_id`, `tomatoes`
+- `link_only=true` / `clear_task=true` → `record_id`, `task_id`
+- `delete=true` → `id`
 
 <br/>
 
@@ -1542,9 +1689,17 @@ Android 12 ve sonrasında arka plandaki bir ContentProvider çağrısı yalnızc
 
 - Kimliği 1 olan Başarımı tamamla veya Ödülünü al: [lifeup://api/complete_achievement?id=1](lifeup://api/complete_achievement?id=1)
 
+`/info` → `capabilities` → `achievement.claim_only` → `lifeup://api/complete_achievement?id=1&claim_only=true`
+
+Kilidi açmadan ödül almak için yalnızca telefon açıkça destek bildiriyorsa `claim_only=true` kullanın. Aksi hâlde çağrı yapmayın. Eski sürümler başarının kilidini açabilir.
+
+> [!WARNING]
+> `error_code=claim_unconfirmed` — Alım durumu kaydedilemedi. Önce ödüllerin verilip verilmediğini kontrol edin. Otomatik olarak yeniden denemeyin.
+
 | Parametre | Anlam        | Tür                  | Örnek | Gerekli | Notlar |
 | --------- | -------------- | --------------------- | ------- | -------- | ----- |
 | id        | Başarım kimliği | 0'dan büyük sayı | 1       | evet      |       |
+| claim_only | Yalnızca ödülü al | true / false | true | Hayır | Kilidi açmaz. Kilitliyse veya bekleyen ödül yoksa sıfır döner. Atlanırsa aşağıdaki kurallar geçerlidir. |
 
 **Dönüş değeri:**
 
@@ -1552,6 +1707,7 @@ Android 12 ve sonrasında arka plandaki bir ContentProvider çağrısı yalnızc
 | ------ | ------ | ----------- | ------- | ----- |
 | id     | number | Başarım kimliği | 1 | |
 | status | number | çağrı sonrası durum | 2 | `0` kilitli · `1` kilidi açık, Ödül alınmadı · `2` kilidi açık, Ödül alındı |
+| claimedCount | number | Gerçekte alınan ödül sayısı | 0 | ≥ 0 |
 
 **Notlar:**
 
@@ -1612,7 +1768,7 @@ Android 12 ve sonrasında arka plandaki bir ContentProvider çağrısı yalnızc
 
 **Örnek:**
 
-- Yeni bir Duygu kaydı oluştur: [lifeup://api/feeling?content=Happy&time=1633036800](lifeup://api/feeling?content=Happy&time=1633036800)
+- Yeni bir Duygu kaydı oluştur: [lifeup://api/feeling?content=Happy&time=1633036800000](lifeup://api/feeling?content=Happy&time=1633036800000)
 - Mevcut bir Duygu kaydını güncelle ve favori olarak işaretle: [lifeup://api/feeling?id=1&is_favorite=true](lifeup://api/feeling?id=1&is_favorite=true)
 - Bir Duyguyu sil: [lifeup://api/feeling?id=1&delete=true](lifeup://api/feeling?id=1&delete=true)
 
@@ -1620,19 +1776,32 @@ Android 12 ve sonrasında arka plandaki bir ContentProvider çağrısı yalnızc
 | -------------------- | ----------------- | ---------------------------------- | ----------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | id                   | Duygu kaydı kimliği | 0'dan büyük sayı              | 1                 | Hayır       | Sağlanırsa yöntem belirli bir kaydı güncellemeye çalışır. Silme sırasında gerekli.                                                                                                                                                           |
 | content              | İçerik           | Herhangi bir metin                           | Happy             | Hayır       | Yeni kayıt oluşturmak veya mevcut kaydın içeriğini güncellemek için kullanılır                                                                                                                                                                    |
-| time                 | Zaman damgası         | Unix timestamp                     | 1633036800        | Hayır       | Kaydın zamanı; varsayılan geçerli zaman                                                                                                                                                                                             |
+| time | Zaman damgası | Unix (ms) | 1633036800000 | Hayır | Kaydın zamanı; varsayılan geçerli zaman |
 | is_favorite          | Favori bayrağı     | true veya false                      | true              | Hayır       | Kaydı favori olarak işaretler veya işaretlemez                                                                                                                                                                                                        |
 | delete               | Sil            | true veya false                      | true              | Hayır       | v1.105.1+. Duyguyu App ile aynı şekilde yumuşak siler (ekler kaldırılır).                                                                                                                                                       |
 | relate_type          | İlişki türü     | 0 ile 3 arasında sayı             | 1                 | Hayır       | Kayıtla ilişkili ilişki türünü belirtir:<br/>0: Görev<br/>1: Özel Başarım<br/>2: İlişki yok<br/>3: Eşya kullanımı                                                                                                        |
-| relate_id            | İlişkili kimlik        | 0'dan büyük sayı              | 2                 | Hayır       | İlişkili öğenin kimliğini belirtir:<br/>relate_type 0 iken: Görev kimliğini temsil eder<br/>relate_type 1 iken: Başarım kimliğini temsil eder<br/>relate_type 3 iken: Eşya kimliğini temsil eder<br/>relate_type 2 iken: kimlik gerekmez                |
-| usage_count          | Kullanım sayısı       | 1'den büyük tamsayı             | 1                 | Hayır       | Yalnızca relate_type 3 (Eşya kullanımı) iken geçerli; Eşyanın kullanım sayısını kaydeder.                                                                                                                                                          |
+| relate_id | İlişkili kimlik | ≥ 0 | 2 | Hayır | `relate_type=2` → `0` |
+| usage_count | Kullanım sayısı | ≥ 1 | 1 | Hayır | Yalnızca relate_type 3 (Eşya kullanımı) iken geçerli; Eşyanın kullanım sayısını kaydeder. |
 | image_uris           | Görsel URI'leri        | URI dizesi listesi                |                   | Hayır       | Yerel dosya URI'lerini (file://) veya uzak web görsellerini (http/https) destekler. Dizi desteklenir (ör. &image_uris=uri1&image_uris=uri2). |
-| image_uris_update_mode | Güncelleme modu       | APPEND veya REPLACE | REPLACE           | Hayır       | Yalnızca mevcut bir kaydı güncellerken ve image_uris sağlarken geçerli.<br/>APPEND: Mevcut görsellere ekler.<br/>REPLACE: Mevcut görsellerin yerine geçer (varsayılan).                                                               |
-    
-**Not:**
+| image_uris_update_mode | Güncelleme modu       | append veya REPLACE | REPLACE           | Hayır       | Yalnızca mevcut bir kaydı güncellerken ve image_uris sağlarken geçerli.<br/>append: Mevcut görsellere ekler.<br/>REPLACE: Mevcut görsellerin yerine geçer (varsayılan).                                                               |
+| expected_update_time | Son güncelleme | Unix (ms) | 1633036800000 | Hayır | `/feelings` → `updateTime` |
+| expected_revision | İçerik ve bağlantı sürümü | Metin | r1 | Hayır | `/feelings` → `revision` |
+| expected_image_revision | Ek listesi sürümü | Metin | r2 | Hayır | `/feelings` → `imageRevision` |
+| remove_image_uris | Resimleri kaldır | URI | content://… | Hayır | `/feelings` → `attachments` |
 
-1. `id` parametresi sağlanırsa yöntem ilgili Duygu kaydını güncellemeye çalışır. Eşleşen kayıt bulunamazsa istisna fırlatılır.
-2. `id` sağlanmaz ancak `content` sağlanırsa yöntem yeni bir Duygu kaydı oluşturur.
+Önce `/info` içindeki `capabilities` listesinde şu özelliği kontrol edin `feeling.edit_fields`. Oluşturma, güncelleme ve silme `id` döndürür. `relate_type` değişirse `relate_id` gerekir. Bağlantıyı kaldırmak için `relate_type=2&relate_id=0` kullanın. Eşya kullanımında mağazadaki ürün kimliğini girin. `type` → `relate_type`, `relateId` → `relate_id`, `usageCount` → `usage_count`.
+
+Güncelleme veya silme için `id` ve `/feelings` üzerinden alınan denetlenecek değerleri gönderin. Zaman damgası değişmeyebilir. İçerik ve eklerin sürümleri bağımsızdır. Uyuşmazlıkta verileri yeniden okuyun. `error_code=invalid_parameter`, `error_message` → `feeling_revision_conflict`.
+
+Önce `/info` içindeki `capabilities` listesinde şu özelliği kontrol edin `feeling.image_patch`. `attachments` içindeki URI’leri URL biçiminde kodlayın ve kaldırılacak her örnek için parametreyi tekrarlayın. `append` ile kullanılabilir, değiştirmeyle kullanılamaz.
+
+Eski sürümlerle uyumluluk için resim eklerken küçük harflerle `image_uris_update_mode=append` kullanın. `image_uris` ile `REPLACE` belirtilirse veya mod atlanırsa resimler değiştirilir. Yeni sürümler bilinmeyen modları reddeder. Sürüm denetimli silme kaydedilemezse (`database_error`) kayıt ve resimler korunur. Başka kayıtların kullandığı resimler silme sonrasında da korunur.
+
+`image_uris=…&image_uris_update_mode=unknown` → `invalid_parameter`
+
+`lifeup://api/feeling?id=1&relate_type=3&relate_id=42&usage_count=1&expected_revision=r1`
+
+`lifeup://api/feeling?id=1&expected_image_revision=r2&remove_image_uris=content%3A%2F%2Fexample.org%2Fimages%2F7`
 
 <br/>
 
@@ -1678,6 +1847,12 @@ Android 12 ve sonrasında arka plandaki bir ContentProvider çağrısı yalnızc
 - Kimliği 1 olan Eşyadan 5 adet satın al: [lifeup://api/purchase_item?id=1&purchase_quantity=5](lifeup://api/purchase_item?id=1&purchase_quantity=5)
 
 Eşyada `purchase_limit` yapılandırılmış ve `limit_scope` `purchase` içeriyorsa bu API bu kısıtlamaları da uygular.
+
+`/info` → `capabilities` → `item.purchase_preview`
+
+`/items` → `maxPurchaseNumber`, `purchaseLimitType`. Tahminde bakiye, kredi, stok ve satın alma sınırları dikkate alınır. Sınır türü yalnızca üst sınırı daha da düşürürse görünür. Gerçek satın alma sonucunu kontrol edin.
+
+Sahip olma sınırı üst miktarı belirliyorsa önizleme `purchaseLimitType=30` döndürür. Sınırı aşan satın alma işlemi `result=6` döndürür.
 
 | Parametre         | Anlam          | Değerler                | Örnek       | Gerekli | Notlar                      |
 | ----------------- | ---------------- | --------------------- | ------------- | -------- | -------------------------- |
@@ -1768,13 +1943,22 @@ Eşyada `purchase_limit` yapılandırılmış ve `limit_scope` `purchase` içeri
   - Burada outputItems: `[{"item_id": 295, "amount": 1}]`
 - Formülü sil: [lifeup://api/synthesis_formula?id=1&delete=true](lifeup://api/synthesis_formula?id=1&delete=true)
 
+`/info` → `capabilities` → `synthesis_formula.metadata`
+
+Uygulamadaki gibi listeyi, malzemeleri, ürünleri ve miktarları düzenleyin. İsteğe bağlı API metni miktarları etkilemez. Desteklenen sürümler atlanan alanları korur ve boş dizeyle metni siler. Eski sürümler iki diziyi de gerektirir ve mevcut metni silebilir.
+
+- `lifeup://api/synthesis_formula?id=1&category=2`
+- `inputItems` / `input_items`, `outputItems` / `output_items` → `[{"itemId":1,"itemCount":2}]` = `[{"item_id":1,"amount":2}]`
+
 | Parametre   | Anlam        | Değerler                | Örnek                        | Gerekli | Notlar                          |
 | ----------- | -------------- | -------------------- | ------------------------------ | -------- | ------------------------------ |
 | id          | Formül kimliği     | 0'dan büyük sayı | 1                             | Hayır       | Değiştirme veya silme için gerekli  |
 | delete      | Silme bayrağı    | true veya false        | true                          | Hayır       | Yalnızca silme için kullanılır         |
-| inputItems  | Girdi Eşyaları    | Eşya dizisi, aşağıya bakın | [{"item_id":1,"amount":2}]     | Evet      | Oluşturma veya değiştirme için gerekli  |
-| outputItems | Çıktı Eşyaları   | Eşya dizisi, aşağıya bakın | [{"item_id":3,"amount":1}]     | Evet      | Oluşturma veya değiştirme için gerekli  |
+| inputItems | Girdi Eşyaları | Eşya dizisi, aşağıya bakın | [{"item_id":1,"amount":2}] | Hayır* | Yalnızca oluştururken gerekli |
+| outputItems | Çıktı Eşyaları | Eşya dizisi, aşağıya bakın | [{"item_id":3,"amount":1}] | Hayır* | Yalnızca oluştururken gerekli |
 | category    | Kategori kimliği    | 0'dan büyük sayı | 1                             | Hayır       | Varsayılan ortak kategori    |
+| name | Tarif adı | herhangi bir metin | Tea | Hayır | `name=` |
+| desc | Tarif açıklaması | herhangi bir metin | 🍵 | Hayır | `desc=` |
 
 !> inputItems ve outputItems, her öğede item_id ve amount alanlarını içeren JSON dizileridir. Tüm Eşya kimlikleri mevcut olmalı ve miktarlar 0'dan büyük olmalıdır
 
@@ -1879,20 +2063,28 @@ Eşyada `purchase_limit` yapılandırılmış ve `limit_scope` `purchase` içeri
 
 **Yöntem adı:** export_backup
 
-**Açıklama:** Yedek dosyası oluşturur ve URI'sini döndürür (yalnızca Content Provider çağrıları)
+**Açıklama:** Yalnızca Content Provider desteklenir. Her dışa aktarım ayrı bir ZIP oluşturur ve gerçek çağırana okuma izni verir. `callingPackage` alıcıyı değiştirmez. Dosyayı hemen kopyalayın.
 
-!> Bu API yalnızca Content Provider üzerinden çağrılabilir; doğrudan URL Scheme çağrıları desteklenmez
+`error_code=backup_failed` — Yedek oluşturulamadı. `backup_file_uri` döndürülmez.
 
 | Parametre      | Anlam        | Değerler          | Örnek | Gerekli | Notlar                                         |
 | ------------- | -------------- | --------------- | ------- | -------- | --------------------------------------------- |
 | withMedia     | Medya dosyalarını dahil et | true veya false | true    | Hayır       | Yedekte medya dosyalarının (görseller, ses efektleri vb.) dahil edilip edilmeyeceği<br/>Varsayılan true |
-| callingPackage| Çağıran paket adı | herhangi bir metin      | com.example.app | Hayır | Content Provider çağrıları için paket tanımlayıcısı |
+| includeAccountSensitiveInfo | Hassas hesap bilgilerini ekle | boolean | false | Hayır | Varsayılan `true` |
+| includeEmojiImages | Emoji resimlerini ekle | boolean | true | Hayır | Varsayılan `false`, `withMedia=true` |
+
+Önce `/info` içindeki `capabilities` listesinde şu özelliği kontrol edin `backup.options`. Hassas hesap bilgileri varsayılan olarak eklenir. Hariç tutmak için küçük harfle `false` gönderin ve yanıtta uygulanan seçenekleri doğrulayın. Eski sürümler yeni seçenekleri yok sayabilir. Medyayı hariç tutmak emoji resimlerini de hariç tutar.
+
+`lifeup://api/export_backup?withMedia=true&includeAccountSensitiveInfo=false&includeEmojiImages=true`
 
 **Yanıt:**
 
 | Alan          | Tür   | Açıklama          | Örnek                                       |
 | -------------- | ------ | -------------------- | --------------------------------------------- |
-| backup_file_uri | Text   | Yedek dosyası URI'si      | content://net.sarasarasa.lifeup.api/backup/file.zip |
+| backup_file_uri | Text | Yedek dosyası URI'si | content://net.sarasarasa.lifeup.provider/cache/LifeUpExport-123.zip |
+| withMedia | boolean | Medya dosyalarını dahil et | true |
+| includeAccountSensitiveInfo | boolean | Hassas hesap bilgilerini ekle | false |
+| includeEmojiImages | boolean | Emoji resimlerini ekle | true |
 
 <br/>
 
@@ -1938,6 +2130,8 @@ Eşyada `purchase_limit` yapılandırılmış ve `limit_scope` `purchase` içeri
 
 **Açıklama:** Özel Başarımları ve Başarım alt kategorilerini ekler veya düzenler
 
+`error_code=save_failed` — Başarım güncellenemedi veya silinemedi.
+
 **Örnekler:**
 
 - Başarım oluştur: [lifeup://api/achievement?name=Collector&desc=Collect 100 items&category_id=1](lifeup://api/achievement?name=Collector&desc=Collect 100 items&category_id=1)
@@ -1948,6 +2142,19 @@ Eşyada `purchase_limit` yapılandırılmış ve `limit_scope` `purchase` içeri
 - Mevcut Başarımı düzenle: [lifeup://api/achievement?edit_id=1&name=New Achievement Name&exp=100](lifeup://api/achievement?edit_id=1&name=New Achievement Name&exp=100)
 
 #### 1. Başarım Parametreleri
+
+`/info` → `capabilities` → `achievement.condition_ids` / `achievement.secret_masked`
+
+Düzenlerken tam listeyi gönderin. Bu başarıya ait benzersiz kimlikler, tanımı değişmeyen koşulların ilerlemesini korur. Değişen veya kimliği olmayan koşullar sıfırdan başlar. Listeyi korumak için atlayın, temizlemek için boş dizi gönderin.
+
+- `/achievement_conditions/1` → `_ID` → `id`
+- `condition_ids=true` + `conditions_json` → `[{"id":12,"type":7,"target":1000000}]`
+- `id ≤ 0` / `id ∉ /achievement_conditions/1` → `invalid_parameter`
+
+`/achievements/{categoryId}` → `secret`, `secretMasked`, `color`, `skills`, `exp`, `coin`, `coinVariable`, `items`, `autoUseItem`, `writeFeeling`, `unclaimedCount`. Kilitli gizli başarılar içeriği ve ödülleri gizler, koşulları döndürmez. Kilitli gizli başarı adını tam olarak `???` şeklinde kaydetmek için `manage_secret=true` gerekir. Diğer düzenlemeler bu seçeneği gerektirmez. Asıl değerler gizli kalır.
+
+- `secretMasked=1` → `name="???"`, `progress=0`, `items=[]`, `unclaimedCount=0`
+- `secretMasked=1` + `name=???` → `secret_achievement_masked`
 
 | Parametre      | Anlam           | Değerler               | Örnek   | Gerekli | Notlar                           |
 | ------------- | ----------------- | -------------------- | --------- | -------- | ------------------------------- |
@@ -1962,6 +2169,7 @@ Eşyada `purchase_limit` yapılandırılmış ve `limit_scope` `purchase` içeri
 | unlock_time   | Kilidi açma zamanı       | timestamp (milisaniye) | 1640995200000 | Hayır | Yalnızca zaten kilidi açıkken geçerli |
 | delete        | Silme bayrağı       | true veya false        | false     | Hayır       |                                |
 | secret        | Gizli Başarım| true veya false        | false     | Hayır       |                                |
+| manage_secret | Gizli içeriği düzenle | true / false | true | Hayır | `secret_achievement_masked` |
 | write_feeling | Duyguları kaydet   | true veya false        | false     | Hayır       |                                |
 | color         | Başlık rengi       | renk dizesi         | #66CCFF   | Hayır       | # %23 olarak kaçırılmalıdır        |
 | auto_use_item | Eşyayı otomatik kullan     | true veya false        | false     | Hayır       |                                |
@@ -1972,6 +2180,7 @@ Eşyada `purchase_limit` yapılandırılmış ve `limit_scope` `purchase` içeri
 | item_amount   | Eşya miktarı     | [1, 99]             | 1         | Hayır       | Varsayılan 1                   |
 | items         | Eşya Ödülleri JSON | JSON metni            | [{"item_id":1,"amount":2}] | Hayır | Birden fazla Eşya Ödülü ayarlar; biçim aşağıda |
 | conditions_json| Kilidi açma koşulları JSON | JSON metni      | [{"type":7,"target":1000000}] | Hayır | Kilidi açma koşullarını ayarlar; biçim aşağıda |
+| condition_ids | Koşul kimliğiyle düzenle | true / false | true | Hayır | `conditions_json` |
 | coin         | Jeton Ödülü       | [0, 999999]      | 10         | Hayır       | Başarımın kilidi açıldığında kazanılan jeton miktarı |
 | coin_var     | Jeton Ödülü varyasyonu | tamsayı              | 5          | Hayır       | Jeton Ödülleri için varyasyon aralığı |
 | coin_set_type| Jeton değerini ayarlama biçimi | Şunlardan biri:<br/>absolute<br/>relative | absolute | Hayır | absolute - jetonu doğrudan değere ayarlar<br/>relative - orijinal jeton değerine ekler/çıkarır |
@@ -2035,25 +2244,27 @@ Alt kategoriler `icon_uri` (emoji dahil) için `unsupported_parameter` döndür�
 
 ##### Kilidi Açma Koşulları (conditions_json)
 
+`10` belirli bir öğenin satın alınma sayısını gösterir. `520` bir günde tamamlanan farklı görevleri, `524` o günkü toplam tamamlanma sayısını sayar.
+
 ```json
 [
     {
-        "type": 7,           // Condition type (refer to table above)
-        "related_id": null,  // Related ID (required for some types)
-        "target": 1000000    // Target value
+        "type": 7,
+        "related_id": null,
+        "target": 1000000
     },
     {
-        "type": 10,          // Example: Purchase specific item
-        "related_id": 1,     // Item ID
-        "target": 5          // Purchase 5 times
+        "type": 10,
+        "related_id": 1,
+        "target": 5
     },
     {
-        "type": 520,         // Complete N distinct tasks daily
+        "type": 520,
         "related_id": null,
         "target": 5
     },
     {
-        "type": 524,         // Complete N task completions daily
+        "type": 524,
         "related_id": null,
         "target": 10
     }
@@ -2065,8 +2276,8 @@ Alt kategoriler `icon_uri` (emoji dahil) için `unsupported_parameter` döndür�
 ```json
 [
     {
-        "item_id": 1,    // Item ID
-        "amount": 2      // Quantity
+        "item_id": 1,
+        "amount": 2
     },
     {
         "item_id": 2,
@@ -2091,11 +2302,18 @@ Alt kategoriler `icon_uri` (emoji dahil) için `unsupported_parameter` döndür�
 - Yetenek Deneyim Puanını düzenle: [lifeup://api/skill?id=1&exp=100](lifeup://api/skill?id=1&exp=100)
 - Yeteneği sil: [lifeup://api/skill?id=1&delete=true](lifeup://api/skill?id=1&delete=true)
 
+`/info` → `capabilities` → `skill.clear_desc` → `lifeup://api/skill?id=1&clear_desc=true`
+
+`/info` → `capabilities` → `skill.include_hidden` → `/skills?include_hidden=true`
+
+Gizli özellikleri içerir, silinenleri hariç tutar. Yeniden göstermek için durumu 1’den 0’a değiştirin. `lifeup://api/skill?id=1&status=0`
+
 | Parametre    | Anlam           | Değerler               | Örnek    | Gerekli | Notlar                           |
 | ----------- | ----------------- | -------------------- | ---------- | -------- | ------------------------------- |
 | id          | Yetenek kimliği          | 0'dan büyük sayı | 1         | Hayır       | Düzenlerken gerekli           |
 | content     | Yetenek adı        | herhangi bir metin             | Programming| Hayır*      | Yeni Yetenekler için gerekli         |
 | desc        | Açıklama       | herhangi bir metin             | Coding ability | Hayır    |                                |
+| clear_desc | Açıklamayı temizle | true / false | true | Hayır | Metin atlanır veya boş bırakılırsa açıklama korunur. Temizlerken yeni metin göndermeyin. (`desc`) |
 | icon        | Simge              | herhangi bir metin             | 💻         | Hayır       | Emoji kullanılabilir                   |
 | color       | Renk             | renk dizesi         | #FF6B6B    | Hayır       | # %23 olarak kaçırılmalıdır        |
 | type        | Tür              | tamsayı              | 0          | Hayır       |                                |
@@ -2110,6 +2328,33 @@ Alt kategoriler `icon_uri` (emoji dahil) için `unsupported_parameter` döndür�
 | Alan  | Tür    | Açıklama    | Örnek | Notlar                    |
 | ------ | ------- | -------------- | ------- | ------------------------ |
 | id     | Number  | Yetenek kimliği       | 1000    | Yeni veya düzenlenen Yeteneğin kimliği |
+
+<br/>
+
+### Seviye kuralları :id=level_define
+
+**Yöntem adı:** level_define
+
+**Açıklama:** Seviye kurallarını önizleyin, seçin veya değiştirin
+
+`/info` → `capabilities` → `level_define.source` → `lifeup://api/level_define?query=true&source=custom`
+
+| Parametre | Anlam | Örnek |
+| --- | --- | --- |
+| query | Salt okunur. Etkin kurallar için kaynağı atlayın. | true |
+| source | `query=true` → `custom` / `builtin` | custom |
+| custom | Özel veya yerleşik kurallara geçer. | `true` / `false` |
+| levels | Özel kuralları kaydedip etkinleştirir ve seçimden önceliklidir. Aralıklar 1’den başlamalı ve çakışmamalıdır. Boşluklarda önceki deneyim bedeli kullanılır. Eski sürümlere göndermeden önce boşlukları doldurun. Seviye başına pozitif tam sayı deneyimle 1 ila 10.000 seviye oluşturun. | `[{"levelStart":1,"levelEnd":10,"perLevelExp":100}]` |
+
+İstenen kuralların özel olup olmadığını, özel kuralların etkin olup olmadığını ve aralıkları JSON olarak döndürür.
+
+- `level_define` → `custom`, `activeCustom`, `levels`
+- `GET /level_defines?source=builtin` → `custom`, `activeCustom`, `levels`
+- ContentProvider → `active_custom`
+- `levelStart` / `level_start`, `levelEnd` / `level_end`, `perLevelExp` / `per_level_exp`
+- `source` → `invalid_parameter`
+- `levels` → `invalid_levels` / `invalid_level_row`
+- `error_code=database_error` — Özel kurallar veya seviye tablosu kaydedilemedi. Her iki değişiklik de geri alındı.
 
 <br/>
 
@@ -2177,6 +2422,12 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 | is_enable_material_you| Material You'u etkinleştir| true or false  | true    | Hayır       | Material You temasını etkinleştirir       |
 | restart_activities    | Arayüzü yeniden başlat | true or false   | true    | Hayır       | Arayüz değişikliklerini hemen uygular |
 | broadcast_event | LifeUp Labs yayın olayları | true or false | true | Hayır | Varsayılan kapalı. Ayarlar → Labs ile aynı anahtar |
+| exp_punishment_factor | Deneyim Puanı ceza faktörü | float [0, 10] | 0.2 | Hayır | Varsayılan 0.2 |
+| coin_punishment_factor | Jeton ceza faktörü | float [0, 10] | 0 | Hayır | Varsayılan 0 |
+
+Kaydetmeden önce tüm parametreler doğrulanır. Katsayılar sonlu sayı olmalıdır. 0’ın altındaki değerler 0, 10’un üzerindeki değerler 10 olarak kaydedilir.
+
+`lifeup://api/query?key=punishment` → `exp_factor`, `coin_factor`
 
 **Yanıt:**
 
@@ -2194,18 +2445,38 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 
 **Açıklama:** sorgu parametreleri
 
+`error_code=provider_only` — `query?key=profile` için ContentProvider üzerinden yetkili çağrı gerekir.
+
 **Örnek:** - Güncel jeton sayısını sorgula: [lifeup://api/query?key=coin](lifeup://api/query?key=coin)
 - Yayın olayları anahtarını sorgula: [lifeup://api/query?key=broadcast](lifeup://api/query?key=broadcast) → `{enabled}`
 
 | Parametre   | Anlam              | Tür                                                         | Örnek | Gerekli                                    | Notlar                                                        |
 | ----------- | -------------------- | ------------------------------------------------------------ | ------- | ------------------------------------------- | ------------------------------------------------------------ |
-| key         | sorgu türü        | Yalnızca şu değerlerden biri:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast | coin    | evet                                         | coin - güncel jeton miktarı<br/>atm - güncel ATM bakiyesi<br/>item - Belirtilen `itemId` için Eşya bilgisi<br/>item_id_list - `categoryId` ile belirtilen Eşya kimliği listesi<br/>tomato - Domates verileri<br/>task - Görev bilgisi (v1.101.0+)<br/>broadcast - Labs yayın olayları anahtarı (`{enabled}`) |
+| key         | sorgu türü        | Yalnızca şu değerlerden biri:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities<br/>profile | coin    | evet                                         | coin - güncel jeton miktarı<br/>atm - güncel ATM bakiyesi<br/>item - Belirtilen `itemId` için Eşya bilgisi<br/>item_id_list - `categoryId` ile belirtilen Eşya kimliği listesi...
+| achievement_id | Başarım kimliği | tam sayı | 12 | Yalnızca şu durumda `key=achievement` | > 0 |
 | item_id     | eşyanın kimliği   | 0'dan büyük sayı                                      | 1       | key `item` olduğunda sağlanmalıdır |                                                              |
 | category_id | Mağaza kategori kimliği | 0 veya daha büyük sayı                            | 0       | hayır*                                         | Yalnızca key `item_id_list` olduğunda gerekli; sorgulanacak listenin kimliğini temsil eder. |
 | task_id / taskId | Görev kimliği          | 0'dan büyük sayı                                        | 1       | key `task` olduğunda üçünden biri* gerekli | Sorgulanan Görev kimliği |
 | task_gid / taskGid / task_group_id / taskGroupId | Görev grup kimliği | 0'dan büyük sayı | 1 | key `task` olduğunda üçünden biri* gerekli | Sorgulanan Görev grup kimliği |
 | task_name / taskName | Görev adı      | Herhangi bir metin                                                     | Study   | key `task` olduğunda üçünden biri* gerekli | Bulanık eşleşen Görev adı |
 | withSubTasks | Alt görevleri dahil et   | true or false                                                | true    | Hayır                                          | Yalnızca key `task` olduğunda kullanılabilir; varsayılan true |
+
+ContentProvider izni olan istemciler `lifeup://api/query?key=capabilities` ile telefonun özelliklerini öğrenebilir. `capabilities` bir JSON dizisini metin olarak içerir. Cloud çağrıları için `/info` kullanın.
+
+ContentProvider üzerinden yetkili erişimle yapılan `lifeup://api/query?key=profile` çağrısı, geçerli kayıt dosyasının UUID değerini `profile_id` alanında döndürür. İsteğe bağlı olarak `item_id` için pozitif bir tam sayı belirtirseniz varsa `item_name` ve `item_created_at` (Unix başlangıcından bu yana geçen milisaniye) alanları da döner.
+
+`lifeup://api/query?key=achievement&achievement_id=12`
+
+- `achievement_id`, `name`, `desc`, `progress`, `status`, `unlocked_time`, `color`, `secret`, `secretMasked`, `unclaimedCount`, `exp`, `coin`, `coinVariable`, `items` (Metin olarak JSON dizisi). Kilitli gizli başarımlarda `secretMasked=true` döner. Yer tutucuları geri yazmayın.
+- Yalnızca içerik görünürse — `skills` (Metin olarak JSON dizisi), `autoUseItem`, `writeFeeling`.
+- `key=credit_limit` → `value`. `key=punishment` → `exp_factor`, `coin_factor`.
+
+**`key=task` (ContentProvider)** — Yetkili görev sorguları aşağıdaki düzenleme alanlarını da döndürür. Eksik isteğe bağlı değerleri bilinmiyor kabul edin.
+
+- `taskType`, `currentCycle`, `isAutoStart`, `startAtDeadline`, `isTeamTask`, `isFrozen`, `importance`, `difficulty`, `autoUseItem`, `writeFeelings`.
+- `countProgressCurrent`, `countProgressTarget`, `isAffectShopReward`, `enableProportionalSettlement`, `expectedFocusMinutes`.
+- `reminderBeforeStartMillis`, `reminderBeforeDeadlineMillis`.
+- `repeatEndMode` (`COUNT`, `DATE`), `repeatEndBehavior` (`TERMINATE`, `FREEZE`), `repeatEndTargetCycleCount`, `repeatEndDateMillis`, `repeatEndInclusive`.
 
 **Dönüş değeri:**
 
@@ -2233,6 +2504,10 @@ Eşya sorgulanırken:
 | disable_purchase | Satın almayı devre dışı bırak     | true or false | true | evet |       |
 | purchase_limit   | Kısıtlama kuralları               | JSON text | [{"limitType":0,"limitNumber":5}] | evet | Güncel kısıtlama listesi |
 | limit_scope      | Kısıtlama kapsamı               | purchase / use / both | use | evet | API metin değeri olarak döndürülür |
+| title_color_string | Başlık rengi | string | #66CCFF | evet |  |
+| action_text | Kullan düğmesinin metni | string | "" | evet |  |
+| unlist | Mağazadan kaldırıldı | boolean | false | evet |  |
+| disable_use | Kullanım devre dışı | boolean | false | evet |  |
 
 item_id_list sorgulanırken:
 
@@ -2290,6 +2565,27 @@ Görev sorgulanırken (v1.101.0+):
 - `items`: Eşya Ödül listesi
 - `order`: Sıra
 - `autoUseItem`: Eşyayı otomatik kullanıp kullanmadığı
+
+> [!NOTE]
+> Yukarıdaki tablolar **URL Scheme Activity** `query` ve **yayın extras** değerlerini açıklar; yerel görsel URL’lerinin sızmasını önlemek için `effects` / `background` **yoktur**. Yetkili Content Provider, Cloud ve `detail=true` MCP okumaları aşağıda.
+
+### Yetkili okuma: `effects` ve görev arka planı :id=authorized-read-effects-background
+
+App **v1.109.6+** ve güncel Cloud/SDK gerekir.
+
+**`effects` (öğe):** Yetkili Content Provider (`query`, `key=item`) ve Cloud `GET /items` `[{type,info}]` döner (Provider’da JSON dizisi; Cloud’da dizi). Eksik/`null` = **kullanılamaz** (`[]` değil). `[]` = kullanım efekti yok. Yazımda atlama = koru; açık dizi değiştirir. `disable_use=true` öncelikli.
+
+**`background` (görev):** Yalnızca yetkili `query` `key=task` ve `/tasks` (`/history` değil); göreve özel arka plan. Anahtar yok = dışa aktarılmadı/bilinmiyor — App’te arka plan olmadığının kanıtı **değil**.
+
+**`schemeFrequency`:** Yetkili görev okumaları ve `/tasks` (yazma tekrarı; Ebbinghaus `-3`; eski `frequency` `1` okuyabilir).
+
+**Görseller:** Yerel `content://` Cloud `GET /files/{encodeURIComponent(uri)}` ile. `Authorization` yalnızca Cloud’a. Okunan URI’ler ile `iconUrl`/`backgroundUrl` (MCP `detail=true`) `item`/`edit_task` yazımına **yapıştırılmaz**.
+
+**Gizlilik:** Okunan URL’ler (ör. efekt `info`) özel sorgu parametreleri içerebilir; paylaşmayın veya güvenilmeyen ortamda otomatik çekmeyin.
+
+**Düzenleme:** ödül yazımı `amount` (okuma `itemCount`); olmayan ürün ID’leri ve geçersiz kümeler reddedilir; açık boş diziler temizler. Sayım: pozitif `target_times`.
+
+
 
 <br/>
 
@@ -2630,6 +2926,7 @@ broadcast değeri, Tasker'daki "Intent Received" (Alınan Intent) eyleminin işl
 | item_id    | Eşya kimliği      | 1                 |
 | name       | Eşya adı    | Break 10 branches |
 | amount     | kullanım miktarı | 1                 |
+| inventory_record_id | Kaydedilmiş envanter hareketinin isteğe bağlı kimliği (Long; değer > 0 ise gönderilir). Eksik kayıtları tamamlamak veya yinelenenleri ayıklamak için `GET /inventory_records` yanıtında `resCode = 1` olan kayıtla eşleştirilebilir. Eski sürümlerde veya kimlik alınamadığında bu alan gönderilmez. | 42 |
 
 ### Sentez tamamlandı
 

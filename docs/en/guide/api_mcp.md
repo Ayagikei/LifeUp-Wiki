@@ -10,7 +10,7 @@ Want AI to work with LifeUp? There are two layers:
 The agent on your computer reaches LifeUp Cloud on your phone over the LAN, then talks to LifeUp. HTTP details stay in the [LifeUp Cloud API](guide/api_cloud.md). MCP source: [LifeUp-SDK/mcp](https://github.com/Ayagikei/LifeUp-SDK/tree/main/mcp).
 
 > [!NOTE]
-> Requires **LifeUp 1.106.0**+ and **LifeUp Cloud 3.0.0**+. Older builds may still connect, but journals, stats, and the level curve are incomplete. `status.update` can prompt the user to upgrade.
+> Requires **LifeUp 1.106.0**+ and **LifeUp Cloud 3.0.1**+. Older builds may still connect, but journals, stats, and the level curve are incomplete. `status.update` can prompt the user to upgrade.
 
 MCP gives the agent **read/write APIs**; the AI layer adds **reasoning**—prioritizing today's backlog, summarizing weekly stats from journals, designing tasks from your attribute levels, or **building a full themed gamification setup in one prompt** (indie game dev, magic academy, and more)—not just fetching raw lists.
 
@@ -149,11 +149,13 @@ GUI apps on macOS often lack `npx` on `PATH`—use an absolute `npx`/`node` path
 
 1. `discover` — mDNS `_lifeup._tcp`; the TXT `port` is the HTTP port. Auto-connects if exactly one Cloud instance is found.
 2. `connect` — pass `host` when zero or several instances are found.
-3. `status` — check versions; if below 1.106.0 / 3.0.0, watch for `update`.
+3. `status` — check versions; if below 1.106.0 / 3.0.1, watch for `update`.
 4. Lists: `list_data` (compact fields by default).
 5. Writes: `complete_task` / `add_task` / `reward` / `purchase_item`; everything else via `call_api`. Use `via=launch` to open the App UI.
 
 Destructive calls need `confirm: true`. Do not pre-encode parameter values.
+
+After switching phones or upgrading, reconnect and check `status.info.capabilities`. Send `claim_only` only if `achievement.claim_only` is listed. Use `help query` for the list workflow, `help method/query` for the query method’s parameters and `help query-index` for HTTP query parameters and response fields. If a write returns `unknown`, verify the result on the phone before making further changes. Never resend the whole batch.
 
 ## Events
 
