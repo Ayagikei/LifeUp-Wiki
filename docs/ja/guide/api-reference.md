@@ -1,6 +1,10 @@
 # HTTP API リファレンス :id=http-query-reference
 
+**2026-12-29 / LifeUp 1.109.6 / Cloud 4.0.0** — 開発ブランチ。まず `/info` を確認してください。旧版 `3.0.8` の動作は変わりません。
+
 LifeUp Cloud の要求パラメーターと完全な HTTP 応答モデルを記載します。インストール・権限・接続は [LifeUp Cloud](/guide/api_cloud)から確認してください。新しい記録台帳 API には LifeUp **1.106.0+** と LifeUp Cloud **3.0.0+** が必要です。`/info` で導入済みバージョンを確認できます。本書は現行ソースの契約を説明し、特定リリースの提供状況を保証するものではありません。
+
+`effects`, `background`, `schemeFrequency`: **LifeUp 1.109.6+ / Cloud 3.0.8+**. `iconUrl`, `backgroundUrl`: **@lifeup/mcp 0.1.8+** (`detail=true`).
 
 ## インターフェース一覧 :id=interface-index
 
@@ -26,6 +30,8 @@ LifeUp Cloud の要求パラメーターと完全な HTTP 応答モデルを記�
 MCP は別のクライアント・ツール表現を使います。[MCP との違い](#mcp-differences)と [MCP ガイド](/guide/api_mcp)を参照してください。
 
 ## 転送と表現 :id=representations
+
+Cloud は mDNS で `_lifeup._tcp` を通知します。TXT の `port` は HTTP ポートです。`ipv4` はローカルの IPv4 アドレスがある場合のみ付きます。IPv6 にポートを付けるときは `[fd00::31]:13276` のように角括弧で囲みます。デスクトップ版の自動検出は LAN の IPv4 を使用します。アドレス欄にホストとポートをまとめて貼り付けることもできます。
 
 | インターフェース | 表現 | 主な違い |
 | --- | --- | --- |
@@ -69,12 +75,12 @@ HTTP ステータスと本文の `code` の**両方**を確認してください
 
 Cloud トークン設定時は完全に一致する生の値を `Authorization` に送り、`Bearer` は付けません。サーバーは `token` クエリも受け付けるため、WebSocket ヘッダーを設定できないクライアントも利用できます。欠落・誤りは HTTP `401` と本文 `code=401`。開始ページ、リソース、ブリッジ、ファイル、バックアップ転送、イベントすべてが対象です。
 
-JSON リソースの読み取り成功には強い SHA-256 `ETag` と `Cache-Control: private, no-cache` が付きます。タスク・履歴、アイテム・カテゴリ、属性・グループ、実績・条件、感想、合成・カテゴリ、台帳、レベル、統計、情報、コインが対象です。呼び出しブリッジ、ファイル・バックアップ転送、イベント配信・ポーリングは対象外です。
+JSON リソースの読み取り成功時——4 MiB 以下の `GET /files/{url}` 応答を含む——強い SHA-256 `ETag` と `Cache-Control: private, no-cache` が付きます。タスク・履歴、アイテム・カテゴリ、属性・グループ、実績・条件、感想、合成・カテゴリ、台帳、レベル、統計、情報、コイン、およびインラインのファイル取得（`<= 4 MiB`）が対象です。呼び出しブリッジ、4 MiB 超のストリーミング取得、ファイルアップロード、バックアップのエクスポート/インポート、イベント配信・ポーリングは対象外です。
 
 | 要求ヘッダー | 現在の応答動作 |
 | --- | --- |
 | `If-Match` | バージョン不一致は HTTP `412`。`If-None-Match` より先に評価。 |
-| `If-None-Match` | 一致すれば HTTP `304` で JSON 本文はありません。キャッシュ済みの成功表現を再利用。 |
+| `If-None-Match` | 一致すれば HTTP `304` で応答本文はありません。キャッシュ済みの成功表現を再利用。 |
 
 エラーエンベロープにはリソースバージョンのヘッダーはありません。条件付き読み取りは個々の要求単位で、複数ページやルートをまたぐスナップショット・トランザクションではありません。
 
@@ -100,7 +106,7 @@ JSON リソースの読み取り成功には強い SHA-256 `ETag` と `Cache-Con
 | HTTP エンドポイント | ページネーション | 日付範囲 | その他のフィルター |
 | --- | --- | --- | --- |
 | `/tasks`、`/tasks/{categoryId}` | なし。全配列 | なし | パスでカテゴリを指定可能 |
-| `/history` | サーバー側 `offset` / `limit` | なし | 任意の `gid` |
+| `/history` | `offset` / `limit`, `before_time` + `before_id` | `time_range_start` / `time_range_end` | `gid`, `q`, `include_rewards` [→](#get-history) |
 | `/feelings` | サーバー側 `offset` / `limit` | なし | [感想](#get-feelings)を参照 |
 | `/pomodoro_records`、`/coin_records`、`/inventory_records`、`/exp_records`、`/step_records` | サーバー側 `offset` / `limit` | `time_range_start` / `time_range_end` | 各エンドポイントを参照 |
 | `/statistics` | なし。単一オブジェクト | `time_range_start` / `time_range_end` | 集計クエリ |
@@ -110,12 +116,16 @@ JSON リソースの読み取り成功には強い SHA-256 `ETag` と `Cache-Con
 
 [時間指定ポモドーロの制限](#get-pomodoro-records)を除き、各ページの成功後は返された件数だけ `offset` を進めます。件数が有効ページサイズ（`1..100` 使用時は要求した `limit`。時間指定ポモドーロを除く）より小さければ終了します。プロバイダー上限で小さくなったページを末尾と誤認しないでください。末尾を超えた空ページは正常です。複数ページはスナップショットではなく、途中で記録が変わる場合があります。
 
-現行 HTTP SDK は、両方の日付境界が整数として解析でき、かつ `start < end` の場合に限り範囲を転送します。片方のみ、不正な値、または逆転した範囲では、フィルターなしでクエリされます。エラー検出に頼らず、送信前に両方の境界を検証してください。履歴の仕様では、各エンドポイントの日付範囲の両端を含むか説明しています。
+- [`/history`](#get-history) — 開始と終了は個別に指定でき、指定した境界を含みます。
+- `/exp_records`, `/coin_records`, `/inventory_records`, `/step_records` — 現行 HTTP SDK は、両方の日付境界が整数として解析でき、かつ `start < end` の場合に限り範囲を転送します。片方のみ、不正な値、または逆転した範囲では、フィルターなしでクエリされます。エラー検出に頼らず、送信前に両方の境界を検証してください。履歴の仕様では、各エンドポイントの日付範囲の両端を含むか説明しています。
+- [`/pomodoro_records`](#get-pomodoro-records), [`/statistics`](#get-statistics) — `include_start=true` の場合は `time_range_start < time_range_end` を満たす有効な整数のタイムスタンプを両方指定してください。開始は `0` でも構いません。範囲が不完全または無効な場合、リクエストは失敗します。 `include_start` を省略するか `false` にすると、次の既定の動作になります。 `start < end` → `(start, end]`.
 
 ## MCP との違い :id=mcp-differences
 
-MCP リストツールは既定で `limit=20` を使い、`1..100` に制限し、`offset` は 0 以上に調整します。履歴や履歴台帳のようにサーバー側でページ分割されるリソースにはページ指定を渡しますが、タスクのような全件 HTTP 配列は取得後にローカルで分割します。`items`、`count`、`hasMore`、任意の `total` は MCP エンベロープの項目です。`detail=false` では各レコードのフィールドも削られます。HTTP モデル全体が必要な場合は `detail=true` を使ってください。タスクでは任意の `smartListType`（`daily`、`weekly`、`monthly`）が `GET /smart_lists/{type}/tasks` を呼び出し、`categoryId` と同時には指定できません。
+MCP リストツールは既定で `limit=20` を使い、`1..100` に制限し、`offset` は 0 以上に調整します。`1..100` 外の limit 要求でも制限後のページを返し、MCP エンベロープに `limitCapped: true` と `requestedLimit` を付けます。履歴や履歴台帳のようにサーバー側でページ分割されるリソースにはページ指定を渡しますが、タスクのような全件 HTTP 配列は取得後にローカルで分割します。`items`、`count`、`hasMore`、任意の `total` は MCP エンベロープの項目です。`detail=false` では各レコードのフィールドも削られます。HTTP モデル全体が必要な場合は `detail=true` を使ってください。タスクでは任意の `smartListType`（`daily`、`weekly`、`monthly`）が `GET /smart_lists/{type}/tasks` を呼び出し、`categoryId` と同時には指定できません。コンパクトなタスク読み取り（`detail` が true でない）では `/tasks`、`/tasks/{id}`、`/smart_lists/{type}/tasks` に `withSubTasks=false` を付け、Cloud がサブタスク取得を省略できます。`detail=true` ではこのパラメーターを付けません。サブタスクの全文は `todo` であり `name` ではありません。MCP は Cloud への HTTP 要求に `X-LifeUp-Concurrency: limited` を送ります。本文 code が 10003 の HTTP 503 は要求が開始されなかったことを意味します。連打せずバックオフして再試行してください。
 
+
+**LifeUp v1.109.6+** と更新済み MCP では `detail=true` が表示専用の **`iconUrl`**（アイテム）と **`backgroundUrl`**（タスク）を付ける場合があります。HTTP JSON フィールドではなく、`item`/`edit_task` への書き戻し禁止。`icon`/`background.url` の読み取り値は Cloud `GET /files/{encodeURIComponent(uri)}` でローカル `content://` を表示。[許可読み取り](/guide/api?id=authorized-read-effects-background)を参照。
 ## 情報源とバージョン範囲 :id=api-common-sources
 
 このリファレンスは現行の公開 SDK と対応する LifeUp プロバイダーの動作を説明します。例のデータは架空です。ソースリンクは実装の参照先であり、インストール済みの特定バージョンが全フィールドを備えることの証明ではありません。[HTTP ルート](https://github.com/Ayagikei/LifeUp-SDK/blob/main/http/src/main/java/net/lifeupapp/lifeup/http/service/KtorService.kt)、[HTTP ラッパー](https://github.com/Ayagikei/LifeUp-SDK/blob/main/http/src/main/java/net/lifeupapp/lifeup/http/vo/HttpResponse.kt)、[MCP クエリ変換](https://github.com/Ayagikei/LifeUp-SDK/blob/main/mcp/src/query.ts)。タイプ別スマートリスト（`GET /smart_lists/{type}/tasks`）は **2026-11-02** 時点のソースにおける LifeUp **1.107.4** プロバイダー契約に一致します。この URI のない旧 App では他の未知 ContentProvider パスと同様に失敗します。利用前に `/info` で確認してください。
@@ -128,7 +138,7 @@ SDK はシリアライズに同じ `Task` クラスを使います。このペ�
 
 ### Task / HistoryRecord のフィールド :id=task-fields
 
-以下のフィールドはすべて現行 HTTP オブジェクトに含まれます。プロバイダー値がない場合、多くは記載した代替値に変換されます。代替値があるからといって、元データに値があったとは限りません。
+`Task` / `HistoryRecord`
 
 | フィールド | JSON 型 | 意味 / 代替値 |
 | --- | --- | --- |
@@ -142,6 +152,7 @@ SDK はシリアライズに同じ `Task` クラスを使います。このペ�
 | `deadline` | integer | 期限 (ミリ秒)。未設定時の SDK 代替値は `0`。 |
 | `remindTime` | integer | リマインダー時刻 (ミリ秒)。未設定時の SDK 代替値は `0`。 |
 | `frequency` | integer | 繰り返しコード。`0` は 1 回、`1` は毎日、`-1` は無制限。ほかの繰り返しモードは[タスクアクション](/guide/api)を参照。SDK の代替値は `0`。 |
+| `schemeFrequency` | 整数または省略 | **v1.109.6+**、**`/tasks` のみ**（`/history` ではない）。URL Scheme 書き込み用の繰り返し（`-3` エビングハウス含む）。Provider が列を出さないときは省略。繰り返し変更は `frequency` より本フィールドを優先。 |
 | `weekdays` | string | 曜日の選択。例: `1,3,5` (月曜 `1`、日曜 `7`)。未指定なら空、履歴では固定の空プレースホルダー。 |
 | `importance` | integer または `null` | 重要度 `1`–`4`（昇順）。App のタスク緊急度（`taskUrgencyDegree`）に対応。`GET /tasks` と `GET /tasks/{categoryId}` でタスク一覧 ContentProvider が列を返す場合に値あり。列が無いか NULL のとき SDK は `null`。履歴 ContentProvider は列を返さないため `/history` では `null`（App が記録を保存していない意味ではない）。 |
 | `difficulty` | integer または `null` | 難易度 `1`–`4`（昇順）。App のタスク難易度（`taskDifficultyDegree`）に対応。`importance` と同じ `/tasks` と `/history` の ContentProvider の違い。 |
@@ -160,6 +171,24 @@ SDK はシリアライズに同じ `Task` クラスを使います。このペ�
 | `subTasks` | `SubTask[]` | ネストしたサブタスク。利用できない場合は空配列。 |
 | `countProgress` | `TaskCountProgress` または `null` | 利用可能な場合の進捗スナップショット。どちらのビューにも現れる場合があります。 |
 | `repeatEndCondition` | `TaskRepeatEndCondition` または `null` | `/tasks` の繰り返し終了規則。`/history` では常に `null`。 |
+| `background` | `TaskBackground` または省略 | **v1.109.6+**、**`/tasks` のみ**。タスク単位のカスタム背景（全体/履歴ではない）。未エクスポート時は省略；欠落は App に背景がない証拠にならない。`/history` には含まれない。 |
+
+`/tasks`, `/tasks/{categoryId}`, `/smart_lists/{type}/tasks` — `task.edit_fields`, `task.relative_reminder`. 編集用の各項目は任意です。省略時は元の値を保持してください。
+
+| フィールド | JSON 型 | 意味 / 代替値 |
+| --- | --- | --- |
+| `taskType` | integer | `0`–`4` → 通常、回数、ペナルティ、API、時間制 |
+| `startAtDeadline` | boolean | `task.edit_fields` — 期限日当日に開始します。期限日が変わると開始時刻を再計算します。 |
+| `currentCycle`, `isAutoStart`, `isTeamTask` | integer, boolean, boolean | 現在の周期、自動開始、チームタスク |
+| `isAffectShopReward`, `enableProportionalSettlement` | boolean | `taskType=1` — 回数によるアイテム報酬の調整、比例精算 |
+| `expectedFocusMinutes` | integer | `taskType=4` — 予定集中時間（分） |
+| `reminderBeforeStartMillis`, `reminderBeforeDeadlineMillis` | integer | 開始と期限の何ミリ秒前に通知するか |
+| `autoUseItem`, `writeFeelings` | boolean | アイテムの自動使用、感想の記入 |
+
+> [!NOTE]
+> **v1.109.6+ の任意フィールド：** 旧シリアライザでは `effects` が JSON `null`（利用不可）か `[]`（効果なし）のことがあります。`background` と `schemeFrequency` は未エクスポート時はキーごと省略；`background` 欠落は App に背景がない証拠ではありません。`/history` は変わらず、これらのキーは付きません。
+
+
 
 
 > [!NOTE]
@@ -195,13 +224,24 @@ SDK はシリアライズに同じ `Task` クラスを使います。このペ�
 {"itemId":7,"itemCount":1}
 ```
 
+### TaskBackground :id=model-task-background
+
+**`/tasks` のみ**（現在のタスクリスト）。`/history` にはない。
+
+| フィールド | JSON 型 | 意味 |
+| --- | --- | --- |
+| `url` | string | エクスポート時の画像 URI。ローカルは Cloud `/files/` で表示。[API アクション](/guide/api) の書き込みパラメータを使う（URI の書き戻し不可）。 |
+| `alpha` | number | 不透明度 `[0, 1]`。 |
+| `enableOutline` | boolean | 文字アウトライン。 |
+| `useLightRemarkTextColor` | boolean | 備考を明るい文字色に。 |
+
 ### SubTask :id=subtask
 
 | フィールド | JSON 型 | 意味 / 既定値 |
 | --- | --- | --- |
 | `id` | integer | サブタスク ID。 |
 | `gid` | integer | サブタスクグループ ID。 |
-| `todo` | string | サブタスクのテキスト。 |
+| `todo` | string | サブタスクのテキスト。サブタスクに `name` フィールドはありません。 |
 | `status` | integer | `0` 未完了、`1` 完了。 |
 | `remindTime` | integer または `null` | リマインダー時刻 (ミリ秒)。利用できない場合は `null`。 |
 | `endTime` | integer または `null` | サブタスク完了時刻 (ミリ秒)。利用できない場合は `null`。 |
@@ -260,7 +300,7 @@ SDK はシリアライズに同じ `Task` クラスを使います。このペ�
 
 ### GET /tasks と /tasks/{categoryId} :id=get-tasks
 
-現在の**未完了**タスクリストを取得します。カテゴリ/リストで絞り込むこともできます。結果は全件配列で、サーバー側のページ分割はありません。完了、期限超過、放棄済みのレコードは `/history` で取得します。
+現在の**未完了**タスクリストを取得します。カテゴリ/リストで絞り込むこともできます。結果は全件配列で、サーバー側のページ分割はありません。完了、期限超過、放棄済みのレコードは `/history` で取得します。 [`task.edit_fields`](#task-fields)
 
 | パラメーター | 場所 | 型 | 必須 | 既定値 / 動作 |
 | --- | --- | --- | --- | --- |
@@ -299,7 +339,7 @@ GET http://{host:port}/tasks/1
 
 ### GET /smart_lists/{type}/tasks :id=get-smart-list-tasks
 
-App の日/週/月規則に基づき、**未完了**のスマートリストタスクを取得します。App でスマートリストを有効にする必要はなく、スマートリストのカテゴリ ID も不要です。応答は [GET /tasks](#get-tasks) と同じフラットな `Task[]` で、各レコードの `categoryId` は元の通常リスト ID のままです。このルートは読み取り専用で、スマートリストのカテゴリを作成・有効化・復元したり、リストの設定を変更したりしません。App の週開始・日付・凍結タスクのルールも変わりません。
+App の日/週/月規則に基づき、**未完了**のスマートリストタスクを取得します。App でスマートリストを有効にする必要はなく、スマートリストのカテゴリ ID も不要です。応答は [GET /tasks](#get-tasks) と同じフラットな `Task[]` で、各レコードの `categoryId` は元の通常リスト ID のままです。このルートは読み取り専用で、スマートリストのカテゴリを作成・有効化・復元したり、リストの設定を変更したりしません。App の週開始・日付・凍結タスクのルールも変わりません。 [`task.edit_fields`](#task-fields)
 
 | パラメーター | 場所 | 型 | 必須 | 既定値 / 動作 |
 | --- | --- | --- | --- | --- |
@@ -326,19 +366,25 @@ SDK: `TasksApi.listSmartListTasks(SmartListType.DAILY)`（`WEEKLY`、`MONTHLY` �
 
 ### GET /history :id=get-history
 
-完了、期限超過、放棄を含む、表示可能な終了済みタスクレコードを取得します。削除された履歴は除外されます。
+完了、期限超過、放棄を含む、表示可能な終了済みタスクレコードを取得します。削除された履歴は除外されます。 `history.search` → `q`, `include_rewards`, `time_range_start`, `time_range_end`, `before_time`, `before_id`.
 
 | パラメーター | 場所 | 型 | 必須 | 既定値 / 動作 |
 | --- | --- | --- | --- | --- |
 | `offset` | Query | integer | いいえ | `0`。読み飛ばすレコード数。0 始まり。 |
 | `limit` | Query | integer | いいえ | `100`。正のページサイズを指定します。`1..100` を推奨。 |
 | `gid` | Query | integer | いいえ | グループで絞り込まない。指定すると複数サイクルにまたがるタスクグループを選択。 |
+| `q` | Query | string | いいえ | タスク名、メモ、サブタスクを検索します。前後の空白は無視します。 |
+| `include_rewards` | Query | boolean | いいえ | `false`. `q` が空でない場合は報酬の属性名とアイテム名も検索します。 |
+| `time_range_start`, `time_range_end` | Query | int64 | いいえ | `start <= end`. 終了時刻（Unix ミリ秒）で絞り込みます。上下限は個別に指定でき、両端を含みます。 |
+| `before_time`, `before_id` | Query | int64 | いいえ | `endTime`, `id`. 次のページには末尾の行の両方の値を渡します。その行は除外され、`offset` は無視されます。 |
 
-HTTP パーサーは解析できない `offset` / `limit` に `0` / `100` を使い、解析できない `gid` を破棄します。解析できた数値はこのルートでは上限調整されません。offset が 0 以上、limit が正であることを呼び出し側で検証してください。`time_range_start` / `time_range_end` は**サポートされません**。指定しても履歴は絞り込まれません。
+`history.search` — 時刻やカーソルが整数でない場合やカーソルが片方だけの場合は HTTP 400。ページ間でデータが変わり得るため `id` で重複を除いてください。 `offset` → `0`, `limit` → `100`, `gid` → `null`.
 
 ```text
 GET http://{host:port}/history?offset=0&limit=100
 GET http://{host:port}/history?offset=0&limit=100&gid=10
+GET http://{host:port}/history?q=Read&include_rewards=true&time_range_start=1792022400000&time_range_end=1792108799999&limit=20
+GET http://{host:port}/history?q=Read&include_rewards=true&time_range_start=1792022400000&time_range_end=1792108799999&limit=20&before_time=1792072800000&before_id=100
 ```
 
 **応答:** `HttpResponse<HistoryRecord[]>`。[Task/History のワイヤーフィールド](/guide/api-reference?id=task-fields)を使用します。`HistoryRecord` は SDK の `Task` モデルの履歴ビューを説明する名前です。このビューで `repeatEndCondition` は `null`、`countProgress` は含まれる場合があります。保存された `endTime` は `status` と合わせて解釈します。
@@ -360,7 +406,7 @@ GET http://{host:port}/history?offset=0&limit=100&gid=10
 }
 ```
 
-**並び順:** 保存された終了日が新しい順です。同じ終了日のタイブレーク順は定義されていません。ページネーション中にデータが変わると一貫したスナップショットにならないため、レポート取得中の編集を避け、ページを結合するときは `id` で重複排除してください。
+`history.search` — `endTime DESC, id DESC`. `before_time` + `before_id` → `(endTime, id) < (before_time, before_id)`.
 
 **ページネーションと空の結果:** [共通のページ取得手順](/guide/api-reference?id=pagination)を使ってください。成功した空配列は、そのページ/グループに表示可能なレコードがなかったことを示します。`offset` が末尾を越えた場合も同様です。活動が一度もなかったことを証明するものではありません。削除済みレコードは除外され、完全性フラグもありません。リクエストが失敗した場合はタスク数をゼロとせず、データを取得できない/不完全と報告してください。[共通エラー](/guide/api-reference?id=response-errors)も適用されます。
 
@@ -496,6 +542,10 @@ EXP の `value` は属性ごとの量です。EXP の `totalValue` を記録間�
 
 `GET /items` は `ShopItem[]` を返します。繰り返し指定できる `id` クエリでアイテムを選択します（例：`/items?id=1&id=2`）。整数以外と存在しない ID は除外され、有効な ID は重複も含め指定順を保ちます。すべて無効なら SDK は ID フィルターを送らず、通常の一覧になります。ページネーションはありません。
 
+`item.inventory` — `GET /items?inventory=true`, `GET /items/{listId}?inventory=true`. `ownNumber > 0`. 販売終了分を含む所持品のみ。`id` 指定時も適用します。
+
+`item.profile_guard`（プレビュー）— アクセス許可を得た ContentProvider 経由で `query?key=profile` と照合付きの `use_item` を使う前に、`/info` → `capabilities` にこの項目があることを確認してください。
+
 `GET /items/{listId}` は**カテゴリ内**の `ShopItem[]` を返し、単一アイテムの取得ではありません。`listId` は符号付き 64 ビットのカテゴリ ID で、`-1` や無効な値は全件扱いです。通常一覧は非表示・削除済みアイテムを除外（`isDel=0`）し、ショップ・カテゴリの設定順に並びます。ID 指定取得はこの通常一覧のフィルターから独立しています。
 
 ```json
@@ -509,14 +559,16 @@ EXP の `value` は属性ごとの量です。EXP の `totalValue` を記録間�
 | `id` | integer or null | アイテム ID。 |
 | `name` | string | アイテム名。 |
 | `desc` | string | 説明。 |
-| `icon` | string | 読み取り可能な画像 URI、または空文字列。`/files/{url}` でダウンロードします。 |
+| `icon` | string | 読み取り可能な画像 URI（`content://` またはリモート）、または空。ローカル URI は `/files/{encodeURIComponent(uri)}`。MCP `detail=true` で `iconUrl`（表示のみ）。 |
+| `effects` | array or `null` | **v1.109.6+**. Usage effects `[{type,info}]`. `null` or missing key: **unavailable** (old provider or effects could not be exported); `[]`: explicitly no effects. |
 | `categoryId` | integer | ショップカテゴリ ID。 |
 | `stockNumber` | integer | 在庫数。`maxPurchaseNumber` の計算では負数を無制限として扱います。 |
 | `ownNumber` | integer | 所持数。 |
 | `price` | integer | コイン価格。 |
 | `order` | integer | カテゴリ内に保存された並び順。 |
 | `disablePurchase` | boolean | 購入無効フラグ。 |
-| `maxPurchaseNumber` | integer or null | 利用可能なコイン、信用枠、有限在庫から算出します。購入無効なら 0、無料かつ無限在庫なら 2147483647 になる場合があります。すべての購入制限規則を評価する計算ではありません。 |
+| `maxPurchaseNumber` | integer or null | `item.purchase_preview` — 残高、与信枠、在庫、購入条件と上限による見積もり。購入時に再判定します。 |
+| `purchaseLimitType` | integer / `null` | 見積もりをさらに引き下げた制限の種類。 `purchaseLimitType=30` — 所持枠の残りが購入上限になります。満杯なら購入可能数はゼロです。 |
 | `titleColorString` | string or null | カスタムタイトル色。 |
 | `actionText` | string or null | カスタム使用ボタンの文字列。 |
 | `unlist` | boolean | 非表示・削除フラグ。通常の一覧では通常 false です。 |
@@ -567,7 +619,7 @@ EXP の `value` は属性ごとの量です。EXP の `totalValue` を記録間�
 
 ## 属性と属性グループ :id=get-skills
 
-`GET /skills` は `Skill[]` を返し、パラメーターやページネーションはありません。非表示・削除済み属性を除外し、保存された順序を使います。ContentProvider の `group_id` と `status` は HTTP モデルのフィールドに**含まれません**。
+`GET /skills` → `Skill[]`. `skill.include_hidden` — `GET /skills?include_hidden=true`. 既定では表示中の属性を保存順に一括で返します。非表示の属性には旧版で非表示にした組み込み属性も含まれます。削除済みのカスタム属性は除きます。 `groupId`, `status` (1.109.6+).
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"name":"Strength","desc":"","icon":"","order":0,"color":-65536,"exp":150,"level":2,"untilNextLevelExp":50,"currentLevelExp":50,"type":1}]}
@@ -588,6 +640,9 @@ EXP の `value` は属性ごとの量です。EXP の `totalValue` を記録間�
 | `untilNextLevelExp` | integer | 次のレベルまでに必要な EXP。 |
 | `currentLevelExp` | integer | 現在のレベルに到達してから獲得した EXP。 |
 | `type` | integer | 0 ユーザー作成、1 筋力、2 学習、3 魅力、4 持久力、5 活力、6 創造性。 |
+| `groupId` | integer or `null` | Skill group ID (`group_id`); `null` when the provider column is missing. |
+| `status` | integer or `null` | `0` normal, `1` hidden (`query` / `query_skill` semantics on the provider); `null` when unavailable on `/skills`. |
+
 
 ### GET /skill_groups :id=get-skill-groups
 
@@ -635,6 +690,10 @@ EXP の `value` は属性ごとの量です。EXP の `totalValue` を記録間�
 | `unlockedTime` | integer or null | 解除時刻（Unix ミリ秒）。 |
 | `items` | RewardItem[] or null | 報酬アイテムの全一覧。現在のパーサーではアイテム JSON が欠落・不正なら空配列になります。 |
 | `color` | string or null | カスタムタイトル色。 |
+| `secret`, `secretMasked` | boolean / `null` | `achievement.secret_masked` — `secret=true` + `status=0` → `secretMasked=true`. 未解除の秘密の実績は名前が `???`、進捗と報酬が仮の値、条件が空のリストになります。 |
+| `skills` | integer[] / `null` | 報酬属性の ID |
+| `autoUseItem`, `writeFeeling` | boolean / `null` | アイテムの自動使用、感想の記入 |
+| `unclaimedCount` | integer / `null` | 未受領の報酬数 |
 
 報酬アイテムには共通の [RewardItem](#reward-item) モデルを使います。
 
@@ -672,7 +731,7 @@ EXP の `value` は属性ごとの量です。EXP の `totalValue` を記録間�
 
 | フィールド | JSON 型 | 意味 |
 | --- | --- | --- |
-| `id` | integer or null | 条件 ID。 |
+| `id` | integer or null | 条件 ID。 `achievement.condition_ids`. `secretMasked=true` → `[]`. |
 | `type` | integer | 条件コード。下記を参照。 |
 | `relatedId` | integer | 条件に応じた関連タスク・アイテム・属性の ID。 |
 | `target` | integer | 目標値。 |
@@ -734,6 +793,10 @@ EXP の `value` は属性ごとの量です。EXP の `totalValue` を記録間�
 
 `GET /feelings` は `Feelings[]` を返します。`offset` は既定 0、`limit` は 100。未指定・整数以外も既定値になります。明示的な範囲制限はなく、0 以上の offset と正の limit を使ってください。削除済みを除外し、アプリの感想設定に従って `createTime` の昇順・降順で並びます。要求で並べ替えや時間フィルターは指定できません。
 
+関連する秘密の実績が未解除の場合、`achievement.secret_masked` 対応端末は `title` に `???` を返し、ユーザーの `content` は変更しません。この機能がない旧版との接続ではタイトルが表示される場合があります。
+
+`feeling.edit_fields`, `feeling.image_patch` — `type=3` → `relateId` + `usageCount`.
+
 ```json
 {"code":200,"message":"success","data":[{"id":1,"content":"A good day","isFav":false,"title":"Read","time":1700000000000,"attachments":[],"type":0}]}
 ```
@@ -749,15 +812,28 @@ EXP の `value` は属性ごとの量です。EXP の `totalValue` を記録間�
 | `time` | integer | 作成時刻（Unix ミリ秒）。 |
 | `attachments` | string[] | 存在する空でないファイルの、読み取り可能な添付 URI。 |
 | `type` | integer | 0 タスク、1 実績、2 独立した感想。 |
+| `relateId` | integer / `null` | 関連先 ID。アイテム使用時はアイテム ID、独立した感想は `null`。 |
+| `usageCount` | integer / `null` | `type=3` — 使用個数 |
+| `updateTime` | integer / `null` | Unix ms. 更新時刻。編集の確認にはリビジョンを使います。 |
+| `revision` | string / `null` | 本文と関連情報 → `expected_revision` |
+| `imageRevision` | string / `null` | 画像リスト → `expected_image_revision` `3` — アイテム使用 |
 
 ## ポモドーロ記録 :id=get-pomodoro-records
 
-`GET /pomodoro_records` は `PomodoroRecord[]` を返します。`offset` は既定 0、`limit` は 100 で、明示的な範囲制限はありません。任意の `time_range_start`・`time_range_end` は Unix ミリ秒です。両方が 64 ビット整数として解析でき、開始が終了より小さい場合だけ SDK が転送し、それ以外は通知なく範囲を省略します。
+`include_start` を省略するか `false` にすると、次の既定の動作になります。 `GET /pomodoro_records` は `PomodoroRecord[]` を返します。`offset` は既定 0、`limit` は 100 で、明示的な範囲制限はありません。任意の `time_range_start`・`time_range_end` は Unix ミリ秒です。両方が 64 ビット整数として解析でき、開始が終了より小さい場合だけ SDK が転送し、それ以外は通知なく範囲を省略します。
 
-範囲なしでは、終了済み・未削除で `startTime != endTime` かつ `endTime` が正のレコードを `endTime DESC, startTime DESC, id DESC` 順で返します。有効な範囲は `start < endTime <= end` を選択し、削除済みを除外します。
+範囲なしでは、終了済み・未削除で `startTime != endTime` かつ `endTime` が正のレコードを `endTime DESC, startTime DESC, id DESC` 順で返します。有効な範囲は `start < endTime <= end` (`include_start=false`) を選択し、削除済みを除外します。
+
+`include_start=true` の場合は `time_range_start < time_range_end` を満たす有効な整数のタイムスタンプを両方指定してください。開始は `0` でも構いません。範囲が不完全または無効な場合、リクエストは失敗します。
+
+`pomodoro.include_start` — 有効な期間の集中記録だけに適用します。既定では開始点を除き、有効にすると含めます。 `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
+
+```text
+GET /pomodoro_records?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
+```
 
 > [!WARNING]
-> 以前の実装では、日付範囲を指定すると `limit` と `offset` を逆の位置で DAO に渡し、並べ替えも指定していませんでした。ローカルの人升ソースでは名前付き引数に修正し、ページ取得結果を `endTime DESC, startTime DESC, id DESC` で並べ替えています。このローカル修正はまだリリースしていません。インストール済みの人升に修正が含まれることを確認するまでは、確実なページ取得のため範囲を省略し、クライアントでレコードを絞り込んでください。
+> 一部の旧版では期間指定でページを取得すると記録が抜けます。不明な場合は期間を指定せず、取得後に端末で絞り込んでください。
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"startTime":1700000000000,"endTime":1700001500000,"duration":1500000,"reward":1.0}]}
@@ -772,6 +848,7 @@ EXP の `value` は属性ごとの量です。EXP の `totalValue` を記録間�
 | `endTime` | integer or null | 終了時刻（Unix ミリ秒）。 |
 | `duration` | integer | ミリ秒。保存された `lastTime` が 0 以外ならその値、それ以外は終了時刻から開始時刻を引いた値。 |
 | `reward` | number | 獲得トマト数。放棄は 0、半分は 0.5 × 倍率、それ以外は倍率。 |
+| `taskId` | integer / `null` | 関連タスク ID |
 
 ## インベントリ記録 :id=get-inventory-records
 
@@ -818,17 +895,18 @@ EXP の `value` は属性ごとの量です。EXP の `totalValue` を記録間�
 
 ## レベル定義 :id=get-level-defines
 
-`GET /level_defines` は単一の `LevelDefines` オブジェクトを返し、パラメーターはありません。カスタムレベルモードならカスタム定義、それ以外は組み込み定義を使います。
+`GET /level_defines` → `LevelDefines`. `level_define.source` — `GET /level_defines?source=builtin`, `GET /level_defines?source=custom`. 既定では有効な設定を読み取ります。モードを変えずに標準またはカスタムを指定できます。
 
 ```json
-{"code":200,"message":"success","data":{"custom":true,"levels":[{"id":1,"levelStart":1,"levelEnd":10,"perLevelExp":100}]}}
+{"code":200,"message":"success","data":{"custom":true,"activeCustom":false,"levels":[{"id":1,"levelStart":1,"levelEnd":10,"perLevelExp":100}]}}
 ```
 
 ### LevelDefines :id=model-level-defines
 
 | フィールド | JSON 型 | 意味 |
 | --- | --- | --- |
-| `custom` | boolean | カスタムレベルモード。 |
+| `custom` | boolean | 取得した設定がカスタムです。 |
+| `activeCustom` | boolean | カスタム設定が有効です。 |
 | `levels` | LevelDefine[] | レベル範囲。 |
 
 ### LevelDefine :id=model-level-define
@@ -844,10 +922,18 @@ EXP の `value` は属性ごとの量です。EXP の `totalValue` を記録間�
 
 ## 統計 :id=get-statistics
 
-`GET /statistics` は単一の `Statistics` を返します。任意の `time_range_start`・`time_range_end` は Unix ミリ秒で、両方が有効かつ start < end の場合のみ SDK が転送します。範囲なしでは最初の記録から現在まで、記録がなければ過去 30 日です。範囲指定時も `usingDays` と `companionDays` は累計値です。他の指標は各統計メソッドが計算するため、すべての検索で境界の扱いが同じとは限りません。
+`include_start` を省略するか `false` にすると、次の既定の動作になります。 `GET /statistics` は単一の `Statistics` を返します。任意の `time_range_start`・`time_range_end` は Unix ミリ秒で、両方が有効かつ start < end の場合のみ SDK が転送します。範囲なしでは最初の記録から現在まで、記録がなければ過去 30 日です。範囲指定時も `usingDays` と `companionDays` は累計値です。他の指標は各統計メソッドが計算するため、すべての検索で境界の扱いが同じとは限りません。
+
+`include_start=true` の場合は `time_range_start < time_range_end` を満たす有効な整数のタイムスタンプを両方指定してください。開始は `0` でも構いません。範囲が不完全または無効な場合、リクエストは失敗します。
+
+`pomodoro.include_start` — 有効な期間の集中記録だけに適用します。既定では開始点を除き、有効にすると含めます。 `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
+
+```text
+GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
+```
 
 ```json
-{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":4,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
+{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
 ```
 
 ### Statistics :id=model-statistics
@@ -857,6 +943,7 @@ EXP の `value` は属性ごとの量です。EXP の `totalValue` を記録間�
 | `start` | integer or null | 実際の範囲開始（Unix ミリ秒）。 |
 | `end` | integer or null | 実際の範囲終了（Unix ミリ秒）。 |
 | `tomatoes` | integer | 獲得トマト数の統計。 |
+| `tomatoesExact` | number / `null` | トマト半個も含みます。旧項目では小数点以下を切り捨てます。 `tomatoesExact=3.5` → `tomatoes=3`. |
 | `pomodoroMinutes` | integer | 集中時間（分）。 |
 | `focusCount` | integer | 集中セッション数。 |
 | `tasksCompleted` | integer | 完了率の統計に使われる完了タスク数。 |
@@ -873,7 +960,7 @@ EXP の `value` は属性ごとの量です。EXP の `totalValue` を記録間�
 `GET /info` は `Info` を返します。LifeUp Cloud はアプリ・プロバイダー情報に自身のインストール済みバージョンを追加します。パラメーターはありません。
 
 ```json
-{"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example"}}
+{"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example","capabilities":["history.search","cloud.batch_results"]}}
 ```
 
 ### Info :id=model-info
@@ -885,6 +972,7 @@ EXP の `value` は属性ごとの量です。EXP の `totalValue` を記録間�
 | `apiVersion` | integer | LifeUp API バージョン。 |
 | `cloudVersion` | integer | インストール済み LifeUp Cloud のバージョンコード。 |
 | `cloudVersionName` | string | インストール済み LifeUp Cloud のバージョン名。 |
+| `capabilities` | string[] | 端末と Cloud の両方が対応する機能と、Cloud 独自の `cloud.batch_results`。項目がなければ対応を前提にしないでください。 |
 
 ### GET /coin :id=get-coin
 
@@ -904,6 +992,8 @@ ContentProvider で `lifeup://api/query?key=coin` を呼び、結果オブジェ
 | `POST /api` | JSON `RawQueryVo` | すべての `urls` を先に、その後 `url` があれば起動し、`success` を返します。空オブジェクトでも成功します。 |
 | `GET /api/contentprovider` | URL エンコード済みの繰り返しクエリ `url` | プロバイダーを同期呼び出しし、指定順の `CallUrlResult[]` を返します。URL がなければエラーエンベロープ（`No url found`）。 |
 | `POST /api/contentprovider` | JSON `RawQueryVo` | すべての `urls`、次に `url` を呼び、`CallUrlResult[]` を返します。空オブジェクトなら空配列です。 |
+
+長いメモ、アイテムの効果、一括操作には JSON の `POST` を使ってください。旧クライアントはエンコード済みの URL を `GET` に含めます。このバージョンの Cloud は最大 64 KiB のリクエスト行に対応します。旧版では転送前に HTTP 400 が返ることがあります。応答が届かない場合は、再送する前に処理結果を確認してください。
 
 JSON POST では `Content-Type: application/json` を指定します。GET クエリに埋め込む URL 全体をエンコードし、内部の `&`・`?`・`+`・パーセントエンコードを保ってください。Activity ブリッジの成功は起動要求の送信を示し、LifeUp の処理完了ではありません。ContentProvider は LifeUp 内で Cloud への権限付与が必要で、対応は各メソッドによります。順次実行され、後の呼び出しが失敗しても先の効果は取り消されません。
 
@@ -929,6 +1019,7 @@ Activity ブリッジの応答：
 | --- | --- | --- |
 | `url` | string or null | 任意の単一 URL。 |
 | `urls` | string[] or null | 任意の URL 一覧。`url` より先に処理。 |
+| `detailed` | boolean | `POST /api/contentprovider`, `cloud.batch_results`, `false`. 実行順は 0 から始まります。リクエスト本文でのみ有効化でき、既定は無効です。 |
 
 ### CallUrlResult :id=model-call-url-result
 
@@ -936,6 +1027,21 @@ Activity ブリッジの応答：
 | --- | --- | --- |
 | `url` | string | 送信した URL。 |
 | `result` | object or null | 変換後のプロバイダー Bundle。null だけでは HTTP エンベロープは失敗しません。 |
+| `index` | integer | `detailed=true`. `urls[0]` → `0`, …, `url` → `urls.length` |
+| `state` | string | `detailed=true`. `returned`, `failed`, `unknown`, `skipped` |
+
+```json
+{"detailed":true,"urls":["lifeup://api/query?key=coin","lifeup://api/query?key=atm"]}
+```
+
+```json
+{"code":200,"message":"success","data":[{"index":0,"state":"returned","url":"lifeup://api/query?key=coin","result":{"value":50,"api_result":true}},{"index":1,"state":"unknown","url":"lifeup://api/query?key=atm","result":null}]}
+```
+
+- `returned` — 応答あり。処理結果を確認してください。 `result.error_code`, `result.api_result`.
+- `failed` — `api_result=false`. 明示的な失敗。次の処理に進みます。
+- `unknown` — `result=null`. 結果不明のため停止。再試行前に確認し、一括再送は避けてください。
+- `skipped` — 未実行。
 
 Bundle 変換では Int・Long・Double・String・Boolean とネストした Bundle を保持します。配列は文字列配列、それ以外は `toString()` の文字列になります（Bundle 内の null も文字列 `"null"`）。外側が code 200 でも `result` 内のメソッド失敗フィールドを確認してください。
 
@@ -945,7 +1051,7 @@ Bundle 変換では Int・Long・Double・String・Boolean とネストした Bu
 
 ### GET /files/{url} :id=files-get
 
-読み取り可能な URI 全体を 1 つのパス要素として URL エンコードします。Android のコンテンツリゾルバー経由でアイコン、感想添付、バックアップ、アップロードファイルなどを読みます。応答は JSON 成功エンベロープではなくバイトストリームで、ファイル名や MIME 型は指定しません。空・読み取り不可のストリームを構造化した未検出結果には変換せず、例外は共通 HTTP 500 処理になります。空白の一致パラメーターは `url is required` エラーです。
+読み取り可能な URI 全体を 1 つのパス要素として URL エンコードします。Android のコンテンツリゾルバー経由でアイコン、感想添付、バックアップ、アップロードファイルなどを読みます。HTTP 200 ヘッダー送信前にストリームを開いてプローブします。成功時は JSON エンベロープではなく生のファイルバイトを返し、ファイル名は付けません（利用可能なら内容タイプはリゾルバーに従います）。4 MiB 以下は固定 `Content-Length`、強い SHA-256 `ETag`、`Cache-Control: private, no-cache` でインラインバッファ（`If-None-Match` → `304`、`If-Match` → `412` をサポート）。それより大きいファイルはチャンクストリームで `ETag` なし。リゾルバーストリームが欠落または null（`FileNotFoundException` または null）のときは HTTP `404` と JSON エラー（`code=404`、`File not found`）。権限拒否（`SecurityException`）は HTTP `403`（`code=403`）。ヘッダー前のその他の open/probe エラーは共通 HTTP `500` JSON 処理。空白の一致パラメーターは JSON エラー（`url is required`）です。
 
 ```bash
 curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin
@@ -953,14 +1059,14 @@ curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin
 
 ### POST /files/upload :id=files-upload
 
-`multipart/form-data` を送ります。フィールド名に関係なく全ファイルパートを受け付け、他のパートは無視します。キャッシュファイルには元の名前を使い、なければ `uploaded_image_<time>.jpg`。読み取り可能な content URI の文字列配列を返します。後続 API 用の URI を提供するだけで、アイテムやタスクに自動添付しません。ファイルがなければ `No files received` エラーです。
+`multipart/form-data` → `string[]`. 同名でも別々のキャッシュ名でストリーム保存します。ファイル以外の欄は無視します。返された URI は別途関連付けてください。 `upload-*.jpg` / `upload-*.png`. `0` → `No files received`.
 
 ```bash
 curl -X POST "$BASE/files/upload" -F 'file=@image.png'
 ```
 
 ```json
-{"code":200,"message":"success","data":["content://example.fileprovider/cache/image.png"]}
+{"code":200,"message":"success","data":["content://net.lifeupapp.lifeup.http.fileprovider/temp_files/upload-123.png"]}
 ```
 
 ## バックアップのエクスポートとインポート :id=files-backup
@@ -969,13 +1075,21 @@ curl -X POST "$BASE/files/upload" -F 'file=@image.png'
 
 プロバイダー経由でバックアップを作成します。`withMedia` は既定 `true`。指定時は大文字小文字を問わず `true` だけが真、他は偽です。変換済み Bundle に現在 `backup_file_uri` が含まれ、`/files/{url}` で取得できます。GET でもエクスポートを作成します。プロバイダーの状態・エラーフィールドも確認してください。空 URI は使用可能なファイルがないことを示し、null 結果はエラーになります。
 
+`backup.options` — 既定値 → `withMedia=true`, `includeAccountSensitiveInfo=true`, `includeEmojiImages=false`. 新しい 2 項目は小文字の真偽値のみ受け付け、違反時は HTTP 400。旧版では両方を省略し従来の既定値を使います。機密情報が除外されたとは限りません。 どちらかを指定すると、端末の対応が必要になり、Cloud は実際の 3 項目を照合します。確認値の不足や不一致はエラーです。メディアを無効にすると絵文字画像も除外されます。
+
+```text
+GET /data/export?withMedia=true&includeAccountSensitiveInfo=false&includeEmojiImages=true
+```
+
 ```json
-{"code":200,"message":"success","data":{"backup_file_uri":"content://example.provider/backup/LifeUpExportBackup.zip","api_result":true}}
+{"code":200,"message":"success","data":{"withMedia":true,"includeAccountSensitiveInfo":false,"includeEmojiImages":true,"backup_file_uri":"content://example.provider/cache/LifeUpExport-123.zip","api_result":true}}
 ```
 
 ### POST /data/import :id=files-import
 
-バックアップを `multipart/form-data` で送ります。複数なら最後のファイルを使い、フィールド名は確認しません。既定名は `backup.lfbak`。任意の `description` は読みますが効果はありません。Cloud はキャッシュ後に LifeUp のバックアップ画面を起動します。応答はアップロードと画面起動の確認で、**復元完了ではありません**。ファイルがなければ `No file received`。
+`multipart/form-data` でアップロードします。アップロードごとに別のファイルに保存し、最後のファイルだけを渡します。他のフィールドは無視されます。データベースの拡張子は `.db`（`import-*.db`）、アーカイブは `.lfbak`（`import-*.lfbak`）です。
+
+通常は `.lfbak` を使用します。`/info` に `backup.import_legacy` がある場合のみ、旧形式の `.db` や `.zip` を選択肢に加えてください。LifeUp Cloud を前面に表示します。HTTP 200 かつ `code=200` は Android にファイルを開くよう依頼したことを示します。スマートフォンで復元を承認し、結果を確認してください。LifeUp で開けない場合は HTTP 422、フォームにファイルのパートがない場合は `No file received` が返ります。
 
 ```bash
 curl -X POST "$BASE/data/import" -F 'file=@backup.lfbak'

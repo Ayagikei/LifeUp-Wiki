@@ -1,28 +1,60 @@
 <h1 align="center" padding="100">Klien Desktop Jaringan Lokal (API) 🖥</h1>
 
-<p align="center">
- <img src="guide/_media/api/desktop.png" />
-</p>
-
-Kami membangun klien desktop ringan untuk LifeUp berbasis API LifeUp. Mendukung Windows, Linux, dan macOS.
+Kelola tugas, catatan jurnal, dan barang toko di ponsel dari Windows, Linux, atau macOS. Aplikasi desktop terhubung ke LifeUp Cloud melalui jaringan lokal.
 
 **Ini bukan app mandiri.** Klien ini membaca data offline LifeUp dari ponsel Anda melalui akses API.
 
-<br/>
-
-## Fitur
+## Pratinjau LifeUp Desktop 2.0 :id=desktop_preview
 
 > [!NOTE]
-> Versi saat ini terutama pratinjau teknis kemampuan API. Fokus pada operasi inti penelusuran dan belum mencakup setiap fitur in-app.
+> **Versi 2.0 masih dalam pengembangan dan belum dirilis.** Pengatur waktu fokus di komputer bisa berjalan tanpa koneksi. Untuk menyinkronkan dan membaca data, hubungkan komputer ke ponsel yang sudah dipasangkan. Pada versi lama, lakukan perubahan seperti menghapus syarat berakhirnya pengulangan tugas di ponsel.
 
-- Sepenuhnya open source. Anda dapat menyesuaikan UI dan mengimplementasikan fitur sendiri.
-- Kemampuan dasar saat ini:
-  - Kueri daftar Tugas dan menyelesaikan Tugas
-  - Kueri daftar Atribut dan Level
-  - Kueri daftar Item dan membeli Item
-  - Kueri Perasaan dan melihat gambar ukuran penuh di desktop
-  - Mengekspor Perasaan ke file Markdown
-  - Menambah Tugas (belum semua opsi in-app tercakup)
+Di **Pengaturan → Bahasa**, ikuti bahasa sistem atau pilih salah satu dari 14 bahasa. Mulai ulang aplikasi untuk menerapkan perubahan.
+
+Geser ke samping dan klik gambar untuk memperbesar. Contoh ini menggunakan antarmuka bahasa Inggris.
+
+<link rel="stylesheet" href="../_media/screenshots/desktop-2/gallery.css">
+
+<div class="desktop-gallery" tabindex="0" style="--previous:'Gambar sebelumnya';--next:'Gambar berikutnya'">
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/tasks.png" alt="Lihat daftar, tugas, tenggat, dan hadiah di layar utama.">
+    <figcaption>Lihat daftar, tugas, tenggat, dan hadiah di layar utama.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/steam-use.png" alt="Periksa efek sebelum menggunakan voucher bermain Steam.">
+    <figcaption>Periksa efek sebelum menggunakan voucher bermain Steam.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/steam-editor.png" alt="Pasangkan Steam dengan hitung mundur 30 menit.">
+    <figcaption>Pasangkan Steam dengan hitung mundur 30 menit.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/feeling.png" alt="Buka detail perasaan untuk menyalin atau membagikannya sebagai kartu.">
+    <figcaption>Buka detail perasaan untuk menyalin atau membagikannya sebagai kartu.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/connection.png" alt="Jika koneksi otomatis gagal, masukkan alamat IP layanan yang tertera di LifeUp Cloud.">
+    <figcaption>Jika koneksi otomatis gagal, masukkan alamat IP layanan yang tertera di LifeUp Cloud.</figcaption>
+  </figure>
+</div>
+
+<small>Steam™ (Valve) — <a href="https://fontawesome.com/icons/steam?f=brands">Font Awesome Free 6.7.2</a> / Fonticons, Inc. / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> / SVG → PNG, #173e61</small>
+
+### Menjalankan Steam dengan voucher :id=desktop_effects
+
+1. Di **Inventaris**, pilih **Gunakan** pada voucher bermain Steam.
+2. Di bagian **Efek desktop**, klik **Tambah efek** atau **Edit**. Pilih aplikasi Steam yang terpasang di komputer ini dan tambahkan **hitung mundur 30 menit**.
+3. **Uji** benar-benar menjalankan efek tanpa menghabiskan voucher. Simpan pengaturan di komputer ini, periksa efeknya, lalu konfirmasikan dengan **Gunakan**.
+
+Anda juga bisa mengatur efek di jendela pembelian **Toko**. Membeli saja tidak akan memicu efek. Efek berjalan sekali setiap kali Anda mengonfirmasi penggunaan di komputer ini, meskipun Anda memakai beberapa voucher sekaligus. Penggunaan di ponsel atau komputer lain tidak memicu efek di sini. Efek di ponsel tetap berjalan, jadi hindari membuka URL yang sama dua kali.
+
+Perbarui LifeUp dan LifeUp Cloud agar `item.profile_guard` bisa mengaitkan pengaturan lokal dengan profil dan item yang tepat. Fitur dasar tetap tersedia di versi lama. Hitung mundur terpisah dari Pomodoro di ponsel. Biarkan LifeUp Desktop tetap terbuka sampai hitung mundur selesai.
+
+Voucher belajar bisa membuka aplikasi lokal, halaman HTTP(S), file, folder, atau catatan Obsidian melalui tautan aplikasi yang didukung. Anda juga bisa menampilkan pesan khusus, menjalankan Pintasan macOS, atau mengirim permintaan HTTP POST ke webhook di alamat loopback lokal.
+
+### Setelah tugas selesai :id=desktop_activity
+
+Periksa level atribut atau telusuri dan beli item di toko. Di **Perasaan**, lihat foto dalam ukuran penuh atau ekspor catatan ke Markdown. Jika data tidak muncul, pastikan kedua perangkat terhubung ke Wi-Fi yang sama dan layanan LifeUp Cloud berjalan.
 
 <br/>
 
@@ -89,7 +121,7 @@ Jika paket sementara belum tersedia, segarkan nanti. Aset rilis mungkin masih di
 3. Buka LifeUp Cloud dan berikan izin yang diperlukan:
    - Izin jendela mengambang / draw-over-apps
    - Izin baca data LifeUp
-4. Ketuk **Start Service** di LifeUp Cloud.
+4. Ketuk **Start Service** di LifeUp Cloud. Saat hitung mundur selesai, komputer berbunyi dan menampilkan pengingat.
 
 **Penyiapan tambahan yang direkomendasikan**
 
@@ -174,7 +206,7 @@ Setelah mengedit, mulai ulang app dan uji lagi.
 
 ## Kontribusi
 
-SDK, LifeUp Cloud, dan LifeUp Desktop semuanya open source.
+Kode sumber LifeUp Desktop tersedia dengan lisensi [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE), bukan MIT standar. Baca ketentuannya sebelum mengubah atau mendistribusikan ulang kode. Fon, ikon, dan aset lain memiliki ketentuan tersendiri.
 
 Kode sumber:
 

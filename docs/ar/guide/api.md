@@ -3,15 +3,15 @@
 <p align="center">أنشئ إمكانيات لا حدود لها!</p>
 
 > [!NOTE]
-> نحن نطرح **LifeUp v1.106.0** و**LifeUp Cloud v3.0.0** تدريجياً. نظراً لاختلاف جداول مراجعة المنصات، قد يُحدَّث هذا التوثيق قبل أن تصبح التطبيقات متاحة على نطاق واسع؛ وقد يكون تاريخ الإصدار الفعلي لاحقاً لما تراه هنا.
+> **2026-12-31** يجري تطوير هذه التغييرات في فرعي LifeUp 1.109.6 وLifeUp Cloud 4.0.0. يختلف موعد الإتاحة باختلاف قناة التوزيع. تحقّق أولًا من مصفوفة السلاسل النصية `capabilities` في استجابة `GET /info`. إذا لم يذكر الإصدار القديم ميزة ما، فاترك القيمة الأصلية كما هي. لا تختبر الدعم بكتابة بيانات. أعد التحقق عند تغيير الهاتف أو إعادة الاتصال.
 
 ?> في الإصدار v1.90، فتح `LifeUp` مجموعة متنوعة من الواجهات الوظيفية، ونرحب بأي تكامل مع تطبيقات خارجية. <br/>كما يوفر تأثير «URL» لعناصر المتجر، ويمكن للمستخدمين استخدام السلع مباشرةً لاستدعاء تطبيقات خارجية أو واجهة `LifeUp`. <br/>يمكن لهذه الميزات أن تمنح `LifeUp` إمكانيات لا حدود لها، لكنها تتطلب قليلاً من الفهم والتعلم والقدرة على التطبيق العملي.
 
-**آخر تحديث: 2026/10/30**
+**آخر تحديث: 2026/12/31**
 
-تستند معلمات واجهة API وتعريفاتها في هذا المستند إلى الإصدار **v1.107.3**.
+تستند معلمات واجهة API وتعريفاتها في هذا المستند إلى الإصدار **v1.109.6 (in development)**.
 
-يُرجى التأكد من تحديث تطبيقك إلى **v1.107.3** قبل استخدام أحدث واجهة API.
+يُرجى التأكد من تحديث تطبيقك إلى **v1.109.6 (in development)** قبل استخدام أحدث واجهة API.
 
 يتم طرح التحديث تدريجياً عبر Google Play، وإذا لم يصلك بعد، فانتظر قليلاً وسيصل قريباً.
 
@@ -282,8 +282,8 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 ```json
 [
     {
-        "item_id": 1,    // Item ID
-        "amount": 2      // Quantity
+        "item_id": 1,
+        "amount": 2
     },
     {
         "item_id": 2,
@@ -294,12 +294,14 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 
 #### 2. Achievement Unlock Condition Structure
 
+يتحقق النوع `7` من وصول رصيد العملات إلى `target`. لا يتطلب هذا الشرط عنصرًا مرتبطًا. يوضّح الجدول الأنواع التي تتطلب `related_id`.
+
 ```json
 [
     {
-        "type": 7,           // Condition type
-        "related_id": null,  // Related ID (some types must provide)
-        "target": 1000000    // Target value
+        "type": 7,
+        "related_id": null,
+        "target": 1000000
     }
 ]
 ```
@@ -361,13 +363,15 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 
 #### 4. Item Effect Structure
 
+يمنح التأثير `2` عملات. تتراوح المكافأة في هذا المثال بين 100 و200 عملة.
+
 ```json
 [
     {
-        "type": 2,           // Effect type
-        "info": {            // Effect parameters, different for different types
-            "min": 100,      // Minimum value (used for gold rewards, etc.)
-            "max": 200       // Maximum value (used for gold rewards, etc.)
+        "type": 2,
+        "info": {
+            "min": 100,
+            "max": 200
         }
     }
 ]
@@ -604,12 +608,27 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 **مثال:**
 [lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin](lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin)
 
+`lifeup://api/add_task?todo=Yoga&frequency=1&deadline=1924992000000&reminder_before_deadline_ms=600000&repeat_end_mode=0&repeat_target_times=3&repeat_end_behavior=1`
+
+`task.auto_rewards` — اضبط أحد الخيارين أو كليهما على `true` لحساب المكافآت وفق القيم النهائية لكل من `importance` و`difficulty`. يعتمد حساب الخبرة أيضًا على عدد السمات المتاحة المحددة في `skills` دون تكرار. تُحفظ المبالغ فقط. عند حذف الخيار أو تمرير `false` تُطبّق القواعد المعتادة للقيم الرقمية.
+
+إذا كانت السمة 2 متاحة، يحفظ هذا الطلب 70 عملة و390 نقطة خبرة.
+
+`lifeup://api/add_task?todo=Study&importance=4&difficulty=2&skills=2&auto_coin=true&auto_exp=true`
+
+`/info` → `capabilities` — تحقق أولًا من دعم الميزات المطلوبة. قد تتجاهل الإصدارات القديمة المعلمات الجديدة وتطبّق بقية التغييرات.
+
+- اختر خيارًا واحدًا فقط من `remind_time` أو أحد التذكيرين النسبيين أو إزالة التذكير. يلزم تحديد الوقت المرجعي المناسب للتذكير النسبي. تعني القيمة 0 التذكير في ذلك الوقت بالضبط.
+- يحدد الوضع الصريح القيمة الموجبة المطابقة. عند إغفاله تعطى الأولوية للتاريخ المُرسل عند الإنشاء وللعدد الموجب عند التعديل. لا تحذف القيمة 0 وحدها القاعدة. يتوقف التكرار افتراضيًا مع تضمين وقت النهاية.
+
 | Parameter | Meaning | Values | Example | Required | Notes |
 | ---------------- | ------- | ------ | ------- | -------- | ----- |
 | todo | محتوى المهمة | any text | Write diary | Yes | |
 | notes | ملاحظات | any text | Notes | No | Defaults to empty |
 | coin | مكافأة العملات | number >= 0 | 10 | No | Defaults to 0, subject to system limits |
 | coin_var | تباين مكافأة العملات | number >= 0 | 1 | No | Defaults to 0; if >0, random reward between [coin, coin+coin_var] |
+| auto_coin | حساب العملات مرة واحدة | `true`, `false` | true | No | يستبدل `coin` ويضبط `coin_var` على 0. |
+| auto_exp | حساب الخبرة مرة واحدة | `true`, `false` | true | No | يستبدل `exp`. إذا لم تتوفر سمات صالحة فالنتيجة 0. |
 | exp | مكافأة نقاط الخبرة | number >= 0 | 100 | No | Defaults to 0, subject to system limits |
 | skills | معرّفات المهارات | array of numbers > 0 | 1 | No | Supports arrays (e.g., &skills=1&skills=2) |
 | category | معرّف القائمة | number >= 0 | 0 | No | Defaults to 0 (default list); smart lists not allowed |
@@ -627,6 +646,8 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | start_time | وقت البدء | timestamp (milliseconds) | 1640995200000 | No | Task start time |
 | auto_use_item | استخدام مكافآت العناصر تلقائياً | true or false | false | No | Automatically use rewards on completion |
 | remind_time | وقت التذكير | timestamp (milliseconds) | 1640995200000 | No | Task reminder time |
+| reminder_before_start_ms | تذكير قبل البدء | ≥ 0 ms | 0 | No | `task.relative_reminder` |
+| reminder_before_deadline_ms | تذكير قبل الموعد النهائي | ≥ 0 ms | 600000 | No | `task.relative_reminder` |
 | pin | تثبيت المهمة | true or false | false | No | Pin task to top |
 | words | نص مكافأة الإكمال | any text | Great job! | No | Motivational text shown when task is completed |
 | frozen | حالة التجميد | true or false | false | No | Defaults to false |
@@ -647,6 +668,7 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | repeat_target_times | عدد مرات انتهاء التكرار | number > 0 | 3 | No | Used when repeat_end_mode=0 (or inferred by presence of this field); do not confuse with target_times (v1.102.0+) |
 | repeat_end_date | تاريخ انتهاء التكرار | timestamp (milliseconds) | 1640995200000 | No | Used when repeat_end_mode=1 (or inferred by presence of this field) (v1.102.0+) |
 | repeat_end_behavior | سلوك انتهاء التكرار | 0 or 1 | 0 | No | 0 - Terminate task after reaching end condition<br/>1 - Freeze task after reaching end condition (v1.102.0+) |
+| repeat_end_inclusive | تضمين وقت النهاية | `true` / `false` | true | No | `repeat_end_mode=1`<br/>`task.repeat_end_mode` |
 
 **Response:**
 
@@ -687,6 +709,14 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | count_set_type | طريقة ضبط قيمة العد | One of the following:<br/>absolute<br/>relative | absolute | No | Default is relative<br/>absolute - Set the target to the value directly<br/>relative - Add or subtract based on the original value |
 | count_force_sum_up | فرض جمع مكافآت مهمة العد | true or false | true | No | |
 | reward_factor | معامل المكافأة | Floating point number greater than 0 | 1.1 | No | Not applicable to count tasks<br/>Reward factor affects the amount of experience and coins (not the quantity of goods) |
+
+`/info` → `capabilities` → `complete.freeze`. عندما تبلغ مهمة محلية متكررة عادية حدها، ينشئ `repeat_end_behavior=1` التكرار التالي ويجمّده. توقف القيمة 0 التكرار.
+
+`lifeup://api/complete?gid=1&ui=false`
+
+عند الإكمال المتزامن باستخدام `ui=false` تُعاد `id` و`operation=complete`، بما في ذلك مهام العد المكتملة. لا تُعاد هاتان القيمتان عند تحديث التقدم فقط. إذا أُنشئ التكرار التالي، تُعاد أيضًا هويته `next_task_id` وحالة تجميده `next_frozen`.
+
+يتم التخلي عن مهام العقوبة وتُعاد `id` و`operation=give_up` و`desc`.
 
 **Notice:**
 
@@ -803,6 +833,25 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 **مثال:**
 [lifeup://api/edit_task?id=1&todo=Modified task content&notes=notes&coin=10&exp=20&skills=1&skills=2&category=0](lifeup://api/edit_task?id=1&todo=Modified task content&notes=notes&coin=10&exp=20&skills=1&skills=2&category=0)
 
+`lifeup://api/edit_task?id=1&auto_start=true&clear_reminder=true`
+
+`task.auto_rewards` — اضبط أحد الخيارين أو كليهما على `true` لحساب المكافآت وفق القيم النهائية لكل من `importance` و`difficulty`. يعتمد حساب الخبرة أيضًا على عدد السمات المتاحة المحددة في `skills` دون تكرار. تُحفظ المبالغ فقط. عند حذف الخيار أو تمرير `false` تُطبّق القواعد المعتادة للقيم الرقمية.
+
+يعيد هذا التعديل حساب العملات فقط. لإعادة الحساب في تعديل لاحق، أرسل الخيار المطلوب مرة أخرى.
+
+`lifeup://api/edit_task?id=1&difficulty=3&auto_coin=true`
+
+في التكرار الشهري أو السنوي يسري التاريخ الجديد على الدورات التالية. عند اختيار آخر يوم في الشهر يبقى الموعد في نهاية الشهر.
+
+`/info` → `capabilities` — تحقق أولًا من دعم الميزات المطلوبة. قد تتجاهل الإصدارات القديمة المعلمات الجديدة وتطبّق بقية التغييرات.
+
+- اختر خيارًا واحدًا فقط من `remind_time` أو أحد التذكيرين النسبيين أو إزالة التذكير. يلزم تحديد الوقت المرجعي المناسب للتذكير النسبي. تعني القيمة 0 التذكير في ذلك الوقت بالضبط.
+- يحدد الوضع الصريح القيمة الموجبة المطابقة. عند إغفاله تعطى الأولوية للتاريخ المُرسل عند الإنشاء وللعدد الموجب عند التعديل. لا تحذف القيمة 0 وحدها القاعدة. يجب ألا يقل العدد عن رقم الدورة الحالية. تُحفظ إعدادات السلوك وتضمين الحد عند إغفالها. يتوقف التكرار افتراضيًا مع تضمين الحد.
+- استخدم أرقامًا صالحة، وللخيارات `true` أو `false`. على سبيل المثال، يعيد `repeat_target_times=abc` الخطأ `invalid_parameter` ويبقى العنوان والمكافآت الواردة في الطلب نفسه دون تغيير.
+- `task.edit_fields` — تُحفظ الحقول المحذوفة من الطلب. يمسح `skills=` السمات ويمسح `items=[]` مكافآت العناصر. قد يؤدي تغيير العدد المستهدف أو المكافآت إلى تصفير التقدم واسترداد المكافآت المصروفة. إذا أدّى تغيير العدد المستهدف أو السمات إلى إعادة ضبط التسوية النسبية، تُخصم الخبرة الممنوحة سابقًا من السمات الأصلية.
+- للمهام غير المكتملة وغير المجمّدة يُجدول التذكير في الوقت المعاد حسابه عند الحفظ. إزالة الموعد النهائي تعطّل تذكيره السابق.
+- للمهام المحلية التي تبدأ يوم الاستحقاق، يُعيد تعديل `deadline` حساب وقت البدء والتذكيرات النسبية. لا يتغير وضع البدء صراحةً إلا باستخدام `start_time` أو `auto_start=true`.
+
 | Parameter | Meaning | Values | Example | Required | Notes |
 | ------------------ | ------- | ------ | ------- | -------- | ----- |
 | id | Task ID | number greater than 0 | 1 | No* | One of id, gid, or name required |
@@ -812,6 +861,8 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | notes | ملاحظات | any text | Note content | No | |
 | coin | مكافأة العملات | number >= 0 | 10 | No | Coins earned upon completion, subject to system limits |
 | coin_var | تباين العملات | number greater than 0 | 1 | No | Random reward between [coin, coin+coin_var] |
+| auto_coin | حساب العملات مرة واحدة | `true`, `false` | true | No | يستبدل `coin` ويضبط `coin_var` على 0. |
+| auto_exp | حساب الخبرة مرة واحدة | `true`, `false` | true | No | يستبدل `exp`. إذا لم تتوفر سمات صالحة فالنتيجة 0. |
 | exp | مكافأة نقاط الخبرة | number >= 0 | 20 | No | Experience points earned, subject to system limits |
 | skills | معرّفات المهارات | array of numbers greater than 0 | 1 | No | Supports arrays (e.g., &skills=1&skills=2) |
 | category | معرّف القائمة | number greater than or equal to 0 | 0 | No | 0 for default list, smart lists not supported |
@@ -822,12 +873,17 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | deadline | موعد الاستحقاق | timestamp (milliseconds) | 1640995200000 | No | |
 | no_deadline | بلا موعد استحقاق | true/false | true | No | v1.104.0+; only valid for repeating tasks. Passing `&no_deadline=true` clears the specific due time |
 | remind_time | وقت التذكير | timestamp (milliseconds) | 1640995200000 | No | |
+| reminder_before_start_ms | تذكير قبل البدء | ≥ 0 ms | 0 | No | `task.relative_reminder` |
+| reminder_before_deadline_ms | تذكير قبل الموعد النهائي | ≥ 0 ms | 600000 | No | `task.relative_reminder` |
+| clear_reminder | إزالة التذكير | `true` / `false` | true | No | يبقي `remind_time=null` التذكير دون تغيير.<br/>`edit_task.clear_reminder` |
+| auto_start | استعادة البدء التلقائي | `true` / `false` | true | No | للمهام المحلية خارج وضع إبنغهاوس فقط. لا يُجمع مع `start_time`<br/>`edit_task.auto_start` |
+| clear_background | إزالة الخلفية | `true` / `false` | true | No | لا يُجمع مع `background_url`, `background_alpha`, `enable_outline`, `use_light_remark_text_color`<br/>`edit_task.clear_background` |
 | start_time | وقت البدء | timestamp (milliseconds) | 1640995200000 | No | |
 | color | لون الوسم | color string | #66CCFF | No | # must be escaped as %23 |
 | background_url | رابط صورة الخلفية | web URL address | http://example.com/bg.jpg | No | |
 | background_alpha | شفافية الخلفية | floating point between [0, 1] | 0.5 | No | |
-| enable_outline | تفعيل حدود النص | true or false | false | No | Only valid with background_url, adds outline to text for better readability |
-| use_light_remark_text_color | نص فاتح للملاحظات | true or false | false | No | Only valid with background_url, uses light color for notes text |
+| enable_outline | تفعيل حدود النص | true or false | false | No | يمكن تعديل نمط الخلفية الحالية دون استبدالها |
+| use_light_remark_text_color | نص فاتح للملاحظات | true or false | false | No | يمكن تعديل نمط الخلفية الحالية دون استبدالها |
 | item_id | Item ID | number greater than 0 | 1 | No* | One of item_id or item_name required |
 | item_name | Item name | any text | Treasure | No* | One of item_id or item_name required |
 | item_amount | كمية العنصر | [1, 99] | 1 | No | Defaults to 1 |
@@ -845,9 +901,12 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | is_affect_shop_reward | التأثير على مكافأة المتجر | true/false | false | No | Only valid when task_type is 1 (count task), whether to affect the reward calculation of items |
 | enable_proportional_settlement | تفعيل التسوية النسبية | true/false | false | No | v1.104.0+; only valid when task_type is 1 (count task). For existing count tasks, this parameter can be passed alone to turn proportional settlement on or off; changing this setting or reward configuration may reset or roll back settled progress according to app rules |
 | expected_focus_minutes | دقائق التركيز المتوقعة | number > 0 | 25 | No | Only valid when task_type is 4 (timed task); defaults to 25 (v1.102.0+) |
-| repeat_target_times | عدد مرات انتهاء التكرار | number > 0 | 3 | No | Only valid for repeating tasks (frequency is not 0 / -1); when both repeat_target_times and repeat_end_date are provided, repeat_target_times takes priority (v1.102.0+) |
+| repeat_end_mode | وضع انتهاء التكرار | 0 or 1 | 0 | No | 0 → `repeat_target_times`, 1 → `repeat_end_date`. `task.repeat_end_mode` |
+| repeat_target_times | عدد مرات انتهاء التكرار | number > 0 | 3 | No | `repeat_end_mode=0`, ≥ `current_cycle` (v1.102.0+) |
 | repeat_end_date | تاريخ انتهاء التكرار | timestamp (milliseconds) | 1640995200000 | No | Only valid for repeating tasks (frequency is not 0 / -1) (v1.102.0+) |
 | repeat_end_behavior | سلوك انتهاء التكرار | 0 or 1 | 0 | No | 0 - Terminate task after reaching end condition<br/>1 - Freeze task after reaching end condition (v1.102.0+) |
+| repeat_end_inclusive | تضمين وقت النهاية | `true` / `false` | true | No | `repeat_end_mode=1`<br/>`task.repeat_end_mode` |
+| clear_repeat_end | إزالة حد التكرار | `true` / `false` | true | No | للمهام المحلية خارج وضع إبنغهاوس فقط. لا يمكن إزالة الحد إلا لمهمة غير مكتملة. لا يُجمع مع `repeat_target_times`, `repeat_end_*`<br/>`edit_task.clear_repeat_end` |
 | coin_set_type | طريقة ضبط قيمة العملات | One of:<br/>absolute<br/>relative | absolute | No | absolute - directly set coin to value<br/>relative - add/subtract from original coin value |
 | exp_set_type | طريقة ضبط قيمة نقاط الخبرة | One of:<br/>absolute<br/>relative | absolute | No | absolute - directly set exp to value<br/>relative - add/subtract from original exp value |
 
@@ -857,6 +916,16 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | --------- | ------- | -------- | ------- | -------- |
 | task_id | Number | Task ID | 1000 | |
 | task_gid | Number | Task group ID | 1000 | |
+| current_cycle | Number | الدورة الحالية | 2 |  |
+| repeat_end_enabled | `true` / `false` | حد التكرار مفعّل | true |  |
+| repeat_end_mode | Number | وضع انتهاء التكرار | 0 | `repeat_end_enabled=true` |
+| repeat_end_behavior | Number | سلوك انتهاء التكرار | 1 | `repeat_end_enabled=true` |
+| repeat_end_inclusive | `true` / `false` | تضمين وقت النهاية | true | `repeat_end_enabled=true` |
+| repeat_target_times | Number | عدد مرات انتهاء التكرار | 3 | `repeat_end_mode=0` |
+| repeat_end_date | Number | تاريخ انتهاء التكرار | 1924992000000 | `repeat_end_mode=1` |
+| auto_start | `true` / `false` | البدء التلقائي | true |  |
+| reminder_enabled | `true` / `false` | تم ضبط التذكير | true |  |
+| background_enabled | `true` / `false` | تم تعيين خلفية مخصصة | false |  |
 
 <br/>
 
@@ -866,7 +935,7 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 
 **اسم الدالة:** task_template
 
-**الوصف:** CRUD لقوالب المهام.
+**الوصف:** إدارة القوالب ومعاينة المهام أو إنشاؤها من قالب.
 
 **أمثلة:**
 
@@ -877,13 +946,26 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 - تحديث اسم القالب: `lifeup://api/task_template?method=update&id=1&name=NewName`
 - تحديث محتوى القالب من مهمة: `lifeup://api/task_template?method=update&id=1&from_task_id=1`
 - حذف القالب: `lifeup://api/task_template?method=delete&id=1`
+- تعديل حقول محددة (`task_template.patch`) → `lifeup://api/task_template?method=update&id=1&importance=3`
+- معاينة (`task_template.preview`) → `lifeup://api/task_template?method=preview&id=1`
+- إنشاء مهمة (`task_template.apply`) → `lifeup://api/task_template?method=apply&id=1`
+
+`/info` → `capabilities` — تحقق أولًا من دعم الميزات المطلوبة. قد تتجاهل الإصدارات القديمة المعلمات الجديدة وتطبّق بقية التغييرات.
+
+يتيح `method=update` إعادة تسمية القالب أو استبدال محتواه من مهمة أو تعديل الحقول التالية فقط → `todo`, `notes`, `words`, `category`, `category_id`, `importance`, `difficulty`, `exp`, `coin`, `coin_var`, `frequency`, `weekdays`. لا تجمع التعديل الجزئي مع `from_task_id` أو `from_task_gid`. يجب ألا يكون `todo` فارغًا وألا تكون المكافآت سالبة، ويتبع `weekdays` قواعد `edit_task`.
+
+تستخدم المعاينة المنطقة الزمنية للهاتف وإعداداته الافتراضية دون حفظ المهمة. لا تُعاد إلا حقول الوقت المنطبقة. ينشئ كل تطبيق للقالب مهمة جديدة بمهام فرعية غير مكتملة.
+
+تعرض المعاينة المبالغ التي يحسبها الهاتف بما فيها المكافآت التلقائية. تحتفظ قوالب المرة الواحدة والقوالب غير المحدودة (`frequency=0` و`frequency=-1`) بهدف نهاية التكرار وسلوكه دون تفعيلهما.
+
+قد تبقى مهلة التذكير محفوظة بعد إزالة الموعد النهائي. حتى تعيين موعد جديد، لا يظهر التذكير في المعاينة ولا يُجدول عند تطبيق القالب. يُرفض `reminder_before_deadline_ms` دون موعد نهائي عند إنشاء مهمة أو تعديلها مباشرةً.
 
 | Parameter | Meaning | Value | Example | Required | Notes |
 | --------- | ------- | ----- | ------- | -------- | ----- |
-| method | العملية | list / get / create / update / delete | list | Yes | - |
-| id | Template id | number > 0 | 1 | No* | Required for get/update/delete; alias: template_id |
+| method | العملية | list / get / create / update / delete / preview / apply | list | Yes | - |
+| id | Template id | number > 0 | 1 | No* | مطلوب مع get/update/delete/preview/apply (`template_id`) |
 | template_id | Template id | number > 0 | 1 | No* | Alias of id |
-| name | اسم القالب | text | MyTemplate | No* | Required for create; required for update if not using from_task_id/from_task_gid |
+| name | اسم القالب | text | MyTemplate | No* | مطلوب مع create واختياري مع update |
 | from_task_id | Build from task id | number > 0 | 1 | No | For create/update |
 | from_task_gid | Build from task group id | number > 0 | 1 | No | For create/update |
 | todo | محتوى المهمة | text | Write diary | No* | Required for create when not using from_task_id/from_task_gid |
@@ -923,6 +1005,17 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | id | template id | number | For get/create/update/delete |
 | name | اسم القالب | text | For get/create/update |
 | success | whether success | true / false | For create/update/delete |
+| todo | محتوى المهمة | text | `method=preview` |
+| notes | ملاحظات | text | `method=preview` |
+| time_zone | المنطقة الزمنية للهاتف | text | `method=preview` |
+| subtask_count | عدد المهام الفرعية | number | `method=preview` |
+| coin | العملات الأساسية | Long | `method=preview` |
+| coin_var | التفاوت الإضافي | Long | `method=preview` |
+| start_time | وقت البدء | number (ms) | `method=preview` |
+| deadline | وقت الاستحقاق | number (ms) | `method=preview` |
+| remind_time | وقت التذكير | number (ms) | `method=preview` |
+| task_id | Task ID | number | `method=apply` |
+| task_gid | Task group ID | number | `method=apply` |
 
 <br/>
 
@@ -1116,11 +1209,21 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 
 **مثال:** [lifeup://api/add_item?name=Take a 10-minute break&desc=Go and take a short break!&price=10&action_text=rest&icon=☕](lifeup://api/add_item?name=Take a 10-minute break&desc=Go and take a short break!&price=10&action_text=rest&icon=☕)
 
+`/info` → `capabilities` → `item.upload_media`
+
+مرّر معرّف URI لملف مرفوع عبر Cloud LifeUp مع إذن القراءة. يجب أن تكون الصورة قابلة لفك الترميز وأن يحتوي الصوت على مسار صوتي. للأصوات الموجودة استخدم اسم الملف دون المسار.
+
+- `icon` / `set_icon` → `content://net.lifeupapp.lifeup.http.fileprovider/temp_files/icon.png` (jpg, jpeg, png, webp, gif)
+- `effects` → `[{"type":16,"info":{"uri":"content://net.lifeupapp.lifeup.http.fileprovider/temp_files/bell.mp3"}}]` (mp3, ogg, m4a, flac, wav, aac)
+- `effects` → `[{"type":16,"info":{"file_name":"bell.mp3"}}]`
+
+`purchase_limit` → `[{"limitType":0,"limitNumber":5}]`. إذا كانت إحدى القواعد غير صالحة يُرفض التغيير بأكمله. حدّد نوع كل قاعدة والكمية عند تقييد العدد. → `invalid_parameter`
+
 | Parameter        | Meaning                | Values               | Example       | Required | Notes                           |
 | --------------- | --------------------- | -------------------- | ------------- | -------- | ------------------------------- |
 | name            | Item name             | any text             | 10 minute break | Yes    |                                 |
 | desc            | Description           | any text             | Take a break  | No       |                                 |
-| icon            | Icon                  | emoji, http(s) URL, or built-in sample name | ☕ | No | يُخزَّن كـ `emoji_*.webp` أو `lifeup_sample_*` أو URL. إيموجي الاسم لا يضبط الأيقونة. |
+| icon | Icon | emoji, http(s) URL, or built-in sample name / `content://…` | ☕ | No | يُخزَّن كـ `emoji_*.webp` أو `lifeup_sample_*` أو URL. إيموجي الاسم لا يضبط الأيقونة. |
 | price           | Price                 | [0, 999999]         | 10            | No       | الافتراضي 0                    |
 | stock_number    | Stock quantity        | [-1, 99999]         | -1            | No       | -1 يعني غير محدود              |
 | action_text     | Action button text    | any text             | rest          | No       |                                 |
@@ -1142,7 +1245,8 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | item_id  | Number  | Item ID        | 1000    | معرّف العنصر المُنشأ   |
 
-!> معامل effects يلغي disable_use. إذا ضبطت effects لتدل على عنصر غير قابل للاستخدام، يُتجاهَل disable_use.
+> [!NOTE]
+> في طلب `item` واحد، إذا أُرسل `disable_use` و`effects` معًا، **`disable_use=true` له الأولوية** ويفرض عدم الاستخدام. في `add_item` تجنّب التعبير عن التعطيل مرتين.
 
 <br/>
 
@@ -1160,13 +1264,31 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 - تعديل التأثيرات: [lifeup://api/item?effects=%5B%7B%22type%22%3A2%2C%22info%22%3A%7B%22min%22%3A100%2C%22max%22%3A200%7D%7D%5D&id=1](lifeup://api/item?effects=%5B%7B%22type%22%3A2%2C%22info%22%3A%7B%22min%22%3A100%2C%22max%22%3A200%7D%7D%5D&id=1)
   - المحتوى المفكوك لمعامل effects هو: `[{"type":2,"info":{"min":100,"max":200}}]`
 
+`/info` → `capabilities` → `item.upload_media`
+
+مرّر معرّف URI لملف مرفوع عبر Cloud LifeUp مع إذن القراءة. يجب أن تكون الصورة قابلة لفك الترميز وأن يحتوي الصوت على مسار صوتي. للأصوات الموجودة استخدم اسم الملف دون المسار.
+
+- `icon` / `set_icon` → `content://net.lifeupapp.lifeup.http.fileprovider/temp_files/icon.png` (jpg, jpeg, png, webp, gif)
+- `effects` → `[{"type":16,"info":{"uri":"content://net.lifeupapp.lifeup.http.fileprovider/temp_files/bell.mp3"}}]` (mp3, ogg, m4a, flac, wav, aac)
+- `effects` → `[{"type":16,"info":{"file_name":"bell.mp3"}}]`
+
+`purchase_limit` → `[{"limitType":0,"limitNumber":5}]`. إذا كانت إحدى القواعد غير صالحة يُرفض التغيير بأكمله. حدّد نوع كل قاعدة والكمية عند تقييد العدد. → `invalid_parameter`
+
+`/info` → `capabilities` → `item.clear_desc` → `lifeup://api/item?id=1&clear_desc=true`
+
+`/info` → `capabilities` → `item.inventory` / `item.relist`
+
+- `/items?inventory=true` → `ownNumber > 0`. يعرض العناصر التي تملكها بما فيها المسحوبة من البيع.
+- `lifeup://api/item?id=1&relist=true` → `/items?id=1` → `unlist=0`
+
 | Parameter         | Meaning             | Values               | Example   | Required | Notes                           |
 | ---------------- | ------------------- | -------------------- | --------- | -------- | ------------------------------- |
 | id               | Item ID             | number greater than 0| 1         | No*      | يلزم id أو name      |
 | name             | Item name           | any text             | Treasure  | No*      | للبحث التقريبي، وليس لإعادة التسمية  |
 | set_name         | Set name            | any text             | Treasure  | No       | لا يمكن أن يكون فارغاً                 |
 | set_desc         | Set description     | any text             | Get gift  | No       |                                |
-| set_icon         | Set icon            | emoji, http(s) URL, or built-in sample name | ☕ | No | مثل `icon`. القيم غير المدعومة تُرجع `unsupported_parameter`. |
+| clear_desc | مسح الوصف | true / false | true | No | يبقى الوصف عند إغفال النص أو تركه فارغًا. لا ترسل نصًا جديدًا عند المسح. (`set_desc`) |
+| set_icon | Set icon | emoji, http(s) URL, or built-in sample name / `content://…` | ☕ | No | مثل `icon`. القيم غير المدعومة تُرجع `unsupported_parameter`. |
 | set_price        | Adjust price        | integer              | 1         | No       |                                |
 | set_price_type   | Price adjust method | absolute or relative | relative  | No       | absolute - ضبط مباشر<br/>relative - إضافة/طرح |
 | own_number       | Adjust owned quantity| integer             | 1         | No       | يدعم القيم السالبة مع relative |
@@ -1178,11 +1300,12 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | action_text      | Use button text     | any text             | Use       | No       |                                |
 | title_color_string| Title color        | color string         | #66CCFF   | No       | يجب ترميز # كـ %23<br/>القيمة الفارغة تستعيد الافتراضي |
 | effects          | Use effects         | JSON text            | See [Item Effects Structure](#4-item-effects-structure) | No | ضبط تأثيرات استخدام العنصر |
-| purchase_limit   | Restriction rules   | JSON text            | See [Purchase Limit Structure](#3-purchase-limit-structure) | No | مرّر `null` لمسح جميع القيود |
+| purchase_limit | Restriction rules | JSON text | See [Purchase Limit Structure](#3-purchase-limit-structure) | No | `null` / `[]` → `[]` |
 | limit_scope      | Restriction scope   | purchase / use / both | purchase | No | يُحدَّث فقط عند تقديم هذا الحقل؛ يُمسح تلقائياً عندما يصبح `purchase_limit` فارغاً |
 | category_id      | Category ID         | number >= 0          | 1         | No       | 0 للفئة الافتراضية         |
 | order            | Display order       | integer              | 1         | No       | الموضع داخل الفئة           |
 | unlist           | Remove from shop    | true or false        | false     | No       | الافتراضي false              |
+| relist | إعادة العرض للبيع | true / false | true | No | للعناصر المسحوبة من البيع التي ما زلت تملكها فقط. أرسل المعرّف وحده مع هذا الخيار. |
 
 !> يجب تقديم id أو name لتحديد العنصر المراد تعديله
 
@@ -1281,6 +1404,8 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | id        | Item ID     | a number greater than 0 | 1        | No*      | للحصول على معرّف العنصر، راجع قسم «Basic Knowledge - LifeUp Data ID» |
 | name      | Item name   | Any text                | coin_box | No*      | عند id مجهول؛ يُجرى بحث تقريبي عن العناصر      |
 | use_times | Usage times | a number greater than 0 | 1        | No       | الافتراضي مرة واحدة<br/>للعناصر العادية أو فتح الصناديق، يُطابق كمية العنصر<br/>لعناصر التركيب البسيط، تُطابق هذه القيمة «كمية التركيب» وليس عدد العناصر المستهلكة |
+
+يتطلب الوضع المحمي لـ `use_item` (معاينة) توفر `item.profile_guard`، ولا يمكن استدعاؤه إلا عبر ContentProvider بإذن وصول. استخدم `guarded_item_id` بدلًا من `id` أو `name`، وأرفق معه `expected_profile_id` و`expected_item_created_at`. مرّر كلًّا من المعاملات الثلاثة مرة واحدة فقط. عند عدم التطابق، يُرفض الطلب مع الخطأ `profile_mismatch` أو `item_mismatch` قبل استهلاك العنصر. تحقّق من أن الاستجابة تتضمن `api_result: true` و`result=0` وأن قيمتَي `profile_id` و`item_created_at` تطابقان القيمتين المتوقعتين. لا يتغير الاستخدام العادي.
 
 **Return:**
 
@@ -1381,6 +1506,11 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | task_gid | Task group ID | positive integer | no | يمكن دمجه مع `task_name` لتضييق المطابقة. |
 | task_name | Task name | text | no | تُفضَّل المطابقة التامة، مع المطابقة التقريبية كاحتياط. |
 | clear_task | Clear the timer task | `true` or `false` | no | `true` لا يمكن دمجه مع محدّد مهمة. |
+| expected_session_id | الجلسة المستهدفة | نص | لا | `action=status` → `countdown_session_id` / `count_up_session_id` |
+
+تحقق أولًا من أن `capabilities` في `/info` تتضمن الميزة التالية `pomodoro.expected_session_id`. اقرأ معرّف جلسة الوضع المطلوب عبر `action=status`. استخدم `idle` عند غياب الجلسة. احذف المعامل لتجاوز التحقق. إذا كان المعرّف قديمًا تعود الحالة الحالية مع `applied=false` دون تغيير. يتحقق `skip` من العد التنازلي ويستخدم `select_task` الوضع الحالي افتراضيًا.
+
+`lifeup://api/pomodoro_timer?action=pause&mode=count_up&expected_session_id=up-1659322800000`
 
 يتطلب `select_task` إما محدّد مهمة أو `clear_task=true`. قد يتضمن `start` معاملات
 اختيار المهمة نفسها. معاملات المدة المخصصة غير مدعومة: العدّ التنازلي يستخدم
@@ -1416,7 +1546,8 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | countdown_state | Canonical countdown state | `running`, `paused`, or `stopped` |
 | countdown_phase | Countdown lifecycle phase | `idle`, `running`, `paused`, `completing`, `completed`, or `cancelled` |
 | countdown_stage | Canonical countdown stage | `work`, `short_break`, or `long_break` |
-| countdown_session_id | Canonical countdown session ID | text or null |
+| countdown_session_id | Canonical countdown session ID | نص / `null`<br/>`countdown_state=stopped` + (`null` / HTTP `"null"`) → `expected_session_id=idle` |
+| count_up_session_id | معرّف جلسة العد التصاعدي | نص / `idle` |
 | countdown_total_millis | Countdown total duration | milliseconds |
 | countdown_remaining_millis | Countdown remaining duration | milliseconds |
 | count_up_state | Canonical count-up state | `running`, `paused`, or `stopped` |
@@ -1474,17 +1605,20 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | end_time         | timing end time            | timestamp               | 1659326400000 | no*      |       |
 | reward_tomatoes  | whether to reward tomatoes | true or false           | true          | no       | الافتراضي false |
 | task_id          | task id                    | a number greater than 0 | 1             | no       |       |
-| task_gid         | task group id              | a number greater than 0 | 1             | no       |       |
-| task_name        | name                       | any text                | learning      | no       | بحث تقريبي، مهمة واحدة من النتائج |
+| task_gid         | task group id              | a number greater than 0 | 1             | no       | لا يمكن الجمع مع `client_record_id` |
+| task_name        | name                       | any text                | learning      | no       | بحث تقريبي، مهمة واحدة من النتائج<br/> لا يمكن الجمع مع `client_record_id` |
 | ui               | Display rewarded tomatoes UI | true or false         | true          | no       | أُدخل في v1.94.0، الافتراضي true |
+| client_record_id | معرّف السجل لدى العميل | نص | desk-42 | لا | `pomodoro.client_record_id` |
 
-**Notice:**
+دون معرّف العميل، يكفي إرسال `start_time` أو `duration` لتعيين النهاية إلى الوقت الحالي. لا يكفي `end_time` وحده. `0 < start_time < end_time`, `30000 < duration ≤ end_time - start_time` (ms).
 
-1. يجب تقديم أحد start_time أو duration أو end_time.
-2. عند تقديم duration فقط، end_time الافتراضي هو الوقت الحالي.
-3. يجب أن يكون end_time أكبر من start_time.
-4. duration 30000 milliseconds (30 ثانية) على الأقل.
-5. إذا قُدّمت start_time و duration و end_time معاً، يجب أن تكون duration أقل من أو تساوي (end_time - start_time).
+تحقق أولًا من أن `capabilities` في `/info` تتضمن الميزة التالية `pomodoro.client_record_id`. استخدم معرّفًا غير فارغ واثنين على الأقل من حقول الوقت الثلاثة بأعداد صحيحة موجبة بالمللي ثانية. لا تُحدّد المهمة إلا بمعرّف `task_id` صالح. عند تطابق البداية والنهاية والمدة والمهمة و`reward_tomatoes` تعيد المحاولة السجل الأصلي مع `duplicate=true` دون مكافأة أخرى. يؤدي الاختلاف أو حذف السجل إلى `record_conflict`. `reward_tomatoes=true` / `false`.
+
+تعيد المحاولة المطابقة بنفس `client_record_id` النتيجة الأصلية حتى لو حُذفت المهمة لاحقًا. يعيد السجل الجديد المرتبط بمهمة مفقودة أو محذوفة الخطأ `task_not_found`.
+
+`lifeup://api/add_pomodoro?client_record_id=desk-42&start_time=1659322800000&duration=1500000&task_id=101&reward_tomatoes=true`
+
+**الاستجابة** `{"record_id":123,"task_id":101,"tomatoes":1,"duplicate":false}`. عند غياب الارتباط تكون `task_id=0`. يبيّن `tomatoes` عدد الطماطم في السجل ويتحكم `ui` في الإشعار فقط.
 
 <br/>
 
@@ -1493,7 +1627,7 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 > أُدخل في v1.94.0
 > **اسم الدالة:** edit_pomodoro
 
-**الوصف:** تعديل سجل توقيت Pomodoro موجود أو إضافة سجل جديد إذا قُدّم `edit_item_id` صالح.
+**الوصف:** يعدّل السجلات الموجودة فقط. إذا لم يوجد السجل تعود `entity_not_found`. تبقى الأوقات وروابط المهام التي لم تُرسل كما هي.
 
 **مثال:**
 
@@ -1505,28 +1639,31 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | Parameter       | Meaning                    | Type                  | Example       | Required | Notes                                            |
 | --------------- | -------------------------- | --------------------- | ------------- | -------- | ------------------------------------------------ |
 | task_id         | Task ID                    | Number greater than 0 | 101           | No       | المعرّف الفريد للمهمة                   |
-| task_gid        | Task group ID              | Number greater than 0 | 5             | No       | إذا قُدّم، يلغي task_id                |
-| task_name       | Task name                  | Any text              | Study         | No       | يلزم إذا لم يُقدَّم task_id أو task_gid   |
-| start_time      | Timing start time          | Timestamp             | 1659322800000 | No*      | ابحث عن timestamp إذا لم تكن تعرفه     |
-| end_time        | Timing end time            | Timestamp             | 1659326400000 | No*      | -                                                |
-| duration        | Focus duration             | Number (milliseconds) | 2700000       | No*      | 30000 milliseconds (30 ثانية) على الأقل |
+| task_gid | Task group ID | Number greater than 0 | 5 | لا |  |
+| task_name | Task name | Any text | Study | لا |  |
+| start_time | Timing start time | Timestamp | 1659322800000 | لا | `0 < start_time < end_time` (ms) |
+| end_time | Timing end time | Timestamp | 1659326400000 | لا |  |
+| duration | Focus duration | Number (milliseconds) | 2700000 | لا | `30000 < duration ≤ end_time - start_time` (ms) |
 | reward_tomatoes | Whether to reward tomatoes | true or false         | true          | No       | الافتراضي false                                 |
 | edit_item_id    | ID of the item to edit     | Number greater than 0 | 123           | Yes      | يحدّد معرّف السجل المراد تعديله                  |
 | ui              | Display reward tomatoes UI | true or false         | true          | No       |                                                  |
 | delete          | Delete the record          | true or false         | true          | No       | v1.105.1+. soft-delete لسجل pomodoro (`isDel`)، مثل App |
+| link_only | تغيير ارتباط المهمة فقط | boolean | true | لا | القيمة الافتراضية `false` |
+| clear_task | فك الارتباط | boolean | true | لا | القيمة الافتراضية `false` |
 
-**Return values:**
+تحقق أولًا من أن `capabilities` في `/info` تتضمن الميزة التالية `pomodoro.link_only`. مع `link_only=true` أرسل `task_id` لتغيير المهمة أو اتركه للحفاظ على الارتباط. استخدم `clear_task=true` دون `task_id` لفك الارتباط. تحافظ العمليتان على المدة والمكافآت. استبعد المعاملات التالية. `duration`, `start_time`, `end_time`, `reward_tomatoes`, `task_gid`, `task_name`, `delete=true`.
 
-| Parameter | Meaning                          | Type   | Example | Required | Notes                    |
-| --------- | -------------------------------- | ------ | ------- | -------- | ------------------------ |
-| tomatoes  | Tomatoes gained from this action | Number | 2       | No       | يُرجَع إذا كان `ui` true |
+يخصم `reward_tomatoes=true` المكافأة السابقة بما فيها أنصاف الطماطم ثم يعيد حسابها بحبات كاملة. لا يغيّر `link_only=true` المكافأة.
 
-**Notes:**
+`lifeup://api/edit_pomodoro?edit_item_id=123&link_only=true&task_id=101`
 
-1. يجب تقديم أحد `start_time` أو `duration` أو `end_time` على الأقل.
-2. يجب أن يكون `end_time` أكبر من `start_time`.
-3. يجب أن تكون `duration` أقل من أو تساوي (`end_time` - `start_time`).
-4. إذا قُدّم `edit_item_id` ووُجد السجل المقابل، يُعدَّل؛ وإلا يُنشأ سجل جديد بناءً على المعاملات الأخرى.
+`lifeup://api/edit_pomodoro?edit_item_id=123&clear_task=true`
+
+**الاستجابة** عند غياب الارتباط تكون `task_id=0`. يبيّن `tomatoes` عدد الطماطم في السجل ويتحكم `ui` في الإشعار فقط.
+
+- `edit_pomodoro` → `record_id`, `task_id`, `tomatoes`
+- `link_only=true` / `clear_task=true` → `record_id`, `task_id`
+- `delete=true` → `id`
 
 <br/>
 
@@ -1559,9 +1696,17 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 
 - إكمال أو المطالبة بالإنجاز ذي المعرّف 1: [lifeup://api/complete_achievement?id=1](lifeup://api/complete_achievement?id=1)
 
+`/info` → `capabilities` → `achievement.claim_only` → `lifeup://api/complete_achievement?id=1&claim_only=true`
+
+لاستلام المكافأة فقط، استخدم `claim_only=true` إذا أعلن الهاتف صراحةً دعم الخيار. وإلا فتجنب الاستدعاء لأن الإصدارات القديمة قد تفتح الإنجاز.
+
+> [!WARNING]
+> `error_code=claim_unconfirmed` — تعذّر حفظ حالة الاستلام. تحقّق أولًا مما إذا كانت المكافآت قد مُنحت بالفعل ولا تُعِد المحاولة تلقائيًا.
+
 | Parameter | Meaning        | Type                  | Example | Required | Notes |
 | --------- | -------------- | --------------------- | ------- | -------- | ----- |
 | id        | achievement id | number greater than 0 | 1       | yes      |       |
+| claim_only | استلام المكافأة فقط | true / false | true | No | لا يفتح الإنجاز. يعيد صفرًا إذا كان مقفلًا أو لم توجد مكافآت معلّقة. عند إغفاله تسري القواعد أدناه. |
 
 **Return value:**
 
@@ -1569,6 +1714,7 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | ------ | ------ | ----------- | ------- | ----- |
 | id     | number | achievement ID | 1 | |
 | status | number | status after the call | 2 | `0` locked · `1` unlocked, reward unclaimed · `2` unlocked, reward claimed |
+| claimedCount | number | عدد المكافآت المستلمة فعليًا | 0 | ≥ 0 |
 
 **Notes:**
 
@@ -1629,7 +1775,7 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 
 **مثال:**
 
-- إنشاء سجل مشاعر جديد: [lifeup://api/feeling?content=Happy&time=1633036800](lifeup://api/feeling?content=Happy&time=1633036800)
+- إنشاء سجل مشاعر جديد: [lifeup://api/feeling?content=Happy&time=1633036800000](lifeup://api/feeling?content=Happy&time=1633036800000)
 - تحديث سجل مشاعر موجود ووضع علامة مفضّل: [lifeup://api/feeling?id=1&is_favorite=true](lifeup://api/feeling?id=1&is_favorite=true)
 - حذف مشاعر: [lifeup://api/feeling?id=1&delete=true](lifeup://api/feeling?id=1&delete=true)
 
@@ -1637,19 +1783,32 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | -------------------- | ----------------- | ---------------------------------- | ----------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | id                   | Feeling Record ID | Number greater than 0              | 1                 | No       | إذا قُدّم، تحاول الدالة تحديث سجل محدد. مطلوب عند الحذف.                                                                                                                                                           |
 | content              | Content           | Any text                           | Happy             | No       | يُستخدم لإنشاء سجل جديد أو تحديث محتوى سجل موجود                                                                                                                                                                    |
-| time                 | Timestamp         | Unix timestamp                     | 1633036800        | No       | وقت السجل، الافتراضي الوقت الحالي                                                                                                                                                                                             |
+| time | Timestamp | Unix (ms) | 1633036800000 | لا | وقت السجل، الافتراضي الوقت الحالي |
 | is_favorite          | Favorite Flag     | true or false                      | true              | No       | يحدّد ما إذا كان السجل مفضّلاً                                                                                                                                                                                                        |
 | delete               | Delete            | true or false                      | true              | No       | v1.105.1+. soft-delete للمشاعر بنفس طريقة App (تُزال المرفقات).                                                                                                                                                       |
 | relate_type          | Relation Type     | Number between 0 and 3             | 1                 | No       | يحدّد نوع العلاقة المرتبطة بالسجل:<br/>0: Task<br/>1: Custom Achievement<br/>2: No relation<br/>3: Item usage                                                                                                        |
-| relate_id            | Related ID        | Number greater than 0              | 2                 | No       | يحدّد معرّف العنصر المرتبط:<br/>عند relate_type = 0: يمثل task ID<br/>عند relate_type = 1: يمثل achievement ID<br/>عند relate_type = 3: يمثل item ID<br/>عند relate_type = 2: لا حاجة لمعرّف                |
-| usage_count          | Usage count       | Integer greater than 1             | 1                 | No       | صالح فقط عند relate_type = 3 (Item usage)، يسجّل عدد مرات استخدام العنصر.                                                                                                                                                          |
+| relate_id | Related ID | ≥ 0 | 2 | لا | `relate_type=2` → `0` |
+| usage_count | Usage count | ≥ 1 | 1 | لا | صالح فقط عند relate_type = 3 (Item usage)، يسجّل عدد مرات استخدام العنصر. |
 | image_uris           | Image URIs        | List of URI strings                |                   | No       | Supports local file URIs (file://) or remote web images (http/https). Supports arrays (e.g., &image_uris=uri1&image_uris=uri2). |
-| image_uris_update_mode | Update Mode       | APPEND or REPLACE | REPLACE           | No       | صالح فقط عند تحديث سجل موجود مع image_uris.<br/>APPEND: يُلحق بالصور الموجودة.<br/>REPLACE: يستبدل الصور الموجودة (الافتراضي).                                                               |
-    
-**Note:**
+| image_uris_update_mode | Update Mode       | append or REPLACE | REPLACE           | No       | صالح فقط عند تحديث سجل موجود مع image_uris.<br/>append: يُلحق بالصور الموجودة.<br/>REPLACE: يستبدل الصور الموجودة (الافتراضي).                                                               |
+| expected_update_time | آخر تحديث | Unix (ms) | 1633036800000 | لا | `/feelings` → `updateTime` |
+| expected_revision | إصدار المحتوى والارتباط | نص | r1 | لا | `/feelings` → `revision` |
+| expected_image_revision | إصدار قائمة المرفقات | نص | r2 | لا | `/feelings` → `imageRevision` |
+| remove_image_uris | إزالة الصور | URI | content://… | لا | `/feelings` → `attachments` |
 
-1. إذا قُدّم معامل `id`، تحاول الدالة تحديث سجل المشاعر المقابل. يُرمى استثناء إذا لم يُعثر على سجل مطابق.
-2. إذا لم يُقدَّم `id` لكن `content` موجود، تنشئ الدالة سجل مشاعر جديد.
+تحقق أولًا من أن `capabilities` في `/info` تتضمن الميزة التالية `feeling.edit_fields`. تعيد عمليات الإنشاء والتعديل والحذف `id`. يتطلب تغيير `relate_type` إرسال `relate_id`. لفك الارتباط استخدم `relate_type=2&relate_id=0`. لاستخدام عنصر، أرسل معرّف المنتج في المتجر. `type` → `relate_type`, `relateId` → `relate_id`, `usageCount` → `usage_count`.
+
+عند التعديل أو الحذف أرسل `id` والقيم المراد التحقق منها من `/feelings`. قد لا يتغير الطابع الزمني. للمحتوى والمرفقات إصداران مستقلان. أعد القراءة عند أي اختلاف. `error_code=invalid_parameter`, `error_message` → `feeling_revision_conflict`.
+
+تحقق أولًا من أن `capabilities` في `/info` تتضمن الميزة التالية `feeling.image_patch`. رمّز كل URI من `attachments` بترميز URL وكرّر المعامل لكل ظهور تريد إزالته. يمكن الجمع مع `append` دون الاستبدال.
+
+للتوافق مع الإصدارات القديمة استخدم `image_uris_update_mode=append` بأحرف صغيرة لإضافة الصور. عند إرسال `image_uris` يؤدي تحديد `REPLACE` أو إغفال الوضع إلى استبدال الصور. ترفض الإصدارات الجديدة الأوضاع المجهولة. إذا تعذّر حفظ الحذف المشروط بالإصدار (`database_error`) يبقى السجل والصور. وبعد الحذف الناجح تبقى الصور التي تستخدمها سجلات أخرى.
+
+`image_uris=…&image_uris_update_mode=unknown` → `invalid_parameter`
+
+`lifeup://api/feeling?id=1&relate_type=3&relate_id=42&usage_count=1&expected_revision=r1`
+
+`lifeup://api/feeling?id=1&expected_image_revision=r2&remove_image_uris=content%3A%2F%2Fexample.org%2Fimages%2F7`
 
 <br/>
 
@@ -1695,6 +1854,12 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 - شراء 5 نسخ من العنصر ذي المعرّف 1: [lifeup://api/purchase_item?id=1&purchase_quantity=5](lifeup://api/purchase_item?id=1&purchase_quantity=5)
 
 إذا كان للعنصر `purchase_limit` مُعدّاً و`limit_scope` يتضمن `purchase`، تفرض هذه الواجهة تلك القيود أيضاً.
+
+`/info` → `capabilities` → `item.purchase_preview`
+
+`/items` → `maxPurchaseNumber`, `purchaseLimitType`. يراعي التقدير الرصيد والائتمان والمخزون وقيود الشراء. لا يظهر نوع القيد إلا إذا خفّض الحد الأقصى أكثر. تحقّق من نتيجة الشراء الفعلية.
+
+عندما يحدد حدّ الملكية أقصى كمية للشراء، تعرض المعاينة `purchaseLimitType=30`. إذا تجاوز الشراء هذا الحد تكون النتيجة `result=6`.
 
 | Parameter         | Meaning          | Values                | Example       | Required | Notes                      |
 | ----------------- | ---------------- | --------------------- | ------------- | -------- | -------------------------- |
@@ -1785,13 +1950,22 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
   - هنا outputItems هي `[{"item_id": 295, "amount": 1}]`
 - حذف صيغة: [lifeup://api/synthesis_formula?id=1&delete=true](lifeup://api/synthesis_formula?id=1&delete=true)
 
+`/info` → `capabilities` → `synthesis_formula.metadata`
+
+عدّل القائمة والمواد والمنتجات والكميات كما في التطبيق. لا يؤثر نص API الاختياري في الكميات. تحتفظ الإصدارات الداعمة بالحقول غير المرسلة وتمسح النص عند إرسال سلسلة فارغة. تتطلب الإصدارات القديمة المصفوفتين وقد تمسح النص الموجود.
+
+- `lifeup://api/synthesis_formula?id=1&category=2`
+- `inputItems` / `input_items`, `outputItems` / `output_items` → `[{"itemId":1,"itemCount":2}]` = `[{"item_id":1,"amount":2}]`
+
 | Parameter   | Meaning        | Values                | Example                        | Required | Notes                          |
 | ----------- | -------------- | -------------------- | ------------------------------ | -------- | ------------------------------ |
 | id          | Formula ID     | number greater than 0 | 1                             | No       | Required for modify or delete  |
 | delete      | Delete flag    | true or false        | true                          | No       | Used only for deletion         |
-| inputItems  | Input items    | Item array, see below | [{"item_id":1,"amount":2}]     | Yes      | Required for create or modify  |
-| outputItems | Output items   | Item array, see below | [{"item_id":3,"amount":1}]     | Yes      | Required for create or modify  |
+| inputItems | Input items | Item array, see below | [{"item_id":1,"amount":2}] | No* | مطلوب عند الإنشاء فقط |
+| outputItems | Output items | Item array, see below | [{"item_id":3,"amount":1}] | No* | مطلوب عند الإنشاء فقط |
 | category    | Category ID    | number greater than 0 | 1                             | No       | Defaults to common category    |
+| name | اسم الوصفة | any text | Tea | No | `name=` |
+| desc | وصف الوصفة | any text | 🍵 | No | `desc=` |
 
 !> inputItems و outputItems مصفوفات JSON حيث يحتوي كل عنصر على حقول item_id و amount. يجب أن تكون جميع معرّفات العناصر موجودة وأن تكون الكميات أكبر من 0
 
@@ -1896,20 +2070,26 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 
 **اسم الدالة:** export_backup
 
-**الوصف:** إنشاء ملف نسخة احتياطية وإرجاع URI الخاص به (استدعاءات Content Provider فقط)
-
-!> يمكن استدعاء هذه الواجهة فقط عبر Content Provider؛ استدعاءات URL Scheme المباشرة غير مدعومة
+**الوصف:** عبر Content Provider فقط. ينشئ كل تصدير ملف ZIP مستقلًا ويمنح إذن القراءة للمستدعي الفعلي. لا يغيّر `callingPackage` المستلم. انسخ الملف فورًا.
 
 | Parameter      | Meaning        | Values          | Example | Required | Notes                                         |
 | ------------- | -------------- | --------------- | ------- | -------- | --------------------------------------------- |
 | withMedia     | Include media files | true or false | true    | No       | Whether to include media files (images, sound effects, etc.) in backup<br/>Defaults to true |
-| callingPackage| Caller package name | any text      | com.example.app | No | Package identifier for Content Provider calls |
+| includeAccountSensitiveInfo | تضمين بيانات الحساب الحساسة | boolean | false | لا | القيمة الافتراضية `true` |
+| includeEmojiImages | تضمين صور الرموز التعبيرية | boolean | true | لا | القيمة الافتراضية `false`, `withMedia=true` |
+
+تحقق أولًا من أن `capabilities` في `/info` تتضمن الميزة التالية `backup.options`. تُضمّن بيانات الحساب الحساسة افتراضيًا. لاستبعادها أرسل `false` صراحةً بأحرف صغيرة وتحقق من الخيارات المطبقة في الاستجابة. قد تتجاهل الإصدارات القديمة الخيارات الجديدة. استبعاد الوسائط يستبعد صور الرموز التعبيرية أيضًا.
+
+`lifeup://api/export_backup?withMedia=true&includeAccountSensitiveInfo=false&includeEmojiImages=true`
 
 **Response:**
 
 | Field          | Type   | Description          | Example                                       |
 | -------------- | ------ | -------------------- | --------------------------------------------- |
-| backup_file_uri | Text   | Backup file URI      | content://net.sarasarasa.lifeup.api/backup/file.zip |
+| backup_file_uri | Text | Backup file URI | content://net.sarasarasa.lifeup.provider/cache/LifeUpExport-123.zip |
+| withMedia | boolean | Include media files | true |
+| includeAccountSensitiveInfo | boolean | تضمين بيانات الحساب الحساسة | false |
+| includeEmojiImages | boolean | تضمين صور الرموز التعبيرية | true |
 
 <br/>
 
@@ -1966,6 +2146,19 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 
 #### 1. معاملات الإنجاز
 
+`/info` → `capabilities` → `achievement.condition_ids` / `achievement.secret_masked`
+
+أرسل قائمة الشروط كاملة عند التعديل. تحفظ المعرّفات الفريدة لهذا الإنجاز تقدّم الشروط التي لم يتغير تعريفها. تبدأ الشروط المعدّلة أو التي بلا معرّف من الصفر. أغفل القائمة للاحتفاظ بها أو أرسل مصفوفة فارغة لمسحها.
+
+- `/achievement_conditions/1` → `_ID` → `id`
+- `condition_ids=true` + `conditions_json` → `[{"id":12,"type":7,"target":1000000}]`
+- `id ≤ 0` / `id ∉ /achievement_conditions/1` → `invalid_parameter`
+
+`/achievements/{categoryId}` → `secret`, `secretMasked`, `color`, `skills`, `exp`, `coin`, `coinVariable`, `items`, `autoUseItem`, `writeFeeling`, `unclaimedCount`. تخفي الإنجازات السرية المقفلة المحتوى والمكافآت ولا تعيد الشروط. لا يلزم `manage_secret=true` للإنجاز السري المقفل إلا لحفظ الاسم `???` حرفيًا. تبقى القيم الأصلية مخفية.
+
+- `secretMasked=1` → `name="???"`, `progress=0`, `items=[]`, `unclaimedCount=0`
+- `secretMasked=1` + `name=???` → `secret_achievement_masked`
+
 | Parameter      | Meaning           | Values               | Example   | Required | Notes                           |
 | ------------- | ----------------- | -------------------- | --------- | -------- | ------------------------------- |
 | edit_id       | Achievement ID to edit | number greater than 0 | 1      | No       | Required when editing          |
@@ -1979,6 +2172,7 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | unlock_time   | Unlock time       | timestamp (milliseconds) | 1640995200000 | No | Only effective when already unlocked |
 | delete        | Delete flag       | true or false        | false     | No       |                                |
 | secret        | Hidden achievement| true or false        | false     | No       |                                |
+| manage_secret | تعديل المحتوى المخفي | true / false | true | No | `secret_achievement_masked` |
 | write_feeling | Record feelings   | true or false        | false     | No       |                                |
 | color         | Title color       | color string         | #66CCFF   | No       | # must be escaped as %23        |
 | auto_use_item | Auto use item     | true or false        | false     | No       |                                |
@@ -1989,6 +2183,7 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | item_amount   | Item quantity     | [1, 99]             | 1         | No       | Defaults to 1                   |
 | items         | Item rewards JSON | JSON text            | [{"item_id":1,"amount":2}] | No | Set multiple item rewards, see format below |
 | conditions_json| Unlock conditions JSON | JSON text      | [{"type":7,"target":1000000}] | No | Set unlock conditions, see format below |
+| condition_ids | التعديل بمعرّف الشرط | true / false | true | No | `conditions_json` |
 | coin         | Coin reward       | [0, 999999]      | 10         | No       | Amount of coins earned when unlocking the achievement |
 | coin_var     | Coin reward variation | integer              | 5          | No       | Variation range for coin rewards |
 | coin_set_type| How to set coin value | One of:<br/>absolute<br/>relative | absolute | No | absolute - ضبط العملات مباشرة على القيمة<br/>relative - إضافة/طرح من قيمة العملات الأصلية |
@@ -2052,25 +2247,27 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 
 ##### شروط الفتح (conditions_json)
 
+يحسب النوع `10` عدد مرات شراء عنصر محدد. يحسب `520` عدد المهام المختلفة المكتملة خلال اليوم، ويحسب `524` إجمالي مرات إكمال المهام في اليوم نفسه.
+
 ```json
 [
     {
-        "type": 7,           // Condition type (refer to table above)
-        "related_id": null,  // Related ID (required for some types)
-        "target": 1000000    // Target value
+        "type": 7,
+        "related_id": null,
+        "target": 1000000
     },
     {
-        "type": 10,          // Example: Purchase specific item
-        "related_id": 1,     // Item ID
-        "target": 5          // Purchase 5 times
+        "type": 10,
+        "related_id": 1,
+        "target": 5
     },
     {
-        "type": 520,         // Complete N distinct tasks daily
+        "type": 520,
         "related_id": null,
         "target": 5
     },
     {
-        "type": 524,         // Complete N task completions daily
+        "type": 524,
         "related_id": null,
         "target": 10
     }
@@ -2082,8 +2279,8 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 ```json
 [
     {
-        "item_id": 1,    // Item ID
-        "amount": 2      // Quantity
+        "item_id": 1,
+        "amount": 2
     },
     {
         "item_id": 2,
@@ -2108,11 +2305,18 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 - تعديل خبرة المهارة: [lifeup://api/skill?id=1&exp=100](lifeup://api/skill?id=1&exp=100)
 - حذف مهارة: [lifeup://api/skill?id=1&delete=true](lifeup://api/skill?id=1&delete=true)
 
+`/info` → `capabilities` → `skill.clear_desc` → `lifeup://api/skill?id=1&clear_desc=true`
+
+`/info` → `capabilities` → `skill.include_hidden` → `/skills?include_hidden=true`
+
+يشمل السمات المخفية ويستبعد المحذوفة. غيّر الحالة من 1 إلى 0 لإظهار السمة مجددًا. `lifeup://api/skill?id=1&status=0`
+
 | Parameter    | Meaning           | Values               | Example    | Required | Notes                           |
 | ----------- | ----------------- | -------------------- | ---------- | -------- | ------------------------------- |
 | id          | Skill ID          | number greater than 0 | 1         | No       | Required when editing           |
 | content     | Skill name        | any text             | Programming| No*      | Required for new skills         |
 | desc        | Description       | any text             | Coding ability | No    |                                |
+| clear_desc | مسح الوصف | true / false | true | No | يبقى الوصف عند إغفال النص أو تركه فارغًا. لا ترسل نصًا جديدًا عند المسح. (`desc`) |
 | icon        | Icon              | any text             | 💻         | No       | Can use emoji                   |
 | color       | Color             | color string         | #FF6B6B    | No       | # must be escaped as %23        |
 | type        | Type              | integer              | 0          | No       |                                |
@@ -2127,6 +2331,33 @@ gid: معرّف مجموعة العناصر. بالنسبة لنفس المهم�
 | Field  | Type    | Description    | Example | Notes                    |
 | ------ | ------- | -------------- | ------- | ------------------------ |
 | id     | Number  | Skill ID       | 1000    | ID of new or edited skill |
+
+<br/>
+
+### قواعد المستويات :id=level_define
+
+**اسم الدالة:** level_define
+
+**الوصف:** معاينة قواعد المستويات أو التبديل بينها أو استبدالها
+
+`/info` → `capabilities` → `level_define.source` → `lifeup://api/level_define?query=true&source=custom`
+
+| Parameter | Meaning | Example |
+| --- | --- | --- |
+| query | للقراءة فقط. أغفل المصدر لقراءة القواعد النشطة. | true |
+| source | `query=true` → `custom` / `builtin` | custom |
+| custom | التبديل بين القواعد المخصصة والمدمجة. | `true` / `false` |
+| levels | يحفظ القواعد المخصصة ويفعّلها بالأولوية على خيار التبديل. تبدأ النطاقات من 1 دون تداخل. تستخدم الفجوات تكلفة النطاق السابق. املأ الفجوات قبل الإرسال إلى الإصدارات القديمة. استخدم عددًا صحيحًا موجبًا لنقاط الخبرة لكل مستوى وأنشئ من 1 إلى 10,000 مستوى. | `[{"levelStart":1,"levelEnd":10,"perLevelExp":100}]` |
+
+يعيد ما إذا كانت القواعد المطلوبة مخصصة وما إذا كانت القواعد المخصصة نشطة والنطاقات بصيغة JSON.
+
+- `level_define` → `custom`, `activeCustom`, `levels`
+- `GET /level_defines?source=builtin` → `custom`, `activeCustom`, `levels`
+- ContentProvider → `active_custom`
+- `levelStart` / `level_start`, `levelEnd` / `level_end`, `perLevelExp` / `per_level_exp`
+- `source` → `invalid_parameter`
+- `levels` → `invalid_levels` / `invalid_level_row`
+- `error_code=database_error` — تعذّر حفظ القواعد المخصصة أو جدول المستويات. أُلغي التغييران معًا.
 
 <br/>
 
@@ -2194,6 +2425,12 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 | is_enable_material_you| Enable Material You| true or false  | true    | No       | تفعيل سمة Material You       |
 | restart_activities    | Restart interface | true or false   | true    | No       | تطبيق تغييرات الواجهة فوراً |
 | broadcast_event | LifeUp Labs broadcast events | true or false | true | No | مغلق افتراضياً. نفس المفتاح في Settings → Labs |
+| exp_punishment_factor | معامل عقوبة نقاط الخبرة | float [0, 10] | 0.2 | No | القيمة الافتراضية 0.2 |
+| coin_punishment_factor | معامل عقوبة العملات | float [0, 10] | 0 | No | القيمة الافتراضية 0 |
+
+يتم التحقق من جميع المعاملات قبل الحفظ. يجب أن تكون العوامل أعدادًا منتهية. تُحفظ القيم الأقل من 0 على أنها 0، والقيم الأكبر من 10 على أنها 10.
+
+`lifeup://api/query?key=punishment` → `exp_factor`, `coin_factor`
 
 **Response:**
 
@@ -2216,13 +2453,31 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 
 | Parameter   | Meaning              | Type                                                         | Example | Required                                    | Notes                                                        |
 | ----------- | -------------------- | ------------------------------------------------------------ | ------- | ------------------------------------------- | ------------------------------------------------------------ |
-| key         | type of query        | Only one of the following values:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast | coin    | yes                                         | coin - عدد العملات الحالي<br/>atm - رصيد الصراف الآلي الحالي<br/>item - معلومات العنصر للـ `itemId` المحدد<br/>item_id_list - قائمة معرّفات العناصر حسب `categoryId`<br/>tomato - بيانات الطماطم<br/>task - معلومات المهمة (v1.101.0+)<br/>broadcast - مفتاح أحداث بث Labs (`{enabled}`) |
+| key         | type of query        | Only one of the following values:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities<br/>profile | coin    | yes                                         | coin - عدد العملات الحالي<br/>atm - رصيد الصراف الآلي الحالي<br/>item - معلومات العنصر للـ `itemId` المحدد<br/>item_id_list - قائمة معرّفات ا...
+| achievement_id | معرّف الإنجاز | عدد صحيح | 12 | فقط عند `key=achievement` | > 0 |
 | item_id     | the id of the item   | a number greater than 0                                      | 1       | When the key is `item`, it must be provided |                                                              |
 | category_id | the Shop category id | Number greater than or equal to 0                            | 0       | no*                                         | مطلوب فقط عندما يكون key هو `item_id_list`، ويمثل معرّف القائمة المراد استعلامها. |
 | task_id / taskId | Task ID          | Number greater than 0                                        | 1       | When key is `task`, one of three* is required | معرّف المهمة المستعلَم عنها |
 | task_gid / taskGid / task_group_id / taskGroupId | Task group ID | Number greater than 0 | 1 | When key is `task`, one of three* is required | معرّف مجموعة المهام المستعلَم عنها |
 | task_name / taskName | Task name      | Any text                                                     | Study   | When key is `task`, one of three* is required | اسم المهمة (مطابقة تقريبية) |
 | withSubTasks | Include sub-tasks   | true or false                                                | true    | No                                          | متاح فقط عندما يكون key هو `task`؛ الافتراضي true |
+
+يمكن للعملاء المصرح لهم باستخدام ContentProvider معرفة ميزات الهاتف عبر `lifeup://api/query?key=capabilities`. يحتوي الحقل `capabilities` على مصفوفة JSON بصيغة نصية. عند استخدام Cloud، راجع `/info`.
+
+عند الحصول على إذن الوصول إلى ContentProvider، يُرجع `lifeup://api/query?key=profile` الحقل `profile_id`، وهو المعرّف الفريد (UUID) لملف الحفظ الحالي. يمكنك تمرير عدد صحيح موجب في `item_id` للحصول أيضًا على `item_name` و`item_created_at` (بالمللي ثانية منذ بداية توقيت Unix) عند توفرهما.
+
+`lifeup://api/query?key=achievement&achievement_id=12`
+
+- `achievement_id`, `name`, `desc`, `progress`, `status`, `unlocked_time`, `color`, `secret`, `secretMasked`, `unclaimedCount`, `exp`, `coin`, `coinVariable`, `items` (مصفوفة JSON كنص). عندما يكون الإنجاز السري مقفلًا، تكون قيمة `secretMasked=true`. لا تحفظ القيم البديلة مكان المحتوى الأصلي.
+- عندما يكون المحتوى ظاهرًا فقط — `skills` (مصفوفة JSON كنص), `autoUseItem`, `writeFeeling`.
+- `key=credit_limit` → `value`. `key=punishment` → `exp_factor`, `coin_factor`.
+
+**`key=task` (ContentProvider)** — تُرجع استعلامات المهام المصرّح بها أيضًا حقول التحرير التالية. عُدّ القيم الاختيارية الغائبة غير معروفة.
+
+- `taskType`, `currentCycle`, `isAutoStart`, `startAtDeadline`, `isTeamTask`, `isFrozen`, `importance`, `difficulty`, `autoUseItem`, `writeFeelings`.
+- `countProgressCurrent`, `countProgressTarget`, `isAffectShopReward`, `enableProportionalSettlement`, `expectedFocusMinutes`.
+- `reminderBeforeStartMillis`, `reminderBeforeDeadlineMillis`.
+- `repeatEndMode` (`COUNT`, `DATE`), `repeatEndBehavior` (`TERMINATE`, `FREEZE`), `repeatEndTargetCycleCount`, `repeatEndDateMillis`, `repeatEndInclusive`.
 
 **Return Value:**
 
@@ -2250,6 +2505,10 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 | disable_purchase | Whether to disable purchase     | true or false | true | yes |       |
 | purchase_limit   | Restriction rules               | JSON text | [{"limitType":0,"limitNumber":5}] | yes | قائمة القيود الحالية |
 | limit_scope      | Restriction scope               | purchase / use / both | use | yes | يُعاد كقيمة نصية API |
+| title_color_string | لون العنوان | string | #66CCFF | yes |  |
+| action_text | نص زر الاستخدام | string | "" | yes |  |
+| unlist | غير معروض في المتجر | boolean | false | yes |  |
+| disable_use | الاستخدام معطل | boolean | false | yes |  |
 
 عند استعلام item_id_list:
 
@@ -2307,6 +2566,27 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 - `items`: قائمة مكافآت العناصر
 - `order`: الترتيب
 - `autoUseItem`: ما إذا كان سيتم استخدام العنصر تلقائياً
+
+> [!NOTE]
+> تصف الجداول أعلاه `query` لـ **URL Scheme Activity** و**extras البث**؛ **ولا** تتضمن `effects` أو `background` لتجنب تسريب عناوين الصور المحلية. القراءة عبر Content Provider المصرّح به وCloud وMCP مع `detail=true` في القسم أدناه.
+
+### قراءة مصرّح بها: `effects` وخلفية المهمة :id=authorized-read-effects-background
+
+يتطلب App **v1.109.6+** وCloud/SDK محدّثين.
+
+**`effects` (سلعة):** Content Provider المصرّح (`query`، `key=item`) وCloud `GET /items` يعيدان `[{type,info}]` (سلسلة JSON في Provider؛ مصفوفة في Cloud). غياب/`null` = **غير متاح** (ليس `[]`). `[]` = بلا تأثيرات استخدام. الحذف عند الكتابة = إبقاء؛ المصفوفة الصريحة تستبدل. `disable_use=true` أولوية.
+
+**`background` (مهمة):** فقط `query` `key=task` المصرّح و`/tasks` (لا `/history`)؛ خلفية مخصّصة للمهمة. غياب المفتاح = غير مُصدَّر/غير معروف — **ليس** دليلاً على عدم وجود خلفية في App.
+
+**`schemeFrequency`:** في قراءات المهمة المصرّح بها و`/tasks` (تكرار للكتابة؛ إبينغهاوس `-3`؛ قد يبقى `frequency` القديم `1`).
+
+**الصور:** `content://` محلي عبر Cloud `GET /files/{encodeURIComponent(uri)}`. `Authorization` لـ Cloud فقط. لا تُلصق عناوين القراءة ولا `iconUrl`/`backgroundUrl` (MCP `detail=true`) في كتابة `item`/`edit_task`.
+
+**الخصوصية:** عناوين URL المقروءة (مثل `info` للتأثير) قد تحتوي معاملات خاصة؛ لا تشاركها ولا تجلبها تلقائياً في بيئات غير موثوقة.
+
+**تحرير:** المكافآت بـ `amount` (القراءة `itemCount`)؛ رفض معرّفات سلع غير موجودة ومجموعات غير صالحة؛ المصفوفات الفارغة الصريحة تُفرّغ. العد: `target_times` موجباً.
+
+
 
 <br/>
 

@@ -5,7 +5,7 @@
 </p>
 
 > [!NOTE]
-> **LifeUp v1.106.0** ve **LifeUp Cloud v3.0.0** sürümlerini kademeli olarak yayınlıyoruz. Platform inceleme süreleri değişkenlik gösterdiğinden, bu belge App'ler genel kullanıma sunulmadan önce güncellenmiş olabilir; gerçek yayın tarihi burada gördüğünüzden daha geç olabilir.
+> **Geliştiriciler için** — Bağlı telefon ve LifeUp Cloud ile hangi özelliklerin kullanılabildiğini görmek için [`GET /info`](/guide/api-reference?id=get-info) yanıtındaki `data.capabilities` listesini kontrol edin. Gereken özellik listede yoksa mevcut değeri koruyun. Desteği sınamak için asla veri yazmayın.
 
 LifeUp Cloud, LifeUp'ın temel API araç setlerinden biridir. Telefonunuzu bir **API köprüsüne** dönüştürür: LifeUp'ı **bilgisayarınızdan veya diğer cihazlardan** kontrol edin, **özel entegrasyonlar** (masaüstü, web, otomasyon betikleri) oluşturun veya **yapay zekâ ajanları** ile eşleştirin.
 

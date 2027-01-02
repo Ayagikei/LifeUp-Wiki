@@ -1,28 +1,64 @@
 <h1 align="center" padding="100">Local Network (API) Desktop Client 🖥</h1>
 
-<p align="center">
- <img src="guide/_media/api/desktop.png" />
-</p>
-
-We built a lightweight desktop client for LifeUp based on LifeUp APIs. It supports Windows, Linux, and macOS.
+Manage tasks, journal entries and shop items from your phone on Windows, Linux or macOS. The desktop client connects to LifeUp Cloud over your local network.
 
 **It is not a standalone app.** It reads your LifeUp offline data from your phone through API access.
 
-<br/>
-
-## Features
+## LifeUp Desktop 2.0 preview :id=desktop_preview
 
 > [!NOTE]
-> The current version is mainly a technical preview of API capabilities. It focuses on core browsing operations and does not cover every in-app feature.
+> **2.0 is still in development and hasn’t been released.** The focus timer works offline. Reading and syncing data requires a connection to your paired phone. On older versions, use your phone to remove repeat end conditions.
 
-- Fully open source. You can customize UI and implement your own features.
-- Current basic capabilities:
-  - Query task list and complete tasks
-  - Query attribute list and levels
-  - Query item list and buy items
-  - Query feelings and view full-size images on desktop
-  - Export feelings to Markdown files
-  - Add tasks (not all in-app options are covered yet)
+In **Settings → Language**, follow the system or choose one of 14 languages. Restart Desktop to apply the change.
+
+Swipe or scroll sideways. Click an image to zoom.
+
+<link rel="stylesheet" href="../_media/screenshots/desktop-2/gallery.css">
+
+<div class="desktop-gallery" tabindex="0" style="--previous:'Previous slide';--next:'Next slide'">
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/tasks.png" alt="See your lists, tasks, deadlines and rewards together on the home screen.">
+    <figcaption>See your lists, tasks, deadlines and rewards together on the home screen.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/steam-use.png" alt="Review the effects before using your Steam voucher.">
+    <figcaption>Review the effects before using your Steam voucher.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/steam-editor.png" alt="Pair Steam with a 30-minute countdown.">
+    <figcaption>Pair Steam with a 30-minute countdown.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/feeling.png" alt="Open a feeling’s details to copy or share it as a card.">
+    <figcaption>Open a feeling’s details to copy or share it as a card.</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/en/connection.png" alt="If Auto Connect fails, enter the service IP shown in LifeUp Cloud.">
+    <figcaption>If Auto Connect fails, enter the service IP shown in LifeUp Cloud.</figcaption>
+  </figure>
+</div>
+
+<small>Steam™ (Valve) — <a href="https://fontawesome.com/icons/steam?f=brands">Font Awesome Free 6.7.2</a> / Fonticons, Inc. / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> / SVG → PNG, #173e61</small>
+
+### Use a voucher to start Steam :id=desktop_effects
+
+Create a Steam voucher in the Shop, set a price and buy one. If you only want Steam to open on your computer, leave the phone’s URL effect unset.
+
+1. In **Inventory**, click **Use** on the voucher. This opens a confirmation window without spending it.
+2. Under **Desktop effects**, click **Add effect**. Choose the action to open an app, then select the Steam installation on this computer.
+3. Add a countdown and enter `30` minutes. Use the arrows to change the order. **Test** runs that action for real without spending the voucher.
+4. Click **Save**. Review the quantity and effects, then click **Use**. Once your phone confirms the item was used, your computer opens Steam and starts the countdown. When time is up, you hear a sound and see a reminder. The game stays open.
+
+Keep Desktop running until the countdown ends. This timer is separate from Pomodoro on your phone. You can also configure actions in the Shop purchase window. A purchase alone never runs them. Using several vouchers together runs the actions once.
+
+> [!NOTE]
+> Settings stay on this computer and are tied to a particular save and item. Update LifeUp and LifeUp Cloud to versions that support profile checks. Older versions still work for basic features. Using a voucher on your phone or on another computer does not launch anything here. **Phone effects still run**, so avoid configuring the same URL on both devices.
+
+For a study voucher, open a local app, an HTTP(S) page, a supported app link such as an Obsidian note, or a file or folder. You can also show a custom message, run a macOS Shortcut or send an HTTP POST to a local loopback webhook.
+
+### After a task :id=desktop_activity
+
+Check your attribute levels, browse the Shop or buy an item. In **Feelings**, open a photo at full size or export entries to Markdown. If your data won’t load, check that both devices are on the same Wi-Fi and the LifeUp Cloud service is running.
 
 <br/>
 
@@ -174,7 +210,7 @@ After editing, restart the app and test again.
 
 ## Contribution
 
-The SDK, LifeUp Cloud, and LifeUp Desktop are all open source.
+LifeUp Desktop’s source is available under [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE), not standard MIT. Review its terms before modifying or redistributing the code. Fonts, icons and other assets have separate terms.
 
 Source code:
 

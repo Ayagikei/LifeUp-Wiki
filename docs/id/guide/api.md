@@ -3,15 +3,15 @@
 <p align="center">Ciptakan kemungkinan tanpa batas! </p>
 
 > [!NOTE]
-> Kami sedang meluncurkan **LifeUp v1.106.0** dan **LifeUp Cloud v3.0.0** secara bertahap. Karena jadwal tinjauan platform bervariasi, dokumentasi ini mungkin diperbarui sebelum App tersedia secara luas; tanggal rilis aktual bisa lebih lambat dari yang tampil di sini.
+> **2026-12-31** Perubahan ini sedang dikembangkan di cabang LifeUp 1.109.6 dan LifeUp Cloud 4.0.0. Ketersediaan bergantung pada saluran distribusi. Periksa dahulu larik string `capabilities` dari `GET /info`. Jika versi lama tidak mencantumkan suatu fitur, pertahankan nilai awal. Jangan menguji dengan menulis data. Periksa lagi setelah berganti ponsel atau menyambung kembali.
 
 ?> Pada versi v1.90, `LifeUp` telah membuka berbagai antarmuka fungsional, dan integrasi aplikasi eksternal apa pun disambut baik. <br/>App ini juga menyediakan efek "URL" untuk Item Toko, sehingga pengguna dapat langsung menggunakan komoditas untuk memanggil aplikasi eksternal atau antarmuka `LifeUp`. <br/>Fitur-fitur ini memberi `LifeUp` Anda kemungkinan tanpa batas, tetapi juga memerlukan sedikit pemahaman belajar dan kemampuan praktik.
 
-**Terakhir diperbarui: 2026/10/30**
+**Terakhir diperbarui: 2026/12/31**
 
-Parameter dan definisi API dalam dokumen ini berdasarkan versi **v1.107.3**.
+Parameter dan definisi API dalam dokumen ini berdasarkan versi **v1.109.6 (in development)**.
 
-Pastikan aplikasi Anda telah diperbarui ke **v1.107.3** sebelum menggunakan API terbaru.
+Pastikan aplikasi Anda telah diperbarui ke **v1.109.6 (in development)** sebelum menggunakan API terbaru.
 
 Pembaruan dirilis secara bertahap melalui Google Play; jika Anda belum menerimanya, harap bersabar — pembaruan akan segera tiba.
 
@@ -282,8 +282,8 @@ Array JSON yang menentukan Hadiah Item, setiap Item berisi ID dan jumlah.
 ```json
 [
     {
-        "item_id": 1,    // Item ID
-        "amount": 2      // Quantity
+        "item_id": 1,
+        "amount": 2
     },
     {
         "item_id": 2,
@@ -294,12 +294,14 @@ Array JSON yang menentukan Hadiah Item, setiap Item berisi ID dan jumlah.
 
 #### 2. Achievement Unlock Condition Structure
 
+Tipe `7` memeriksa apakah saldo koin mencapai `target`. Tidak diperlukan objek terkait. Lihat tabel untuk tipe yang memerlukan `related_id`.
+
 ```json
 [
     {
-        "type": 7,           // Condition type
-        "related_id": null,  // Related ID (some types must provide)
-        "target": 1000000    // Target value
+        "type": 7,
+        "related_id": null,
+        "target": 1000000
     }
 ]
 ```
@@ -361,13 +363,15 @@ Array JSON yang menentukan Hadiah Item, setiap Item berisi ID dan jumlah.
 
 #### 4. Item Effect Structure
 
+Efek `2` memberikan koin. Contoh ini memberikan 100 hingga 200 koin.
+
 ```json
 [
     {
-        "type": 2,           // Effect type
-        "info": {            // Effect parameters, different for different types
-            "min": 100,      // Minimum value (used for gold rewards, etc.)
-            "max": 200       // Maximum value (used for gold rewards, etc.)
+        "type": 2,
+        "info": {
+            "min": 100,
+            "max": 200
         }
     }
 ]
@@ -604,12 +608,27 @@ Efek buka Kotak Jarahan:
 **Contoh:**
 [lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin](lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin)
 
+`lifeup://api/add_task?todo=Yoga&frequency=1&deadline=1924992000000&reminder_before_deadline_ms=600000&repeat_end_mode=0&repeat_target_times=3&repeat_end_behavior=1`
+
+`task.auto_rewards` — Atur satu atau kedua opsi ke `true` untuk menghitung hadiah dari nilai akhir `importance` dan `difficulty`. XP juga bergantung pada jumlah atribut tersedia yang dipilih di `skills`, tanpa menghitung duplikat. Hanya hasil perhitungan yang disimpan. Jika opsi dihilangkan atau bernilai `false`, aturan angka biasa tetap berlaku.
+
+Jika atribut 2 tersedia, permintaan ini menyimpan 70 koin dan 390 XP.
+
+`lifeup://api/add_task?todo=Study&importance=4&difficulty=2&skills=2&auto_coin=true&auto_exp=true`
+
+`/info` → `capabilities` — Periksa dukungan fitur terlebih dahulu. Versi lama mungkin mengabaikan parameter baru tetapi tetap menerapkan perubahan lain.
+
+- Pilih satu saja di antara `remind_time`, dua pengingat relatif dan penghapusan pengingat. Pengingat relatif membutuhkan waktu acuan terkait. 0 berarti tepat pada waktu itu.
+- Mode eksplisit memilih nilai positif yang sesuai. Jika tidak ada mode, penambahan mengutamakan tanggal yang diberikan dan penyuntingan mengutamakan hitungan positif. Angka 0 saja tidak menghapus aturan. Secara bawaan, pengulangan berhenti dengan menyertakan waktu akhir.
+
 | Parameter         | Arti             | Nilai                | Contoh   | Wajib | Catatan                           |
 | ---------------- | ------------------- | -------------------- | --------- | -------- | ------------------------------- |
 | todo             | Konten Tugas        | teks apa pun             | Write diary | Ya     |                                |
 | notes            | Catatan               | teks apa pun             | Notes      | Tidak       | Default kosong               |
 | coin             | Hadiah koin         | number >= 0         | 10         | Tidak       | Default 0, tunduk pada batas sistem                   |
 | coin_var         | Varians Hadiah koin| number >= 0          | 1          | Tidak       | Default 0; jika >0, Hadiah acak antara [coin, coin+coin_var] |
+| auto_coin | Hitung koin sekali | `true`, `false` | true | Tidak | Mengganti `coin` dan mengatur `coin_var` ke 0. |
+| auto_exp | Hitung XP sekali | `true`, `false` | true | Tidak | Mengganti `exp`. Tanpa atribut yang valid, hasilnya 0 XP. |
 | exp              | Hadiah Poin Pengalaman   | number >= 0          | 100        | Tidak       | Default 0, tunduk pada batas sistem                   |
 | skills           | Skill ID           | array angka > 0 | 1          | Tidak       | Mendukung array (mis., &skills=1&skills=2) |
 | category         | List ID             | number >= 0          | 0          | Tidak       | Default 0 (daftar default); smart list tidak diizinkan |
@@ -627,6 +646,8 @@ Efek buka Kotak Jarahan:
 | start_time       | Waktu mulai          | timestamp (milidetik) | 1640995200000 | Tidak | Waktu mulai Tugas              |
 | auto_use_item    | Otomatis gunakan Item Hadiah| true atau false      | false      | Tidak       | Otomatis menggunakan Hadiah saat selesai |
 | remind_time      | Waktu pengingat       | timestamp (milidetik) | 1640995200000 | Tidak | Waktu pengingat Tugas          |
+| reminder_before_start_ms | Pengingat sebelum mulai | ≥ 0 ms | 0 | Tidak | `task.relative_reminder` |
+| reminder_before_deadline_ms | Pengingat sebelum tenggat | ≥ 0 ms | 600000 | Tidak | `task.relative_reminder` |
 | pin              | Sematkan Tugas            | true atau false       | false      | Tidak       | Menyematkan Tugas di atas                |
 | words            | Teks Hadiah penyelesaian | teks apa pun         | Great job! | Tidak       | Teks motivasi yang ditampilkan saat Tugas selesai |
 | frozen           | Status bekukan       | true atau false       | false      | Tidak       | Default false              |
@@ -647,6 +668,7 @@ Efek buka Kotak Jarahan:
 | repeat_target_times | Hitungan akhir pengulangan | number > 0 | 3 | Tidak | Digunakan jika repeat_end_mode=0 (atau disimpulkan dari keberadaan field ini); jangan bingung dengan target_times (v1.102.0+) |
 | repeat_end_date | Tanggal akhir pengulangan | timestamp (milidetik) | 1640995200000 | Tidak | Digunakan jika repeat_end_mode=1 (atau disimpulkan dari keberadaan field ini) (v1.102.0+) |
 | repeat_end_behavior | Perilaku akhir pengulangan | 0 atau 1 | 0 | Tidak | 0 - Mengakhiri Tugas setelah kondisi akhir tercapai<br/>1 - Membekukan Tugas setelah kondisi akhir tercapai (v1.102.0+) |
+| repeat_end_inclusive | Sertakan waktu akhir | `true` / `false` | true | Tidak | `repeat_end_mode=1`<br/>`task.repeat_end_mode` |
 
 **Respons:**
 
@@ -687,6 +709,14 @@ Cara memperoleh id adalah membuka "Developer Mode" di halaman "Labs", lalu melih
 | count_set_type           | Cara menetapkan nilai hitungan         | Salah satu dari berikut:<br/>absolute<br/>relative        | absolute  | Tidak       | Default relative<br/>absolute - Setel target langsung ke nilai<br/>relative - Tambah atau kurangi berdasarkan nilai asli |
 | count_force_sum_up       | Paksa penjumlahan Hadiah Tugas hitung  | true atau false                                          | true      | Tidak       |                                                                                                    |
 | reward_factor            | Faktor Hadiah                      | Angka floating point lebih besar dari 0                   | 1.1       | Tidak       | Tidak berlaku untuk Tugas hitung<br/>Faktor Hadiah memengaruhi jumlah Poin Pengalaman dan koin (bukan jumlah barang) |
+
+`/info` → `capabilities` → `complete.freeze`. Saat tugas berulang lokal biasa mencapai batas, `repeat_end_behavior=1` membuat dan membekukan tugas berikutnya. Angka 0 menghentikan pengulangan.
+
+`lifeup://api/complete?gid=1&ui=false`
+
+Penyelesaian sinkron dengan `ui=false` mengembalikan `id` dan `operation=complete`. Ini mencakup tugas hitungan yang selesai, tetapi tidak mencakup pembaruan progres saja. Jika pengulangan berikutnya dibuat, respons juga menyertakan `next_task_id` dan status pembekuannya `next_frozen`.
+
+Tugas penalti ditinggalkan dan mengembalikan `id`, `operation=give_up` dan `desc`.
 
 **Perhatian:**
 
@@ -803,6 +833,25 @@ Cara memperoleh id adalah membuka "Developer Mode" di halaman "Labs", lalu melih
 **Contoh:**
 [lifeup://api/edit_task?id=1&todo=Modified task content&notes=notes&coin=10&exp=20&skills=1&skills=2&category=0](lifeup://api/edit_task?id=1&todo=Modified task content&notes=notes&coin=10&exp=20&skills=1&skills=2&category=0)
 
+`lifeup://api/edit_task?id=1&auto_start=true&clear_reminder=true`
+
+`task.auto_rewards` — Atur satu atau kedua opsi ke `true` untuk menghitung hadiah dari nilai akhir `importance` dan `difficulty`. XP juga bergantung pada jumlah atribut tersedia yang dipilih di `skills`, tanpa menghitung duplikat. Hanya hasil perhitungan yang disimpan. Jika opsi dihilangkan atau bernilai `false`, aturan angka biasa tetap berlaku.
+
+Perubahan ini hanya menghitung ulang koin. Kirim lagi opsi tersebut untuk menghitung ulang pada perubahan berikutnya.
+
+`lifeup://api/edit_task?id=1&difficulty=3&auto_coin=true`
+
+Untuk pengulangan bulanan atau tahunan, tanggal baru berlaku pada siklus berikutnya. Akhir bulan tetap mengikuti hari terakhir bulan tersebut.
+
+`/info` → `capabilities` — Periksa dukungan fitur terlebih dahulu. Versi lama mungkin mengabaikan parameter baru tetapi tetap menerapkan perubahan lain.
+
+- Pilih satu saja di antara `remind_time`, dua pengingat relatif dan penghapusan pengingat. Pengingat relatif membutuhkan waktu acuan terkait. 0 berarti tepat pada waktu itu.
+- Mode eksplisit memilih nilai positif yang sesuai. Jika tidak ada mode, penambahan mengutamakan tanggal yang diberikan dan penyuntingan mengutamakan hitungan positif. Angka 0 saja tidak menghapus aturan. Hitungan tidak boleh kurang dari siklus saat ini. Perilaku dan penyertaan batas tetap sama jika tidak diberikan. Secara bawaan pengulangan berhenti dengan menyertakan batas.
+- Gunakan angka yang valid dan `true` atau `false` untuk opsi. Misalnya, `repeat_target_times=abc` menghasilkan `invalid_parameter`. Judul dan hadiah dalam permintaan yang sama tetap seperti semula.
+- `task.edit_fields` — Bidang yang tidak diberikan tetap sama. `skills=` menghapus atribut dan `items=[]` menghapus hadiah barang. Mengubah target hitungan atau hadiah dapat mereset progres dan menarik kembali hadiah yang sudah diberikan. Jika perubahan target hitungan atau atribut mereset perhitungan proporsional, pengalaman yang sudah diberikan dikurangi dari atribut semula.
+- Untuk tugas yang belum selesai dan tidak dibekukan, pengingat dijadwalkan pada waktu yang dihitung ulang saat disimpan. Menghapus tenggat menonaktifkan pengingat tenggat sebelumnya.
+- Untuk tugas lokal yang dimulai pada hari tenggat, perubahan `deadline` menghitung ulang waktu mulai dan pengingat relatif. Hanya `start_time` atau `auto_start=true` yang secara eksplisit mengubah mode mulai.
+
 | Parameter           | Arti              | Nilai                | Contoh   | Wajib | Catatan                           |
 | ------------------ | -------------------- | -------------------- | --------- | -------- | ------------------------------- |
 | id                 | Task ID              | angka lebih besar dari 0 | 1        | Tidak*      | Salah satu id, gid, atau name wajib |
@@ -812,6 +861,8 @@ Cara memperoleh id adalah membuka "Developer Mode" di halaman "Labs", lalu melih
 | notes              | Catatan                | teks apa pun             | Note content| Tidak      |                                |
 | coin               | Hadiah koin          | number >= 0         | 10        | Tidak       | Koin diperoleh saat selesai, tunduk pada batas sistem    |
 | coin_var           | Varians koin        | angka lebih besar dari 0 | 1        | Tidak       | Hadiah acak antara [coin, coin+coin_var] |
+| auto_coin | Hitung koin sekali | `true`, `false` | true | Tidak | Mengganti `coin` dan mengatur `coin_var` ke 0. |
+| auto_exp | Hitung XP sekali | `true`, `false` | true | Tidak | Mengganti `exp`. Tanpa atribut yang valid, hasilnya 0 XP. |
 | exp                | Hadiah Poin Pengalaman    | number >= 0          | 20        | Tidak       | Poin Pengalaman diperoleh, tunduk pada batas sistem        |
 | skills             | Skill ID            | array angka lebih besar dari 0 | 1 | Tidak    | Mendukung array (mis., &skills=1&skills=2) |
 | category           | List ID              | angka lebih besar dari atau sama dengan 0 | 0 | Tidak  | 0 untuk daftar default, smart list tidak didukung |
@@ -822,12 +873,17 @@ Cara memperoleh id adalah membuka "Developer Mode" di halaman "Labs", lalu melih
 | deadline           | Tanggal jatuh tempo             | timestamp (milidetik) | 1640995200000 | Tidak |                               |
 | no_deadline        | Tanpa jatuh tempo          | true/false         | true     | Tidak       | v1.104.0+; hanya valid untuk Tugas berulang. Meneruskan `&no_deadline=true` menghapus waktu jatuh tempo spesifik |
 | remind_time        | Waktu pengingat        | timestamp (milidetik) | 1640995200000 | Tidak |                               |
+| reminder_before_start_ms | Pengingat sebelum mulai | ≥ 0 ms | 0 | Tidak | `task.relative_reminder` |
+| reminder_before_deadline_ms | Pengingat sebelum tenggat | ≥ 0 ms | 600000 | Tidak | `task.relative_reminder` |
+| clear_reminder | Hapus pengingat | `true` / `false` | true | Tidak | `remind_time=null` mempertahankan pengingat.<br/>`edit_task.clear_reminder` |
+| auto_start | Pulihkan waktu mulai otomatis | `true` / `false` | true | Tidak | Hanya tugas lokal tanpa Ebbinghaus. Tidak bisa digabungkan dengan `start_time`<br/>`edit_task.auto_start` |
+| clear_background | Hapus latar belakang | `true` / `false` | true | Tidak | Tidak bisa digabungkan dengan `background_url`, `background_alpha`, `enable_outline`, `use_light_remark_text_color`<br/>`edit_task.clear_background` |
 | start_time         | Waktu mulai           | timestamp (milidetik) | 1640995200000 | Tidak |                               |
 | color              | Warna tag            | string warna         | #66CCFF   | Tidak       | # harus di-escape sebagai %23        |
 | background_url     | URL gambar latar | alamat URL web      | http://example.com/bg.jpg | Tidak |                         |
 | background_alpha   | Opasitas latar   | floating point antara [0, 1] | 0.5 | Tidak   |                                |
-| enable_outline     | Aktifkan outline teks  | true atau false       | false      | Tidak       | Hanya valid dengan background_url, menambahkan outline pada teks agar lebih mudah dibaca |
-| use_light_remark_text_color | Gunakan teks terang untuk catatan | true atau false | false | Tidak | Hanya valid dengan background_url, menggunakan warna terang untuk teks catatan |
+| enable_outline | Aktifkan outline teks | true atau false | false | Tidak | Gaya latar belakang yang ada bisa diubah secara terpisah |
+| use_light_remark_text_color | Gunakan teks terang untuk catatan | true atau false | false | Tidak | Gaya latar belakang yang ada bisa diubah secara terpisah |
 | item_id            | Item ID              | angka lebih besar dari 0 | 1        | Tidak*      | Diperlukan item_id atau item_name |
 | item_name          | Item name            | teks apa pun             | Treasure  | Tidak*      | Diperlukan item_id atau item_name |
 | item_amount        | Jumlah Item          | [1, 99]             | 1         | Tidak       | Default 1                   |
@@ -845,9 +901,12 @@ Cara memperoleh id adalah membuka "Developer Mode" di halaman "Labs", lalu melih
 | is_affect_shop_reward | Memengaruhi Hadiah Toko | true/false      | false    | Tidak       | Hanya valid jika task_type adalah 1 (Tugas hitung), apakah memengaruhi perhitungan Hadiah Item |
 | enable_proportional_settlement | Aktifkan penyelesaian proporsional | true/false | false | Tidak | v1.104.0+; hanya valid jika task_type adalah 1 (Tugas hitung). Untuk Tugas hitung yang ada, parameter ini dapat diteruskan saja untuk mengaktifkan atau menonaktifkan penyelesaian proporsional; mengubah pengaturan ini atau konfigurasi Hadiah dapat mereset atau memutar balik progres yang sudah diselesaikan menurut aturan App |
 | expected_focus_minutes | Menit Fokus yang diharapkan | number > 0 | 25 | Tidak | Hanya valid jika task_type adalah 4 (Tugas berwaktu); default 25 (v1.102.0+) |
-| repeat_target_times | Hitungan akhir pengulangan | number > 0 | 3 | Tidak | Hanya valid untuk Tugas berulang (frequency bukan 0 / -1); jika repeat_target_times dan repeat_end_date keduanya disediakan, repeat_target_times diutamakan (v1.102.0+) |
+| repeat_end_mode | Mode akhir pengulangan | 0 atau 1 | 0 | Tidak | 0 → `repeat_target_times`, 1 → `repeat_end_date`. `task.repeat_end_mode` |
+| repeat_target_times | Hitungan akhir pengulangan | number > 0 | 3 | Tidak | `repeat_end_mode=0`, ≥ `current_cycle` (v1.102.0+) |
 | repeat_end_date | Tanggal akhir pengulangan | timestamp (milidetik) | 1640995200000 | Tidak | Hanya valid untuk Tugas berulang (frequency bukan 0 / -1) (v1.102.0+) |
 | repeat_end_behavior | Perilaku akhir pengulangan | 0 atau 1 | 0 | Tidak | 0 - Mengakhiri Tugas setelah kondisi akhir tercapai<br/>1 - Membekukan Tugas setelah kondisi akhir tercapai (v1.102.0+) |
+| repeat_end_inclusive | Sertakan waktu akhir | `true` / `false` | true | Tidak | `repeat_end_mode=1`<br/>`task.repeat_end_mode` |
+| clear_repeat_end | Hapus batas pengulangan | `true` / `false` | true | Tidak | Hanya tugas lokal tanpa Ebbinghaus. Batas hanya bisa dihapus untuk tugas yang belum selesai. Tidak bisa digabungkan dengan `repeat_target_times`, `repeat_end_*`<br/>`edit_task.clear_repeat_end` |
 | coin_set_type     | Cara menetapkan nilai koin | Salah satu dari:<br/>absolute<br/>relative | absolute | Tidak | absolute - setel koin langsung ke nilai<br/>relative - tambah/kurangi dari nilai koin asli |
 | exp_set_type      | Cara menetapkan nilai exp | Salah satu dari:<br/>absolute<br/>relative | absolute | Tidak | absolute - setel exp langsung ke nilai<br/>relative - tambah/kurangi dari nilai exp asli |
 
@@ -857,6 +916,16 @@ Cara memperoleh id adalah membuka "Developer Mode" di halaman "Labs", lalu melih
 | --------- | ------- | ---------------- | ------- | ---------------- |
 | task_id   | Number  | Task ID          | 1000    |                  |
 | task_gid  | Number  | Task group ID    | 1000    |                  |
+| current_cycle | Number | Siklus saat ini | 2 |  |
+| repeat_end_enabled | `true` / `false` | Batas aktif | true |  |
+| repeat_end_mode | Number | Mode akhir pengulangan | 0 | `repeat_end_enabled=true` |
+| repeat_end_behavior | Number | Perilaku akhir pengulangan | 1 | `repeat_end_enabled=true` |
+| repeat_end_inclusive | `true` / `false` | Sertakan waktu akhir | true | `repeat_end_enabled=true` |
+| repeat_target_times | Number | Hitungan akhir pengulangan | 3 | `repeat_end_mode=0` |
+| repeat_end_date | Number | Tanggal akhir pengulangan | 1924992000000 | `repeat_end_mode=1` |
+| auto_start | `true` / `false` | Mulai otomatis | true |  |
+| reminder_enabled | `true` / `false` | Pengingat disetel | true |  |
+| background_enabled | `true` / `false` | Latar belakang khusus aktif | false |  |
 
 <br/>
 
@@ -866,7 +935,7 @@ Cara memperoleh id adalah membuka "Developer Mode" di halaman "Labs", lalu melih
 
 **Nama metode:** task_template
 
-**Deskripsi:** CRUD untuk templat Tugas.
+**Deskripsi:** Kelola templat, pratinjau tugas atau buat tugas dari templat.
 
 **Contoh:**
 
@@ -877,13 +946,26 @@ Cara memperoleh id adalah membuka "Developer Mode" di halaman "Labs", lalu melih
 - Perbarui nama templat: `lifeup://api/task_template?method=update&id=1&name=NewName`
 - Perbarui konten templat dari Tugas: `lifeup://api/task_template?method=update&id=1&from_task_id=1`
 - Hapus templat: `lifeup://api/task_template?method=delete&id=1`
+- Ubah bidang tertentu (`task_template.patch`) → `lifeup://api/task_template?method=update&id=1&importance=3`
+- Pratinjau (`task_template.preview`) → `lifeup://api/task_template?method=preview&id=1`
+- Buat tugas (`task_template.apply`) → `lifeup://api/task_template?method=apply&id=1`
+
+`/info` → `capabilities` — Periksa dukungan fitur terlebih dahulu. Versi lama mungkin mengabaikan parameter baru tetapi tetap menerapkan perubahan lain.
+
+`method=update` dapat mengganti nama templat, mengganti isinya dari tugas atau memperbarui hanya bidang berikut → `todo`, `notes`, `words`, `category`, `category_id`, `importance`, `difficulty`, `exp`, `coin`, `coin_var`, `frequency`, `weekdays`. Jangan gabungkan perubahan sebagian dengan `from_task_id` atau `from_task_gid`. `todo` tidak boleh kosong, hadiah tidak boleh negatif dan `weekdays` mengikuti aturan `edit_task`.
+
+Pratinjau menggunakan zona waktu dan pengaturan bawaan ponsel tanpa menyimpan tugas. Hanya bidang waktu yang berlaku yang dikembalikan. Setiap penerapan membuat tugas baru dengan subtugas yang belum selesai.
+
+Pratinjau menampilkan jumlah yang dihitung ponsel, termasuk hadiah otomatis. Templat sekali dan tanpa batas (`frequency=0` dan `frequency=-1`) menyimpan target dan perilaku akhir pengulangan dalam keadaan tidak aktif.
+
+Menghapus tenggat dapat menyisakan jeda pengingat yang tersimpan. Sampai tenggat ditetapkan kembali, pengingat ini tidak muncul di pratinjau dan tidak dijadwalkan saat templat diterapkan. Pembuatan atau penyuntingan tugas secara langsung menolak `reminder_before_deadline_ms` tanpa tenggat.
 
 | Parameter | Arti | Nilai | Contoh | Wajib | Catatan |
 | --------- | ------- | ----- | ------- | -------- | ----- |
-| method | Operasi | list / get / create / update / delete | list | Ya | - |
-| id | Template id | number > 0 | 1 | Tidak* | Wajib untuk get/update/delete; alias: template_id |
+| method | Operasi | list / get / create / update / delete / preview / apply | list | Ya | - |
+| id | Template id | number > 0 | 1 | Tidak* | Wajib untuk get/update/delete/preview/apply (`template_id`) |
 | template_id | Template id | number > 0 | 1 | Tidak* | Alias id |
-| name | Nama templat | text | MyTemplate | Tidak* | Wajib untuk create; wajib untuk update jika tidak menggunakan from_task_id/from_task_gid |
+| name | Nama templat | text | MyTemplate | Tidak* | Wajib untuk create, opsional untuk update |
 | from_task_id | Buat dari task id | number > 0 | 1 | Tidak | Untuk create/update |
 | from_task_gid | Buat dari task group id | number > 0 | 1 | Tidak | Untuk create/update |
 | todo | Konten Tugas | text | Write diary | Tidak* | Wajib untuk create jika tidak menggunakan from_task_id/from_task_gid |
@@ -923,6 +1005,17 @@ Cara memperoleh id adalah membuka "Developer Mode" di halaman "Labs", lalu melih
 | id | template id | number | Untuk get/create/update/delete |
 | name | nama templat | text | Untuk get/create/update |
 | success | apakah berhasil | true / false | Untuk create/update/delete |
+| todo | Konten Tugas | text | `method=preview` |
+| notes | Catatan | text | `method=preview` |
+| time_zone | Zona waktu ponsel | text | `method=preview` |
+| subtask_count | Jumlah subtugas | number | `method=preview` |
+| coin | Koin dasar | Long | `method=preview` |
+| coin_var | Variasi tambahan | Long | `method=preview` |
+| start_time | Waktu mulai | number (ms) | `method=preview` |
+| deadline | Waktu jatuh tempo | number (ms) | `method=preview` |
+| remind_time | Waktu pengingat | number (ms) | `method=preview` |
+| task_id | Task ID | number | `method=apply` |
+| task_gid | Task group ID | number | `method=apply` |
 
 <br/>
 
@@ -1116,11 +1209,21 @@ Contoh, filter berdasarkan product item id 1: `lifeup://api/goto?page=synthesis&
 
 **Contoh:** [lifeup://api/add_item?name=Take a 10-minute break&desc=Go and take a short break!&price=10&action_text=rest&icon=☕](lifeup://api/add_item?name=Take a 10-minute break&desc=Go and take a short break!&price=10&action_text=rest&icon=☕)
 
+`/info` → `capabilities` → `item.upload_media`
+
+Gunakan URI unggahan Cloud LifeUp dengan izin baca. Gambar harus dapat didekode dan suara harus memiliki trek audio. Untuk suara yang sudah ada, gunakan nama berkas tanpa jalur.
+
+- `icon` / `set_icon` → `content://net.lifeupapp.lifeup.http.fileprovider/temp_files/icon.png` (jpg, jpeg, png, webp, gif)
+- `effects` → `[{"type":16,"info":{"uri":"content://net.lifeupapp.lifeup.http.fileprovider/temp_files/bell.mp3"}}]` (mp3, ogg, m4a, flac, wav, aac)
+- `effects` → `[{"type":16,"info":{"file_name":"bell.mp3"}}]`
+
+`purchase_limit` → `[{"limitType":0,"limitNumber":5}]`. Satu aturan yang tidak valid membatalkan seluruh perubahan. Tentukan jenis setiap aturan dan jumlah untuk batas kuantitas. → `invalid_parameter`
+
 | Parameter        | Arti                | Nilai               | Contoh       | Wajib | Catatan                           |
 | --------------- | --------------------- | -------------------- | ------------- | -------- | ------------------------------- |
 | name            | Nama Item             | any text             | 10 minute break | Ya    |                                 |
 | desc            | Deskripsi           | any text             | Take a break  | Tidak       |                                 |
-| icon            | Ikon                  | emoji, http(s) URL, or built-in sample name | ☕ | Tidak | Disimpan sebagai `emoji_*.webp`, `lifeup_sample_*`, atau URL. Emoji pada nama tidak mengatur ikon. |
+| icon | Ikon | emoji, http(s) URL, or built-in sample name / `content://…` | ☕ | Tidak | Disimpan sebagai `emoji_*.webp`, `lifeup_sample_*`, atau URL. Emoji pada nama tidak mengatur ikon. |
 | price           | Harga                 | [0, 999999]         | 10            | Tidak       | Default 0                    |
 | stock_number    | Jumlah stok        | [-1, 99999]         | -1            | Tidak       | -1 berarti tak terbatas              |
 | action_text     | Teks tombol aksi    | any text             | rest          | Tidak       |                                 |
@@ -1141,7 +1244,8 @@ Contoh, filter berdasarkan product item id 1: `lifeup://api/goto?page=synthesis&
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | item_id  | Number  | ID Item        | 1000    | ID Item yang dibuat   |
 
-!> Parameter effects akan menimpa disable_use. Jika Anda set effects untuk menandai Item tidak dapat digunakan, disable_use diabaikan.
+> [!NOTE]
+> Pada satu permintaan `item`, jika `disable_use` dan `effects` dikirim bersamaan, **`disable_use=true` yang menang** dan memaksa tidak dapat digunakan. Pada `add_item`, hindari menonaktifkan dua kali.
 
 <br/>
 
@@ -1159,13 +1263,31 @@ Contoh, filter berdasarkan product item id 1: `lifeup://api/goto?page=synthesis&
 - Ubah effects: [lifeup://api/item?effects=%5B%7B%22type%22%3A2%2C%22info%22%3A%7B%22min%22%3A100%2C%22max%22%3A200%7D%7D%5D&id=1](lifeup://api/item?effects=%5B%7B%22type%22%3A2%2C%22info%22%3A%7B%22min%22%3A100%2C%22max%22%3A200%7D%7D%5D&id=1)
   - Konten terdekode parameter effects: `[{"type":2,"info":{"min":100,"max":200}}]`
 
+`/info` → `capabilities` → `item.upload_media`
+
+Gunakan URI unggahan Cloud LifeUp dengan izin baca. Gambar harus dapat didekode dan suara harus memiliki trek audio. Untuk suara yang sudah ada, gunakan nama berkas tanpa jalur.
+
+- `icon` / `set_icon` → `content://net.lifeupapp.lifeup.http.fileprovider/temp_files/icon.png` (jpg, jpeg, png, webp, gif)
+- `effects` → `[{"type":16,"info":{"uri":"content://net.lifeupapp.lifeup.http.fileprovider/temp_files/bell.mp3"}}]` (mp3, ogg, m4a, flac, wav, aac)
+- `effects` → `[{"type":16,"info":{"file_name":"bell.mp3"}}]`
+
+`purchase_limit` → `[{"limitType":0,"limitNumber":5}]`. Satu aturan yang tidak valid membatalkan seluruh perubahan. Tentukan jenis setiap aturan dan jumlah untuk batas kuantitas. → `invalid_parameter`
+
+`/info` → `capabilities` → `item.clear_desc` → `lifeup://api/item?id=1&clear_desc=true`
+
+`/info` → `capabilities` → `item.inventory` / `item.relist`
+
+- `/items?inventory=true` → `ownNumber > 0`. Menampilkan barang yang dimiliki, termasuk yang ditarik dari toko.
+- `lifeup://api/item?id=1&relist=true` → `/items?id=1` → `unlist=0`
+
 | Parameter         | Arti             | Nilai               | Contoh   | Wajib | Catatan                           |
 | ---------------- | ------------------- | -------------------- | --------- | -------- | ------------------------------- |
 | id               | ID Item             | number greater than 0| 1         | Tidak*      | id atau name wajib disediakan      |
 | name             | Nama Item           | any text             | Treasure  | Tidak*      | Untuk pencarian fuzzy, bukan penggantian nama  |
 | set_name         | Setel nama            | any text             | Treasure  | Tidak       | Tidak boleh kosong                 |
 | set_desc         | Setel deskripsi     | any text             | Get gift  | Tidak       |                                |
-| set_icon         | Setel ikon            | emoji, http(s) URL, or built-in sample name | ☕ | Tidak | Sama seperti `icon`. Nilai tidak didukung mengembalikan `unsupported_parameter`. |
+| clear_desc | Hapus deskripsi | true / false | true | Tidak | Jika teks tidak dikirim atau kosong, deskripsi tetap ada. Jangan kirim teks baru saat menghapus. (`set_desc`) |
+| set_icon | Setel ikon | emoji, http(s) URL, or built-in sample name / `content://…` | ☕ | Tidak | Sama seperti `icon`. Nilai tidak didukung mengembalikan `unsupported_parameter`. |
 | set_price        | Sesuaikan harga        | integer              | 1         | Tidak       |                                |
 | set_price_type   | Metode penyesuaian harga | absolute or relative | relative  | Tidak       | absolute-set langsung<br/>relative-tambah/kurang |
 | own_number       | Sesuaikan jumlah kepemilikan| integer             | 1         | Tidak       | Mendukung negatif dengan relative |
@@ -1177,11 +1299,12 @@ Contoh, filter berdasarkan product item id 1: `lifeup://api/goto?page=synthesis&
 | action_text      | Teks tombol gunakan     | any text             | Use       | Tidak       |                                |
 | title_color_string| Warna judul        | color string         | #66CCFF   | Tidak       | # harus di-escape sebagai %23<br/>Nilai kosong mengembalikan default |
 | effects          | Efek penggunaan         | JSON text            | Lihat [Item Effects Structure](#4-item-effects-structure) | Tidak | Setel efek penggunaan Item |
-| purchase_limit   | Aturan pembatasan   | JSON text            | Lihat [Purchase Limit Structure](#3-purchase-limit-structure) | Tidak | Kirim `null` untuk menghapus semua pembatasan |
+| purchase_limit | Aturan pembatasan | JSON text | Lihat [Purchase Limit Structure](#3-purchase-limit-structure) | Tidak | `null` / `[]` → `[]` |
 | limit_scope      | Cakupan pembatasan   | purchase / use / both | purchase | Tidak | Hanya diperbarui saat field ini disediakan; dihapus otomatis saat `purchase_limit` kosong |
 | category_id      | ID Kategori         | number >= 0          | 1         | Tidak       | 0 untuk kategori default         |
 | order            | Urutan tampilan       | integer              | 1         | Tidak       | Posisi dalam kategori           |
 | unlist           | Hapus dari Toko    | true or false        | false     | Tidak       | Default false              |
+| relist | Jual kembali | true / false | true | Tidak | Hanya untuk barang yang ditarik dari toko dan masih dimiliki. Sertakan ID saja bersama opsi ini. |
 
 !> Parameter id atau name harus disediakan untuk menemukan Item yang akan diubah
 
@@ -1280,6 +1403,8 @@ Contoh, filter berdasarkan product item id 1: `lifeup://api/goto?page=synthesis&
 | id        | ID Item     | a number greater than 0 | 1        | Tidak*      | Untuk mendapatkan ID Item, lihat bagian "Basic Knowledge - LifeUp Data ID" |
 | name      | Nama Item   | Any text                | coin_box | Tidak*      | Untuk ID tidak diketahui; melakukan pencarian fuzzy Item      |
 | use_times | Jumlah penggunaan | a number greater than 0 | 1        | Tidak       | Default 1 kali<br/>Untuk Item biasa atau membuka kotak, sesuai dengan jumlah Item<br/>Untuk Item Sintesis sederhana, nilai ini sesuai dengan "jumlah sintesis" bukan jumlah Item yang dikonsumsi |
+
+Mode terlindungi `use_item` (pratinjau) memerlukan `item.profile_guard` dan hanya dapat dipanggil melalui ContentProvider dengan izin akses. Gunakan `guarded_item_id` sebagai pengganti `id` atau `name`, lalu sertakan `expected_profile_id` dan `expected_item_created_at`. Kirim ketiga parameter tersebut masing-masing tepat satu kali. Jika data tidak cocok, panggilan ditolak dengan `profile_mismatch` atau `item_mismatch` sebelum barang digunakan. Pastikan respons berisi `api_result: true` dan `result=0`, serta nilai `profile_id` dan `item_created_at` sesuai dengan yang diharapkan. Penggunaan biasa tidak berubah.
 
 **Balik:**
 
@@ -1380,6 +1505,11 @@ sesi timer yang sama dengan UI App; tidak langsung menambahkan catatan Pomodoro 
 | task_gid | ID grup Tugas | positive integer | tidak | Dapat digabung dengan `task_name` untuk mempersempit pencocokan. |
 | task_name | Nama Tugas | text | tidak | Pencocokan exact diutamakan, dengan fuzzy matching sebagai fallback. |
 | clear_task | Hapus Tugas timer | `true` or `false` | tidak | `true` tidak dapat digabung dengan locator Tugas. |
+| expected_session_id | Sesi tujuan | Teks | Tidak | `action=status` → `countdown_session_id` / `count_up_session_id` |
+
+Periksa dahulu apakah `capabilities` di `/info` memuat `pomodoro.expected_session_id`. Baca ID sesi mode tujuan dengan `action=status`. Gunakan `idle` jika tidak ada sesi. Hilangkan parameter untuk melewati pemeriksaan. ID lama mengembalikan status terkini dan `applied=false` tanpa perubahan. `skip` memeriksa hitung mundur dan `select_task` menggunakan mode saat ini secara default.
+
+`lifeup://api/pomodoro_timer?action=pause&mode=count_up&expected_session_id=up-1659322800000`
 
 `select_task` memerlukan locator Tugas atau `clear_task=true`. `start` dapat menyertakan parameter
 pemilihan Tugas yang sama. Parameter durasi kustom tidak didukung: hitung mundur menggunakan
@@ -1415,7 +1545,8 @@ tetap disimpan sebagai ditinggalkan tetapi tidak memberikan tomat.
 | countdown_state | Status hitung mundur kanonik | `running`, `paused`, or `stopped` |
 | countdown_phase | Fase siklus hitung mundur | `idle`, `running`, `paused`, `completing`, `completed`, or `cancelled` |
 | countdown_stage | Tahap hitung mundur kanonik | `work`, `short_break`, or `long_break` |
-| countdown_session_id | ID sesi hitung mundur kanonik | text or null |
+| countdown_session_id | ID sesi hitung mundur kanonik | Teks / `null`<br/>`countdown_state=stopped` + (`null` / HTTP `"null"`) → `expected_session_id=idle` |
+| count_up_session_id | ID sesi hitung maju | Teks / `idle` |
 | countdown_total_millis | Total durasi hitung mundur | milliseconds |
 | countdown_remaining_millis | Sisa durasi hitung mundur | milliseconds |
 | count_up_state | Status hitung maju kanonik | `running`, `paused`, or `stopped` |
@@ -1474,17 +1605,20 @@ latar belakang; saat itu terjadi, LifeUp tidak menerima panggilan API dan tidak 
 | end_time         | waktu akhir waktu            | timestamp               | 1659326400000 | tidak*      |       |
 | reward_tomatoes  | apakah memberi Hadiah tomat | true or false           | true          | tidak       | default false |
 | task_id          | task id                    | a number greater than 0 | 1             | tidak       |       |
-| task_gid         | task group id              | a number greater than 0 | 1             | tidak       |       |
-| task_name        | name                       | any text                | learning      | tidak       | pencarian fuzzy, hanya satu dari Tugas yang ditemukan |
+| task_gid         | task group id              | a number greater than 0 | 1             | tidak       | Tidak dapat digabungkan dengan `client_record_id` |
+| task_name        | name                       | any text                | learning      | tidak       | pencarian fuzzy, hanya satu dari Tugas yang ditemukan<br/> Tidak dapat digabungkan dengan `client_record_id` |
 | ui               | Tampilkan UI tomat Hadiah | true or false         | true          | tidak       | Diperkenalkan di v1.94.0, default true |
+| client_record_id | ID catatan klien | Teks | desk-42 | Tidak | `pomodoro.client_record_id` |
 
-**Perhatian:**
+Tanpa ID klien, jika hanya `start_time` atau `duration` yang dikirim, waktu akhir adalah sekarang. `end_time` saja tidak valid. `0 < start_time < end_time`, `30000 < duration ≤ end_time - start_time` (ms).
 
-1. Salah satu dari start_time, duration, end_time harus disediakan.
-2. Jika hanya duration, default end_time adalah waktu saat ini.
-3. end_time harus lebih besar dari start_time.
-4. duration minimal 30000 milidetik (30 detik).
-5. Jika start_time, duration, end_time semuanya disediakan, duration harus kurang dari atau sama dengan (end_time - start_time).
+Periksa dahulu apakah `capabilities` di `/info` memuat `pomodoro.client_record_id`. Gunakan ID yang tidak kosong dan setidaknya dua dari tiga waktu berupa bilangan bulat positif dalam ms. Tugas hanya dapat ditentukan dengan `task_id` yang valid. Jika awal, akhir, durasi, tugas, dan `reward_tomatoes` sama, percobaan ulang mengembalikan catatan asli dan `duplicate=true` tanpa hadiah tambahan. Perbedaan atau catatan yang dihapus menghasilkan `record_conflict`. `reward_tomatoes=true` / `false`.
+
+Permintaan identik dengan `client_record_id` yang sama mengembalikan hasil awal meski tugas kemudian dihapus. Catatan baru dengan tugas yang tidak ada atau telah dihapus menghasilkan `task_not_found`.
+
+`lifeup://api/add_pomodoro?client_record_id=desk-42&start_time=1659322800000&duration=1500000&task_id=101&reward_tomatoes=true`
+
+**Respons** `{"record_id":123,"task_id":101,"tomatoes":1,"duplicate":false}`. Tanpa tautan, `task_id=0`. `tomatoes` adalah jumlah tomat dalam catatan. `ui` hanya mengatur pemberitahuan.
 
 <br/>
 
@@ -1493,7 +1627,7 @@ latar belakang; saat itu terjadi, LifeUp tidak menerima panggilan API dan tidak 
 > Diperkenalkan di v1.94.0
 > **Nama metode:** edit_pomodoro
 
-**Deskripsi:** Edit catatan waktu Pomodoro yang ada atau tambahkan catatan baru jika `edit_item_id` yang valid disediakan.
+**Deskripsi:** Hanya catatan yang ada yang dapat diubah. Jika tidak ditemukan, hasilnya `entity_not_found`. Waktu dan tautan tugas yang tidak dikirim tetap sama.
 
 **Contoh:**
 
@@ -1505,28 +1639,31 @@ latar belakang; saat itu terjadi, LifeUp tidak menerima panggilan API dan tidak 
 | Parameter       | Arti                    | Tipe                  | Contoh       | Wajib | Catatan                                            |
 | --------------- | -------------------------- | --------------------- | ------------- | -------- | ------------------------------------------------ |
 | task_id         | ID Tugas                    | Number greater than 0 | 101           | Tidak       | Pengenal unik untuk Tugas                   |
-| task_gid        | ID grup Tugas              | Number greater than 0 | 5             | Tidak       | Jika disediakan, menimpa task_id                |
-| task_name       | Nama Tugas                  | Any text              | Study         | Tidak       | Harus disediakan jika task_id atau task_gid tidak ada   |
-| start_time      | Waktu mulai waktu          | Timestamp             | 1659322800000 | Tidak*      | Cari di Google untuk memahami apa itu timestamp     |
-| end_time        | Waktu akhir waktu            | Timestamp             | 1659326400000 | Tidak*      | -                                                |
-| duration        | Durasi Fokus             | Number (milliseconds) | 2700000       | Tidak*      | Minimal 30000 milidetik (30 detik) |
+| task_gid | ID grup Tugas | Number greater than 0 | 5 | Tidak |  |
+| task_name | Nama Tugas | Any text | Study | Tidak |  |
+| start_time | Waktu mulai waktu | Timestamp | 1659322800000 | Tidak | `0 < start_time < end_time` (ms) |
+| end_time | Waktu akhir waktu | Timestamp | 1659326400000 | Tidak |  |
+| duration | Durasi Fokus | Number (milliseconds) | 2700000 | Tidak | `30000 < duration ≤ end_time - start_time` (ms) |
 | reward_tomatoes | Apakah memberi Hadiah tomat | true or false         | true          | Tidak       | Default false                                 |
 | edit_item_id    | ID item yang diedit     | Number greater than 0 | 123           | Ya      | Menentukan ID catatan yang diedit                  |
 | ui              | Tampilkan UI Hadiah tomat | true or false         | true          | Tidak       |                                                  |
 | delete          | Hapus catatan          | true or false         | true          | Tidak       | v1.105.1+. Soft-delete catatan pomodoro (`isDel`), sama seperti App |
+| link_only | Ubah tautan tugas saja | boolean | true | Tidak | Bawaan `false` |
+| clear_task | Lepas tautan tugas | boolean | true | Tidak | Bawaan `false` |
 
-**Nilai balik:**
+Periksa dahulu apakah `capabilities` di `/info` memuat `pomodoro.link_only`. Dengan `link_only=true`, kirim `task_id` untuk beralih tugas atau abaikan untuk mempertahankan tautan. Gunakan `clear_task=true` tanpa `task_id` untuk melepas tautan. Keduanya mempertahankan durasi dan hadiah. Jangan sertakan parameter berikut. `duration`, `start_time`, `end_time`, `reward_tomatoes`, `task_gid`, `task_name`, `delete=true`.
 
-| Parameter | Arti                          | Tipe   | Contoh | Wajib | Catatan                    |
-| --------- | -------------------------------- | ------ | ------- | -------- | ------------------------ |
-| tomatoes  | Tomat diperoleh dari aksi ini | Number | 2       | Tidak       | Dikembalikan jika `ui` true |
+`reward_tomatoes=true` mengurangi hadiah sebelumnya, termasuk setengah tomat, lalu menghitung ulang hadiah dalam tomat utuh. `link_only=true` tidak mengubah hadiah.
 
-**Catatan:**
+`lifeup://api/edit_pomodoro?edit_item_id=123&link_only=true&task_id=101`
 
-1. Minimal satu dari `start_time`, `duration`, `end_time` harus disediakan.
-2. `end_time` harus lebih besar dari `start_time`.
-3. `duration` harus kurang dari atau sama dengan (`end_time` - `start_time`).
-4. Jika `edit_item_id` disediakan dan catatan yang sesuai ditemukan, catatan akan diedit; jika tidak, catatan baru dibuat berdasarkan parameter lain.
+`lifeup://api/edit_pomodoro?edit_item_id=123&clear_task=true`
+
+**Respons** Tanpa tautan, `task_id=0`. `tomatoes` adalah jumlah tomat dalam catatan. `ui` hanya mengatur pemberitahuan.
+
+- `edit_pomodoro` → `record_id`, `task_id`, `tomatoes`
+- `link_only=true` / `clear_task=true` → `record_id`, `task_id`
+- `delete=true` → `id`
 
 <br/>
 
@@ -1558,9 +1695,17 @@ latar belakang; saat itu terjadi, LifeUp tidak menerima panggilan API dan tidak 
 
 - Selesaikan atau klaim Pencapaian dengan id 1: [lifeup://api/complete_achievement?id=1](lifeup://api/complete_achievement?id=1)
 
+`/info` → `capabilities` → `achievement.claim_only` → `lifeup://api/complete_achievement?id=1&claim_only=true`
+
+Untuk mengklaim tanpa membuka kunci, gunakan `claim_only=true` hanya jika ponsel menyatakan dukungannya. Jika tidak, hindari panggilan ini karena versi lama bisa membuka pencapaian.
+
+> [!WARNING]
+> `error_code=claim_unconfirmed` — Status klaim gagal disimpan. Periksa dahulu apakah hadiah sudah diberikan. Jangan mencoba lagi secara otomatis.
+
 | Parameter | Arti        | Tipe                  | Contoh | Wajib | Catatan |
 | --------- | -------------- | --------------------- | ------- | -------- | ----- |
 | id        | achievement id | number greater than 0 | 1       | ya      |       |
+| claim_only | Hanya klaim | true / false | true | Tidak | Tidak membuka kunci. Mengembalikan nol jika terkunci atau tidak ada hadiah tertunda. Abaikan opsi ini untuk mengikuti aturan di bawah. |
 
 **Nilai kembali:**
 
@@ -1568,6 +1713,7 @@ latar belakang; saat itu terjadi, LifeUp tidak menerima panggilan API dan tidak 
 | ------ | ------ | ----------- | ------- | ----- |
 | id     | number | achievement ID | 1 | |
 | status | number | status setelah panggilan | 2 | `0` terkunci · `1` terbuka, Hadiah belum diklaim · `2` terbuka, Hadiah sudah diklaim |
+| claimedCount | number | Hadiah yang benar-benar diklaim | 0 | ≥ 0 |
 
 **Catatan:**
 
@@ -1628,7 +1774,7 @@ latar belakang; saat itu terjadi, LifeUp tidak menerima panggilan API dan tidak 
 
 **Contoh:**
 
-- Buat catatan Perasaan baru: [lifeup://api/feeling?content=Happy&time=1633036800](lifeup://api/feeling?content=Happy&time=1633036800)
+- Buat catatan Perasaan baru: [lifeup://api/feeling?content=Happy&time=1633036800000](lifeup://api/feeling?content=Happy&time=1633036800000)
 - Perbarui catatan Perasaan yang ada dan tandai sebagai favorit: [lifeup://api/feeling?id=1&is_favorite=true](lifeup://api/feeling?id=1&is_favorite=true)
 - Hapus Perasaan: [lifeup://api/feeling?id=1&delete=true](lifeup://api/feeling?id=1&delete=true)
 
@@ -1636,19 +1782,32 @@ latar belakang; saat itu terjadi, LifeUp tidak menerima panggilan API dan tidak 
 | -------------------- | ----------------- | ---------------------------------- | ----------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | id                   | ID Catatan Perasaan | Number greater than 0              | 1                 | Tidak       | Jika disediakan, metode mencoba memperbarui catatan tertentu. Wajib saat menghapus.                                                                                                                                                           |
 | content              | Konten           | Any text                           | Happy             | Tidak       | Digunakan untuk membuat catatan baru atau memperbarui konten catatan yang ada                                                                                                                                                                    |
-| time                 | Timestamp         | Unix timestamp                     | 1633036800        | Tidak       | Waktu catatan; default waktu saat ini                                                                                                                                                                                             |
+| time | Timestamp | Unix (ms) | 1633036800000 | Tidak | Waktu catatan; default waktu saat ini |
 | is_favorite          | Tanda favorit     | true or false                      | true              | Tidak       | Menandai catatan sebagai favorit atau tidak                                                                                                                                                                                                        |
 | delete               | Hapus            | true or false                      | true              | Tidak       | v1.105.1+. Menghapus Perasaan secara soft seperti di App (lampiran dihapus).                                                                                                                                                       |
 | relate_type          | Tipe relasi     | Number between 0 and 3             | 1                 | Tidak       | Menentukan tipe relasi yang terkait dengan catatan:<br/>0: Tugas<br/>1: Pencapaian kustom<br/>2: Tanpa relasi<br/>3: Penggunaan Item                                                                                                        |
-| relate_id            | ID terkait        | Number greater than 0              | 2                 | Tidak       | Menentukan ID elemen terkait:<br/>Saat relate_type adalah 0: mewakili task ID<br/>Saat relate_type adalah 1: mewakili achievement ID<br/>Saat relate_type adalah 3: mewakili item ID<br/>Saat relate_type adalah 2: tidak perlu ID                |
-| usage_count          | Jumlah penggunaan       | Integer greater than 1             | 1                 | Tidak       | Hanya valid saat relate_type adalah 3 (penggunaan Item); mencatat jumlah penggunaan Item.                                                                                                                                                          |
+| relate_id | ID terkait | ≥ 0 | 2 | Tidak | `relate_type=2` → `0` |
+| usage_count | Jumlah penggunaan | ≥ 1 | 1 | Tidak | Hanya valid saat relate_type adalah 3 (penggunaan Item); mencatat jumlah penggunaan Item. |
 | image_uris           | Image URIs        | List of URI strings                |                   | Tidak       | Mendukung URI file lokal (file://) atau gambar web jarak jauh (http/https). Mendukung array (mis., &image_uris=uri1&image_uris=uri2). |
-| image_uris_update_mode | Mode pembaruan       | APPEND or REPLACE | REPLACE           | Tidak       | Hanya valid saat memperbarui catatan yang ada dan menyediakan image_uris.<br/>APPEND: Menambahkan ke gambar yang ada.<br/>REPLACE: Mengganti gambar yang ada (default).                                                               |
-    
-**Catatan:**
+| image_uris_update_mode | Mode pembaruan       | append or REPLACE | REPLACE           | Tidak       | Hanya valid saat memperbarui catatan yang ada dan menyediakan image_uris.<br/>append: Menambahkan ke gambar yang ada.<br/>REPLACE: Mengganti gambar yang ada (default).                                                               |
+| expected_update_time | Pembaruan terakhir | Unix (ms) | 1633036800000 | Tidak | `/feelings` → `updateTime` |
+| expected_revision | Revisi isi dan tautan | Teks | r1 | Tidak | `/feelings` → `revision` |
+| expected_image_revision | Revisi daftar lampiran | Teks | r2 | Tidak | `/feelings` → `imageRevision` |
+| remove_image_uris | Hapus gambar | URI | content://… | Tidak | `/feelings` → `attachments` |
 
-1. Jika parameter `id` disediakan, metode mencoba memperbarui catatan Perasaan yang sesuai. Exception dilempar jika tidak ditemukan catatan yang cocok.
-2. Jika `id` tidak disediakan, tetapi `content` ada, metode akan membuat catatan Perasaan baru.
+Periksa dahulu apakah `capabilities` di `/info` memuat `feeling.edit_fields`. Pembuatan, perubahan, dan penghapusan mengembalikan `id`. Perubahan `relate_type` memerlukan `relate_id`. Lepas tautan dengan `relate_type=2&relate_id=0`. Untuk penggunaan barang, gunakan ID barang di toko. `type` → `relate_type`, `relateId` → `relate_id`, `usageCount` → `usage_count`.
+
+Saat mengubah atau menghapus, kirim `id` dan nilai dari `/feelings` yang ingin diperiksa. Stempel waktu mungkin tetap sama. Isi dan lampiran memiliki revisi terpisah. Jika ada perbedaan, baca kembali. `error_code=invalid_parameter`, `error_message` → `feeling_revision_conflict`.
+
+Periksa dahulu apakah `capabilities` di `/info` memuat `feeling.image_patch`. Enkode setiap URI dari `attachments` untuk URL dan ulangi parameter untuk tiap kemunculan yang ingin dihapus. Dapat digabungkan dengan `append`, tetapi tidak dengan penggantian.
+
+Untuk menambahkan gambar pada versi lama, gunakan `image_uris_update_mode=append` dengan huruf kecil. Dengan `image_uris`, memilih `REPLACE` atau menghilangkan mode akan mengganti gambar. Versi baru menolak mode yang tidak dikenal. Jika penghapusan dengan pemeriksaan revisi gagal disimpan (`database_error`), catatan dan gambar tetap ada. Gambar yang digunakan catatan lain tetap tersimpan setelah penghapusan.
+
+`image_uris=…&image_uris_update_mode=unknown` → `invalid_parameter`
+
+`lifeup://api/feeling?id=1&relate_type=3&relate_id=42&usage_count=1&expected_revision=r1`
+
+`lifeup://api/feeling?id=1&expected_image_revision=r2&remove_image_uris=content%3A%2F%2Fexample.org%2Fimages%2F7`
 
 <br/>
 
@@ -1694,6 +1853,12 @@ latar belakang; saat itu terjadi, LifeUp tidak menerima panggilan API dan tidak 
 - Beli 5 salinan Item dengan ID 1: [lifeup://api/purchase_item?id=1&purchase_quantity=5](lifeup://api/purchase_item?id=1&purchase_quantity=5)
 
 Jika Item memiliki `purchase_limit` yang dikonfigurasi dan `limit_scope` mencakup `purchase`, API ini juga akan menerapkan pembatasan tersebut.
+
+`/info` → `capabilities` → `item.purchase_preview`
+
+`/items` → `maxPurchaseNumber`, `purchaseLimitType`. Perkiraan memperhitungkan saldo, kredit, stok, dan batas pembelian. Jenis batas hanya muncul jika makin menurunkan jumlah maksimum. Periksa hasil pembelian sebenarnya.
+
+Jika batas kepemilikan menentukan jumlah maksimum, pratinjau mengembalikan `purchaseLimitType=30`. Pembelian yang melampaui batas mengembalikan `result=6`.
 
 | Parameter         | Arti          | Nilai                | Contoh       | Wajib | Catatan                      |
 | ----------------- | ---------------- | --------------------- | ------------- | -------- | -------------------------- |
@@ -1784,13 +1949,22 @@ Jika Item memiliki `purchase_limit` yang dikonfigurasi dan `limit_scope` mencaku
   - Di sini, outputItems adalah `[{"item_id": 295, "amount": 1}]`
 - Hapus formula: [lifeup://api/synthesis_formula?id=1&delete=true](lifeup://api/synthesis_formula?id=1&delete=true)
 
+`/info` → `capabilities` → `synthesis_formula.metadata`
+
+Edit daftar, bahan, hasil, dan jumlah seperti di aplikasi. Teks API opsional tidak memengaruhi jumlah. Versi yang mendukungnya mempertahankan kolom yang tidak dikirim dan menghapus teks dengan string kosong. Versi lama memerlukan kedua larik dan dapat menghapus teks lama.
+
+- `lifeup://api/synthesis_formula?id=1&category=2`
+- `inputItems` / `input_items`, `outputItems` / `output_items` → `[{"itemId":1,"itemCount":2}]` = `[{"item_id":1,"amount":2}]`
+
 | Parameter   | Arti        | Nilai                | Contoh                        | Wajib | Catatan                          |
 | ----------- | -------------- | -------------------- | ------------------------------ | -------- | ------------------------------ |
 | id          | Formula ID     | number greater than 0 | 1                             | Tidak       | Wajib untuk mengubah atau menghapus  |
 | delete      | Tanda hapus    | true or false        | true                          | Tidak       | Hanya digunakan untuk penghapusan         |
-| inputItems  | Item masukan    | Item array, see below | [{"item_id":1,"amount":2}]     | Ya      | Wajib untuk membuat atau mengubah  |
-| outputItems | Item keluaran   | Item array, see below | [{"item_id":3,"amount":1}]     | Ya      | Wajib untuk membuat atau mengubah  |
+| inputItems | Item masukan | Item array, see below | [{"item_id":1,"amount":2}] | Tidak* | Wajib hanya saat membuat |
+| outputItems | Item keluaran | Item array, see below | [{"item_id":3,"amount":1}] | Tidak* | Wajib hanya saat membuat |
 | category    | Category ID    | number greater than 0 | 1                             | Tidak       | Default kategori umum    |
+| name | Nama resep | any text | Tea | Tidak | `name=` |
+| desc | Deskripsi resep | any text | 🍵 | Tidak | `desc=` |
 
 !> inputItems dan outputItems adalah array JSON yang setiap elemennya berisi field item_id dan amount. Semua item ID harus ada dan amount harus lebih besar dari 0
 
@@ -1895,20 +2069,26 @@ Jika Item memiliki `purchase_limit` yang dikonfigurasi dan `limit_scope` mencaku
 
 **Nama metode:** export_backup
 
-**Deskripsi:** Membuat file cadangan dan mengembalikan URI-nya (hanya panggilan Content Provider)
-
-!> API ini hanya dapat dipanggil melalui Content Provider; panggilan URL Scheme langsung tidak didukung
+**Deskripsi:** Hanya melalui Content Provider. Setiap ekspor membuat ZIP terpisah dan memberikan akses baca kepada pemanggil sebenarnya. `callingPackage` tidak mengubah penerima. Segera salin berkas.
 
 | Parameter      | Arti        | Nilai          | Contoh | Wajib | Catatan                                         |
 | ------------- | -------------- | --------------- | ------- | -------- | --------------------------------------------- |
 | withMedia     | Sertakan file media | true or false | true    | Tidak       | Apakah menyertakan file media (gambar, efek suara, dll.) dalam cadangan<br/>Default true |
-| callingPackage| Nama paket pemanggil | any text      | com.example.app | Tidak | Pengenal paket untuk panggilan Content Provider |
+| includeAccountSensitiveInfo | Sertakan informasi akun sensitif | boolean | false | Tidak | Bawaan `true` |
+| includeEmojiImages | Sertakan gambar emoji | boolean | true | Tidak | Bawaan `false`, `withMedia=true` |
+
+Periksa dahulu apakah `capabilities` di `/info` memuat `backup.options`. Informasi akun sensitif disertakan secara default. Untuk mengecualikannya, kirim `false` dengan huruf kecil dan periksa opsi yang diterapkan dalam respons. Versi lama mungkin mengabaikan opsi baru. Mengecualikan media juga mengecualikan gambar emoji.
+
+`lifeup://api/export_backup?withMedia=true&includeAccountSensitiveInfo=false&includeEmojiImages=true`
 
 **Respons:**
 
 | Field          | Tipe   | Deskripsi          | Contoh                                       |
 | -------------- | ------ | -------------------- | --------------------------------------------- |
-| backup_file_uri | Text   | URI file cadangan      | content://net.sarasarasa.lifeup.api/backup/file.zip |
+| backup_file_uri | Text | URI file cadangan | content://net.sarasarasa.lifeup.provider/cache/LifeUpExport-123.zip |
+| withMedia | boolean | Sertakan file media | true |
+| includeAccountSensitiveInfo | boolean | Sertakan informasi akun sensitif | false |
+| includeEmojiImages | boolean | Sertakan gambar emoji | true |
 
 <br/>
 
@@ -1965,6 +2145,19 @@ Jika Item memiliki `purchase_limit` yang dikonfigurasi dan `limit_scope` mencaku
 
 #### 1. Parameter Pencapaian
 
+`/info` → `capabilities` → `achievement.condition_ids` / `achievement.secret_masked`
+
+Kirim daftar lengkap saat mengedit. ID unik milik pencapaian ini mempertahankan progres jika definisinya tetap. Syarat yang berubah atau tanpa ID mulai dari nol. Abaikan daftar untuk mempertahankannya atau kirim larik kosong untuk menghapusnya.
+
+- `/achievement_conditions/1` → `_ID` → `id`
+- `condition_ids=true` + `conditions_json` → `[{"id":12,"type":7,"target":1000000}]`
+- `id ≤ 0` / `id ∉ /achievement_conditions/1` → `invalid_parameter`
+
+`/achievements/{categoryId}` → `secret`, `secretMasked`, `color`, `skills`, `exp`, `coin`, `coinVariable`, `items`, `autoUseItem`, `writeFeeling`, `unclaimedCount`. Pencapaian rahasia yang terkunci menyembunyikan konten dan hadiah serta tidak mengembalikan syarat. Untuk pencapaian rahasia yang terkunci, `manage_secret=true` hanya diperlukan untuk menyimpan nama persis `???`. Nilai asli tetap tersembunyi.
+
+- `secretMasked=1` → `name="???"`, `progress=0`, `items=[]`, `unclaimedCount=0`
+- `secretMasked=1` + `name=???` → `secret_achievement_masked`
+
 | Parameter      | Arti           | Nilai               | Contoh   | Wajib | Catatan                           |
 | ------------- | ----------------- | -------------------- | --------- | -------- | ------------------------------- |
 | edit_id       | Achievement ID untuk diedit | number greater than 0 | 1      | Tidak       | Wajib saat mengedit          |
@@ -1978,6 +2171,7 @@ Jika Item memiliki `purchase_limit` yang dikonfigurasi dan `limit_scope` mencaku
 | unlock_time   | Waktu buka       | timestamp (milliseconds) | 1640995200000 | Tidak | Hanya efektif jika sudah terbuka |
 | delete        | Tanda hapus       | true or false        | false     | Tidak       |                                |
 | secret        | Pencapaian tersembunyi| true or false        | false     | Tidak       |                                |
+| manage_secret | Edit konten tersembunyi | true / false | true | Tidak | `secret_achievement_masked` |
 | write_feeling | Catat Perasaan   | true or false        | false     | Tidak       |                                |
 | color         | Warna judul       | color string         | #66CCFF   | Tidak       | # harus di-escape sebagai %23        |
 | auto_use_item | Otomatis gunakan Item     | true or false        | false     | Tidak       |                                |
@@ -1988,6 +2182,7 @@ Jika Item memiliki `purchase_limit` yang dikonfigurasi dan `limit_scope` mencaku
 | item_amount   | Jumlah Item     | [1, 99]             | 1         | Tidak       | Default 1                   |
 | items         | JSON Hadiah Item | JSON text            | [{"item_id":1,"amount":2}] | Tidak | Setel beberapa Hadiah Item, lihat format di bawah |
 | conditions_json| JSON kondisi buka | JSON text      | [{"type":7,"target":1000000}] | Tidak | Setel kondisi buka, lihat format di bawah |
+| condition_ids | Edit berdasarkan ID syarat | true / false | true | Tidak | `conditions_json` |
 | coin         | Hadiah koin       | [0, 999999]      | 10         | Tidak       | Jumlah koin diperoleh saat membuka Pencapaian |
 | coin_var     | Variasi Hadiah koin | integer              | 5          | Tidak       | Rentang variasi untuk Hadiah koin |
 | coin_set_type| Cara menetapkan nilai koin | One of:<br/>absolute<br/>relative | absolute | Tidak | absolute - setel koin langsung ke nilai<br/>relative - tambah/kurangi dari nilai koin asli |
@@ -2051,25 +2246,27 @@ Subkategori menolak `icon_uri` (termasuk emoji) dengan `unsupported_parameter`. 
 
 ##### Kondisi Buka (conditions_json)
 
+Tipe `10` menghitung pembelian barang tertentu. `520` menghitung tugas berbeda yang selesai dalam sehari, sedangkan `524` menghitung seluruh penyelesaian pada hari itu.
+
 ```json
 [
     {
-        "type": 7,           // Condition type (refer to table above)
-        "related_id": null,  // Related ID (required for some types)
-        "target": 1000000    // Target value
+        "type": 7,
+        "related_id": null,
+        "target": 1000000
     },
     {
-        "type": 10,          // Example: Purchase specific item
-        "related_id": 1,     // Item ID
-        "target": 5          // Purchase 5 times
+        "type": 10,
+        "related_id": 1,
+        "target": 5
     },
     {
-        "type": 520,         // Complete N distinct tasks daily
+        "type": 520,
         "related_id": null,
         "target": 5
     },
     {
-        "type": 524,         // Complete N task completions daily
+        "type": 524,
         "related_id": null,
         "target": 10
     }
@@ -2081,8 +2278,8 @@ Subkategori menolak `icon_uri` (termasuk emoji) dengan `unsupported_parameter`. 
 ```json
 [
     {
-        "item_id": 1,    // Item ID
-        "amount": 2      // Quantity
+        "item_id": 1,
+        "amount": 2
     },
     {
         "item_id": 2,
@@ -2107,11 +2304,18 @@ Subkategori menolak `icon_uri` (termasuk emoji) dengan `unsupported_parameter`. 
 - Edit pengalaman Keterampilan: [lifeup://api/skill?id=1&exp=100](lifeup://api/skill?id=1&exp=100)
 - Hapus Keterampilan: [lifeup://api/skill?id=1&delete=true](lifeup://api/skill?id=1&delete=true)
 
+`/info` → `capabilities` → `skill.clear_desc` → `lifeup://api/skill?id=1&clear_desc=true`
+
+`/info` → `capabilities` → `skill.include_hidden` → `/skills?include_hidden=true`
+
+Menyertakan atribut tersembunyi kecuali yang dihapus. Ubah status dari 1 ke 0 untuk menampilkannya kembali. `lifeup://api/skill?id=1&status=0`
+
 | Parameter    | Arti           | Nilai               | Contoh    | Wajib | Catatan                           |
 | ----------- | ----------------- | -------------------- | ---------- | -------- | ------------------------------- |
 | id          | Skill ID          | number greater than 0 | 1         | Tidak       | Wajib saat mengedit           |
 | content     | Nama Keterampilan        | any text             | Programming| Tidak*      | Wajib untuk Keterampilan baru         |
 | desc        | Deskripsi       | any text             | Coding ability | Tidak    |                                |
+| clear_desc | Hapus deskripsi | true / false | true | Tidak | Jika teks tidak dikirim atau kosong, deskripsi tetap ada. Jangan kirim teks baru saat menghapus. (`desc`) |
 | icon        | Icon              | any text             | 💻         | Tidak       | Dapat menggunakan emoji                   |
 | color       | Warna             | color string         | #FF6B6B    | Tidak       | # harus di-escape sebagai %23        |
 | type        | Tipe              | integer              | 0          | Tidak       |                                |
@@ -2126,6 +2330,33 @@ Subkategori menolak `icon_uri` (termasuk emoji) dengan `unsupported_parameter`. 
 | Field  | Tipe    | Deskripsi    | Contoh | Catatan                    |
 | ------ | ------- | -------------- | ------- | ------------------------ |
 | id     | Number  | Skill ID       | 1000    | ID Keterampilan baru atau yang diedit |
+
+<br/>
+
+### Aturan level :id=level_define
+
+**Nama metode:** level_define
+
+**Deskripsi:** Pratinjau, pilih, atau ganti aturan level
+
+`/info` → `capabilities` → `level_define.source` → `lifeup://api/level_define?query=true&source=custom`
+
+| Parameter | Arti | Contoh |
+| --- | --- | --- |
+| query | Hanya baca. Abaikan sumber untuk membaca aturan aktif. | true |
+| source | `query=true` → `custom` / `builtin` | custom |
+| custom | Beralih antara aturan khusus dan bawaan. | `true` / `false` |
+| levels | Menyimpan dan mengaktifkan aturan khusus dengan mengesampingkan pilihan lainnya. Mulai dari 1 tanpa tumpang tindih. Celah memakai biaya EXP sebelumnya. Isi celah sebelum mengirim ke versi lama. Gunakan EXP bilangan bulat positif per level untuk menghasilkan 1 hingga 10.000 level. | `[{"levelStart":1,"levelEnd":10,"perLevelExp":100}]` |
+
+Mengembalikan penanda apakah aturan yang diminta merupakan aturan khusus, apakah aturan khusus aktif, serta rentang dalam JSON.
+
+- `level_define` → `custom`, `activeCustom`, `levels`
+- `GET /level_defines?source=builtin` → `custom`, `activeCustom`, `levels`
+- ContentProvider → `active_custom`
+- `levelStart` / `level_start`, `levelEnd` / `level_end`, `perLevelExp` / `per_level_exp`
+- `source` → `invalid_parameter`
+- `levels` → `invalid_levels` / `invalid_level_row`
+- `error_code=database_error` — Gagal menyimpan aturan khusus atau tabel level. Kedua perubahan dibatalkan.
 
 <br/>
 
@@ -2193,6 +2424,12 @@ Format node `sort_json`:
 | is_enable_material_you| Aktifkan Material You| true or false  | true    | Tidak       | Aktifkan tema Material You       |
 | restart_activities    | Restart antarmuka | true or false   | true    | Tidak       | Terapkan perubahan antarmuka segera |
 | broadcast_event | Peristiwa broadcast LifeUp Labs | true or false | true | Tidak | Default mati. Switch yang sama dengan Pengaturan → Labs |
+| exp_punishment_factor | Faktor penalti Poin Pengalaman | float [0, 10] | 0.2 | Tidak | Bawaan 0.2 |
+| coin_punishment_factor | Faktor penalti koin | float [0, 10] | 0 | Tidak | Bawaan 0 |
+
+Semua parameter diperiksa sebelum disimpan. Faktor harus berupa angka berhingga. Nilai di bawah 0 disimpan sebagai 0 dan nilai di atas 10 sebagai 10.
+
+`lifeup://api/query?key=punishment` → `exp_factor`, `coin_factor`
 
 **Respons:**
 
@@ -2215,13 +2452,31 @@ Format node `sort_json`:
 
 | Parameter   | Arti              | Tipe                                                         | Contoh | Wajib                                    | Catatan                                                        |
 | ----------- | -------------------- | ------------------------------------------------------------ | ------- | ------------------------------------------- | ------------------------------------------------------------ |
-| key         | jenis kueri        | Hanya salah satu nilai berikut:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast | coin    | ya                                         | coin - jumlah koin saat ini<br/>atm - saldo ATM saat ini<br/>item - Informasi Item untuk `itemId` yang ditentukan<br/>item_id_list - Daftar ID Item yang ditentukan oleh `categoryId`<br/>tomato - Data tomato<br/>task - Informasi Tugas (v1.101.0+)<br/>broadcast - Switch peristiwa broadcast Labs (`{enabled}`) |
+| key         | jenis kueri        | Hanya salah satu nilai berikut:<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities<br/>profile | coin    | ya                                         | coin - jumlah koin saat ini<br/>atm - saldo ATM saat ini<br/>item - Informasi Item untuk `itemId` yang ditentukan<br/>item_id_list - Daftar ID Item yang ditentukan oleh `catego...
+| achievement_id | ID pencapaian | bilangan bulat | 12 | Hanya untuk `key=achievement` | > 0 |
 | item_id     | id Item   | a number greater than 0                                      | 1       | Wajib jika key adalah `item` |                                                              |
 | category_id | id kategori Toko | Number greater than or equal to 0                            | 0       | tidak*                                         | Wajib hanya jika key adalah `item_id_list`, mewakili ID daftar yang akan dikueri. |
 | task_id / taskId | Task ID          | Number greater than 0                                        | 1       | Jika key adalah `task`, salah satu dari tiga* wajib | ID Tugas yang dikueri |
 | task_gid / taskGid / task_group_id / taskGroupId | Task group ID | Number greater than 0 | 1 | Jika key adalah `task`, salah satu dari tiga* wajib | ID grup Tugas yang dikueri |
 | task_name / taskName | Nama Tugas      | Any text                                                     | Study   | Jika key adalah `task`, salah satu dari tiga* wajib | Nama Tugas fuzzy-matched |
 | withSubTasks | Sertakan sub-tugas   | true or false                                                | true    | Tidak                                          | Hanya tersedia jika key adalah `task`; default true |
+
+Klien dengan izin ContentProvider dapat membaca fitur ponsel melalui `lifeup://api/query?key=capabilities`. `capabilities` berisi larik JSON dalam bentuk teks. Untuk permintaan melalui Cloud, gunakan `/info`.
+
+Dengan izin akses ke ContentProvider, `lifeup://api/query?key=profile` mengembalikan `profile_id`, yaitu UUID data simpanan saat ini. Anda juga dapat mengisi `item_id` dengan bilangan bulat positif untuk mendapatkan `item_name` dan `item_created_at` (milidetik sejak epoch Unix) jika tersedia.
+
+`lifeup://api/query?key=achievement&achievement_id=12`
+
+- `achievement_id`, `name`, `desc`, `progress`, `status`, `unlocked_time`, `color`, `secret`, `secretMasked`, `unclaimedCount`, `exp`, `coin`, `coinVariable`, `items` (Larik JSON sebagai teks). Pencapaian rahasia yang terkunci memiliki `secretMasked=true`. Jangan menyimpan kembali nilai pengganti.
+- Hanya jika konten terlihat — `skills` (Larik JSON sebagai teks), `autoUseItem`, `writeFeeling`.
+- `key=credit_limit` → `value`. `key=punishment` → `exp_factor`, `coin_factor`.
+
+**`key=task` (ContentProvider)** — Kueri tugas yang diizinkan juga mengembalikan kolom penyuntingan berikut. Anggap nilai opsional yang tidak ada sebagai tidak diketahui.
+
+- `taskType`, `currentCycle`, `isAutoStart`, `startAtDeadline`, `isTeamTask`, `isFrozen`, `importance`, `difficulty`, `autoUseItem`, `writeFeelings`.
+- `countProgressCurrent`, `countProgressTarget`, `isAffectShopReward`, `enableProportionalSettlement`, `expectedFocusMinutes`.
+- `reminderBeforeStartMillis`, `reminderBeforeDeadlineMillis`.
+- `repeatEndMode` (`COUNT`, `DATE`), `repeatEndBehavior` (`TERMINATE`, `FREEZE`), `repeatEndTargetCycleCount`, `repeatEndDateMillis`, `repeatEndInclusive`.
 
 **Nilai balik:**
 
@@ -2249,6 +2504,10 @@ Saat mengkueri Item:
 | disable_purchase | Apakah menonaktifkan pembelian     | true or false | true | ya |       |
 | purchase_limit   | Aturan pembatasan               | JSON text | [{"limitType":0,"limitNumber":5}] | ya | Daftar pembatasan saat ini |
 | limit_scope      | Cakupan pembatasan               | purchase / use / both | use | ya | Dikembalikan sebagai nilai teks API |
+| title_color_string | Warna judul | string | #66CCFF | ya |  |
+| action_text | Teks tombol penggunaan | string | "" | ya |  |
+| unlist | Tidak dijual | boolean | false | ya |  |
+| disable_use | Penggunaan dinonaktifkan | boolean | false | ya |  |
 
 Saat mengkueri item_id_list:
 
@@ -2306,6 +2565,27 @@ Field `subTasks` adalah array JSON, setiap elemen berisi field berikut:
 - `items`: Daftar Hadiah Item
 - `order`: Urutan
 - `autoUseItem`: Apakah otomatis menggunakan Item
+
+> [!NOTE]
+> Tabel di atas menjelaskan `query` **URL Scheme Activity** dan **extras broadcast**; **tidak** menyertakan `effects` atau `background`, agar URL gambar lokal tidak bocor. Pembacaan Content Provider resmi, Cloud, dan MCP dengan `detail=true` ada di bawah.
+
+### Bacaan resmi: `effects` dan latar tugas :id=authorized-read-effects-background
+
+Memerlukan App **v1.109.6+** dan Cloud/SDK terbaru.
+
+**`effects` (item):** Content Provider resmi (`query`, `key=item`) dan Cloud `GET /items` mengembalikan `[{type,info}]` (string JSON di Provider; array di Cloud). Hilang/`null` = **tidak tersedia** (bukan `[]`). `[]` = tanpa efek pakai. Lewati saat tulis = pertahankan; array eksplisit mengganti. `disable_use=true` menang.
+
+**`background` (tugas):** Hanya `query` `key=task` resmi dan `/tasks` (bukan `/history`); latar khusus tugas. Kunci hilang = tidak diekspor/tidak diketahui — **bukan** bukti App tanpa latar.
+
+**`schemeFrequency`:** Pada bacaan tugas resmi dan `/tasks` (pengulangan tulis; Ebbinghaus `-3`; `frequency` lama bisa `1`).
+
+**Gambar:** `content://` lokal lewat Cloud `GET /files/{encodeURIComponent(uri)}`. `Authorization` hanya ke Cloud. Jangan tempel URI bacaan atau `iconUrl`/`backgroundUrl` (MCP `detail=true`) ke tulis `item`/`edit_task`.
+
+**Privasi:** URL yang dibaca (mis. di `info` efek) bisa berisi parameter pribadi; jangan dibagikan atau diambil otomatis di lingkungan tidak tepercaya.
+
+**Edit:** hadiah `amount` (baca `itemCount`); ID item tidak ada dan kumpulan tidak valid ditolak; array kosong eksplisit mengosongkan. Hitungan: `target_times` bilangan bulat positif.
+
+
 
 <br/>
 

@@ -1,0 +1,45 @@
+.markdown-section .desktop-gallery {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  padding-bottom: .65rem;
+  scrollbar-width: thin;
+  scrollbar-color: #8694ad transparent;
+}
+.markdown-section .desktop-gallery figure {
+  flex: 0 0 96%;
+  margin: 0;
+  scroll-snap-align: start;
+  min-width: 0;
+}
+.markdown-section .desktop-gallery img {
+  display: block;
+  width: 100%;
+  height: clamp(240px, 58vw, 520px);
+  object-fit: contain;
+  border-radius: .75rem;
+  background: #f5f7fb;
+}
+.markdown-section .desktop-gallery figcaption {
+  margin: .65rem auto 0;
+  text-align: center;
+}
+/* Native controls when available; touch, trackpad and keyboard scrolling work without them. */
+.desktop-gallery::scroll-button(*) {
+  border: 1px solid #a4afbf;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+  margin-inline-end: .6rem;
+  font: 1.4rem/1 sans-serif;
+  width: 2.25rem;
+  height: 2.25rem;
+  cursor: pointer;
+}
+.desktop-gallery::scroll-button(*):disabled { opacity: .35; cursor: default; }
+.desktop-gallery::scroll-button(inline-start) { content: "‹" / var(--previous); }
+.desktop-gallery::scroll-button(inline-end) { content: "›" / var(--next); }
+[dir="rtl"] .desktop-gallery::scroll-button(inline-start) { content: "›" / var(--previous); }
+[dir="rtl"] .desktop-gallery::scroll-button(inline-end) { content: "‹" / var(--next); }

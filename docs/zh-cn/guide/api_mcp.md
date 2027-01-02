@@ -10,7 +10,7 @@
 你电脑上的 Agent 会通过局域网连接手机里的《云人升》，再间接操作《人升》App。HTTP 接口细节仍以 [云人升 API](guide/api_cloud.md) 为准；MCP 源码见 [LifeUp-SDK/mcp](https://github.com/Ayagikei/LifeUp-SDK/tree/main/mcp)。
 
 > [!NOTE]
-> 需要 **人升 1.106.0**+ 与 **云人升 3.0.0**+。更早的版本或许能连上，但流水、统计、等级曲线等能力不完整；可通过 `status.update` 提示升级。
+> 需要 **人升 1.106.0**+ 与 **云人升 3.0.1**+。更早的版本或许能连上，但流水、统计、等级曲线等能力不完整；可通过 `status.update` 提示升级。
 
 MCP 提供 Agent **读写 API** 的能力；AI 在此基础上做**理解与决策**——例如按优先级整理今日待办、从流水/统计中归纳本周数据、根据属性等级设计练级任务；也可以**一句话搭建完整主题体系**（独立游戏开发者、魔法学院等），而不只是拉取原始列表。
 
@@ -149,11 +149,13 @@ macOS 上的图形界面客户端往往找不到 `npx`，可改用 `npx`/`node` 
 
 1. `discover`：通过 mDNS `_lifeup._tcp` 发现设备；TXT 里的 `port` 才是 HTTP 端口。若只有一台云人升，会自动连接。
 2. `connect`：发现 0 台或多台时，需传入 `host`。
-3. `status`：查看版本；若低于 1.106.0 / 3.0.0，留意 `update` 提示。
+3. `status`：查看版本；若低于 1.106.0 / 3.0.1，留意 `update` 提示。
 4. 读取列表：用 `list_data`（默认返回精简字段）。
 5. 写入操作：`complete_task` / `add_task` / `reward` / `purchase_item`；其余走 `call_api`。需要弹出 App 界面时，加 `via=launch`。
 
 删除类接口需要 `confirm: true`。参数值不要预先做 URL 编码。
+
+换手机或升级后，请重新连接并查看 `status.info.capabilities`。只有列表中包含 `achievement.claim_only` 时，才能传入 `claim_only`。用 `help query` 查看列表查询流程，`help method/query` 查看 query 方法的参数，`help query-index` 查找 HTTP 查询参数和响应字段。若写入结果为 `unknown`，先在手机上核实再继续操作，不要重发整批请求。
 
 ## 事件
 

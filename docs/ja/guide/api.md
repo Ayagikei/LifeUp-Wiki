@@ -3,17 +3,15 @@
 <p align="center">無限の可能性を創り出そう！</p>
 
 > [!NOTE]
-> 現在 **LifeUp v1.106.0** と **LifeUp Cloud v3.0.0** を段階的にリリースしています。プラットフォームの審査スケジュールは地域やストアによって異なるため、ドキュメントが App の一般公開より先に更新される場合があります。ここに記載の内容より実際のリリース日が遅れることがあります。
+> **2026-12-31** この変更は LifeUp 1.109.6 と LifeUp Cloud 4.0.0 の開発ブランチに含まれます。提供時期は配信先によって異なります。 まず `GET /info` の文字列配列 `capabilities` を確認してください。旧版で機能が表示されない場合は元の値を保持し、書き込みによる対応確認は避けてください。端末の切り替えや再接続の後は再度確認します。
 
 ?> v1.90 バージョンより、`LifeUp` はさまざまな機能インターフェースを公開しており、外部アプリケーションとの連携を歓迎しています。<br/>ショップアイテムの「URL」効果も提供されており、ユーザーは商品を使って直接外部アプリや `LifeUp` のインターフェースを呼び出せます。<br/>これらの機能により `LifeUp` に無限の可能性を持たせられますが、少し学習と実践が必要です。
 
-**最終更新: 2026/10/30**
+**最終更新: 2026/12/31**
 
-本ドキュメントの API パラメータと定義は、バージョン **v1.107.3** に基づいています。
+本ドキュメントの API パラメータと定義は、**v1.109.6（開発中）** に基づいています。
 
-最新 API を使用する前に、アプリが **v1.107.3** に更新されていることを確認してください。
-
-更新は Google Play 経由で段階的に配信されています。まだ届いていない場合は、しばらくお待ちください。
+最新の契約を使う前に、対応するビルドに App を更新してください。まだ届いていない場合は会員ベータチャンネルをお試しください。
 
 > [!TIP]
 > **AI と MCP——このインターフェースを使う最も強力な方法。** LifeUp は公式の [MCP サーバーと Skills](/guide/api_mcp.md) を提供しています（LifeUp Cloud が必要）。Cursor、Claude Desktop、Codex、または任意の MCP クライアントにインストールすると、エージェントが LAN 経由で端末に接続し、自然言語でデータを操作できます：今日の未完了タスクの整理、統計の内訳、属性レベルに基づくタスク設計、または 1 プロンプトで完全なテーマ別ゲーミフィケーション一式を構築——コーディング不要。MCP はオープンなので、独自クライアント（自作 Web 版など）を構築することもできます。まずは **[MCP & Skills](/guide/api_mcp.md)** を参照してください。
@@ -281,8 +279,8 @@ URL Scheme は各メソッドのパラメータ表に載っている query だ�
 ```json
 [
     {
-        "item_id": 1,    // Item ID
-        "amount": 2      // Quantity
+        "item_id": 1,
+        "amount": 2
     },
     {
         "item_id": 2,
@@ -293,12 +291,14 @@ URL Scheme は各メソッドのパラメータ表に載っている query だ�
 
 #### 2. Achievement Unlock Condition Structure
 
+条件 `7` は所持コインが `target` に達したか確認します。関連付けは不要です。`related_id` が必要な条件は一覧で確認できます。
+
 ```json
 [
     {
-        "type": 7,           // Condition type
-        "related_id": null,  // Related ID (some types must provide)
-        "target": 1000000    // Target value
+        "type": 7,
+        "related_id": null,
+        "target": 1000000
     }
 ]
 ```
@@ -360,13 +360,15 @@ URL Scheme は各メソッドのパラメータ表に載っている query だ�
 
 #### 4. Item Effect Structure
 
+効果 `2` はコインを付与します。この例では 100～200 コインです。
+
 ```json
 [
     {
-        "type": 2,           // Effect type
-        "info": {            // Effect parameters, different for different types
-            "min": 100,      // Minimum value (used for gold rewards, etc.)
-            "max": 200       // Maximum value (used for gold rewards, etc.)
+        "type": 2,
+        "info": {
+            "min": 100,
+            "max": 200
         }
     }
 ]
@@ -602,12 +604,27 @@ URL Scheme は各メソッドのパラメータ表に載っている query だ�
 **Example:**
 [lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin](lifeup://api/add_task?todo=This is an auto-added task&notes=notes&coin=10&coin_var=1&exp=2048&skills=1&skills=2&skills=3&category=0&item_name=coin)
 
+`lifeup://api/add_task?todo=Yoga&frequency=1&deadline=1924992000000&reminder_before_deadline_ms=600000&repeat_end_mode=0&repeat_target_times=3&repeat_end_behavior=1`
+
+`task.auto_rewards` — 片方または両方を `true` にすると、今回保存する `importance` と `difficulty` から報酬を計算します。経験値の計算では、選択した有効な属性（`skills`）の数も使い、重複は除きます。保存するのは計算結果だけです。省略時と `false` の場合は従来どおり数値を扱います。
+
+属性 2 が利用可能なら、次の例ではコイン 70、経験値 390 が保存されます。
+
+`lifeup://api/add_task?todo=Study&importance=4&difficulty=2&skills=2&auto_coin=true&auto_exp=true`
+
+`/info` → `capabilities` — 先に対応状況を確認してください。旧版では新しいパラメータだけが無視され、他の変更が適用されることがあります。
+
+- `remind_time`、2 種類の相対通知、通知の解除から 1 つだけ指定します。相対通知には基準時刻が必要で、0 はその時刻を示します。
+- モード指定時は対応する正の値を使用します。省略時は追加なら指定日、編集なら正の回数が優先されます。0 だけでは解除できません。 既定では終了時刻を含め、繰り返しを終了します。
+
 | Parameter         | Meaning             | Values                | Example   | Required | Notes                           |
 | ---------------- | ------------------- | -------------------- | --------- | -------- | ------------------------------- |
 | todo             | タスク内容        | any text             | Write diary | Yes     |                                |
 | notes            | 備考               | any text             | Notes      | No       | デフォルトは空               |
 | coin             | コイン報酬         | number >= 0         | 10         | No       | デフォルトは 0。システム上限の対象                   |
 | coin_var         | コイン報酬の変動幅| number >= 0          | 1          | No       | デフォルトは 0；>0 の場合、[coin, coin+coin_var] の範囲でランダム報酬 |
+| auto_coin | 今回のみコインを自動計算 | `true`, `false` | true | No | `coin` を上書きし、`coin_var` を 0 にします。 |
+| auto_exp | 今回のみ経験値を自動計算 | `true`, `false` | true | No | `exp` を上書きします。選択可能な属性がなければ 0 です。 |
 | exp              | 経験値報酬   | number >= 0          | 100        | No       | デフォルトは 0。システム上限の対象                   |
 | skills           | スキル ID           | array of numbers > 0 | 1          | No       | 配列に対応（例 &skills=1&skills=2） |
 | category         | リスト ID             | number >= 0          | 0          | No       | デフォルトは 0（デフォルトリスト）。スマートリストは不可 |
@@ -625,6 +642,8 @@ URL Scheme は各メソッドのパラメータ表に載っている query だ�
 | start_time       | 開始時刻          | timestamp (milliseconds) | 1640995200000 | No | タスク開始時刻              |
 | auto_use_item    | 報酬アイテムを自動使用| true or false      | false      | No       | 完了時に報酬を自動使用 |
 | remind_time      | リマインダー時刻       | timestamp (milliseconds) | 1640995200000 | No | タスクリマインダー時刻          |
+| reminder_before_start_ms | 開始前の通知 | ≥ 0 ms | 0 | No | `task.relative_reminder` |
+| reminder_before_deadline_ms | 期限前の通知 | ≥ 0 ms | 600000 | No | `task.relative_reminder` |
 | pin              | タスクをピン留め            | true or false       | false      | No       | タスクを上部に固定                |
 | words            | 完了報酬テキスト | any text         | Great job! | No       | タスク完了時に表示するモチベーションテキスト |
 | frozen           | 凍結状態       | true or false       | false      | No       | デフォルトは false              |
@@ -645,6 +664,7 @@ URL Scheme は各メソッドのパラメータ表に載っている query だ�
 | repeat_target_times | 繰り返し終了回数 | number > 0 | 3 | No | repeat_end_mode=0 の場合（またはこのフィールドの存在で推論）；target_times と混同しないこと（v1.102.0+） |
 | repeat_end_date | 繰り返し終了日 | timestamp (milliseconds) | 1640995200000 | No | repeat_end_mode=1 の場合（またはこのフィールドの存在で推論）（v1.102.0+） |
 | repeat_end_behavior | 繰り返し終了後の動作 | 0 or 1 | 0 | No | 0 - 終了条件到達後にタスクを終了<br/>1 - 終了条件到達後にタスクを凍結（v1.102.0+） |
+| repeat_end_inclusive | 終了時刻を含める | `true` / `false` | true | No | `repeat_end_mode=1`<br/>`task.repeat_end_mode` |
 
 **Response:**
 
@@ -685,6 +705,14 @@ id の取得方法：「Labs」ページで「Developer Mode」をオンにし�
 | count_set_type           | カウント値の設定方法         | One of the following:<br/>absolute<br/>relative        | absolute  | No       | デフォルトは relative<br/>absolute - 値を直接設定<br/>relative - 元の値に加算または減算 |
 | count_force_sum_up       | カウントタスク報酬の強制集計  | true or false                                          | true      | No       |                                                                                                    |
 | reward_factor            | 報酬係数                      | Floating point number greater than 0                   | 1.1       | No       | カウントタスクには非適用<br/>報酬係数は経験値とコインの量に影響（商品数量には影響しない） |
+
+`/info` → `capabilities` → `complete.freeze`. 通常のローカル繰り返しタスクが終了条件を満たすと、`repeat_end_behavior=1` は次回分を作成して凍結し、0 は繰り返しを終了します。
+
+`lifeup://api/complete?gid=1&ui=false`
+
+`ui=false` で同期的に完了すると `id` と `operation=complete` が返ります。カウントタスクも完了時のみ対象で、進捗更新だけの場合は対象外です。次回分が作成されると、その `next_task_id` と凍結状態 `next_frozen` も返ります。
+
+ペナルティタスクは放棄され、`id`、`operation=give_up`、`desc` が返ります。
 
 **Notice:**
 
@@ -801,6 +829,25 @@ id の取得方法：「Labs」ページで「Developer Mode」をオンにし�
 **Example:**
 [lifeup://api/edit_task?id=1&todo=Modified task content&notes=notes&coin=10&exp=20&skills=1&skills=2&category=0](lifeup://api/edit_task?id=1&todo=Modified task content&notes=notes&coin=10&exp=20&skills=1&skills=2&category=0)
 
+`lifeup://api/edit_task?id=1&auto_start=true&clear_reminder=true`
+
+`task.auto_rewards` — 片方または両方を `true` にすると、今回保存する `importance` と `difficulty` から報酬を計算します。経験値の計算では、選択した有効な属性（`skills`）の数も使い、重複は除きます。保存するのは計算結果だけです。省略時と `false` の場合は従来どおり数値を扱います。
+
+この例ではコインだけを再計算します。次回の編集で再計算するには、同じフラグを再度指定してください。
+
+`lifeup://api/edit_task?id=1&difficulty=3&auto_coin=true`
+
+毎月・毎年の繰り返しでは変更した日付が次回以降に反映されます。月末を選ぶと次回も月末になります。
+
+`/info` → `capabilities` — 先に対応状況を確認してください。旧版では新しいパラメータだけが無視され、他の変更が適用されることがあります。
+
+- `remind_time`、2 種類の相対通知、通知の解除から 1 つだけ指定します。相対通知には基準時刻が必要で、0 はその時刻を示します。
+- モード指定時は対応する正の値を使用します。省略時は追加なら指定日、編集なら正の回数が優先されます。0 だけでは解除できません。 回数は現在の周期以上にします。終了時の動作と境界は省略すると元の設定を維持し、未設定なら終了時刻を含めて終了します。
+- 数値には有効な数を、フラグには `true` または `false` を指定します。例えば `repeat_target_times=abc` は `invalid_parameter` を返し、同時に指定したタイトルや報酬も変更されません。
+- `task.edit_fields` — 省略した項目は維持されます。`skills=` で属性、`items=[]` でアイテム報酬を消去します。目標回数や報酬の変更で進捗がリセットされ、精算済みの報酬が取り消される場合があります。 目標回数や属性の変更で比例精算の進捗がリセットされると、付与済みの経験値は元の属性から差し引かれます。
+- 未完了で凍結されていないタスクでは、保存後の再計算時刻に通知を予約します。期限を削除すると従来の期限通知は無効になります。
+- 期限日に開始するローカルタスクでは、`deadline` の変更で開始時刻と相対通知を再計算します。開始モードを明示的に切り替えるのは `start_time` または `auto_start=true` のみです。
+
 | Parameter           | Meaning              | Values                | Example   | Required | Notes                           |
 | ------------------ | -------------------- | -------------------- | --------- | -------- | ------------------------------- |
 | id                 | タスク ID              | number greater than 0 | 1        | No*      | id、gid、name のいずれか必須 |
@@ -810,6 +857,8 @@ id の取得方法：「Labs」ページで「Developer Mode」をオンにし�
 | notes              | 備考                | any text             | Note content| No      |                                |
 | coin               | コイン報酬          | number >= 0         | 10        | No       | 完了時に獲得するコイン。システム上限の対象    |
 | coin_var           | コイン変動幅        | number greater than 0 | 1        | No       | [coin, coin+coin_var] の範囲でランダム報酬 |
+| auto_coin | 今回のみコインを自動計算 | `true`, `false` | true | No | `coin` を上書きし、`coin_var` を 0 にします。 |
+| auto_exp | 今回のみ経験値を自動計算 | `true`, `false` | true | No | `exp` を上書きします。選択可能な属性がなければ 0 です。 |
 | exp                | 経験値報酬    | number >= 0          | 20        | No       | 獲得する経験値。システム上限の対象        |
 | skills             | スキル ID            | array of numbers greater than 0 | 1 | No    | 配列に対応（例 &skills=1&skills=2） |
 | category           | リスト ID              | number greater than or equal to 0 | 0 | No  | 0 はデフォルトリスト。スマートリスト非対応 |
@@ -820,12 +869,17 @@ id の取得方法：「Labs」ページで「Developer Mode」をオンにし�
 | deadline           | 期限             | timestamp (milliseconds) | 1640995200000 | No |                               |
 | no_deadline        | 期限なし          | true/false         | true     | No       | v1.104.0+；繰り返しタスクのみ有効。`&no_deadline=true` を渡すと具体的な期限をクリア |
 | remind_time        | リマインダー時刻        | timestamp (milliseconds) | 1640995200000 | No |                               |
+| reminder_before_start_ms | 開始前の通知 | ≥ 0 ms | 0 | No | `task.relative_reminder` |
+| reminder_before_deadline_ms | 期限前の通知 | ≥ 0 ms | 600000 | No | `task.relative_reminder` |
+| clear_reminder | 通知を解除 | `true` / `false` | true | No | `remind_time=null` では通知設定は変わりません。<br/>`edit_task.clear_reminder` |
+| auto_start | 自動開始に戻す | `true` / `false` | true | No | エビングハウス方式以外のローカルタスクのみ。 併用不可 `start_time`<br/>`edit_task.auto_start` |
+| clear_background | 背景を削除 | `true` / `false` | true | No | 併用不可 `background_url`, `background_alpha`, `enable_outline`, `use_light_remark_text_color`<br/>`edit_task.clear_background` |
 | start_time         | 開始時刻           | timestamp (milliseconds) | 1640995200000 | No |                               |
 | color              | タグ色            | color string         | #66CCFF   | No       | # は %23 にエスケープ        |
 | background_url     | 背景画像 URL | web URL address      | http://example.com/bg.jpg | No |                         |
 | background_alpha   | 背景の不透明度   | floating point between [0, 1] | 0.5 | No   |                                |
-| enable_outline     | テキスト輪郭を有効化  | true or false       | false      | No       | background_url 指定時のみ有効。可読性向上のためテキストに輪郭を追加 |
-| use_light_remark_text_color | 備考を明るい色で表示 | true or false | false | No | background_url 指定時のみ有効。備考テキストを明るい色で表示 |
+| enable_outline | テキスト輪郭を有効化 | true or false | false | No | 既存の背景のスタイルだけを変更できます |
+| use_light_remark_text_color | 備考を明るい色で表示 | true or false | false | No | 既存の背景のスタイルだけを変更できます |
 | item_id            | アイテム ID              | number greater than 0 | 1        | No*      | item_id または item_name のいずれか必須 |
 | item_name          | アイテム名            | any text             | Treasure  | No*      | item_id または item_name のいずれか必須 |
 | item_amount        | アイテム数量          | [1, 99]             | 1         | No       | デフォルトは 1                   |
@@ -843,9 +897,12 @@ id の取得方法：「Labs」ページで「Developer Mode」をオンにし�
 | is_affect_shop_reward | ショップ報酬に影響 | true/false      | false    | No       | task_type が 1（カウントタスク）の場合のみ有効。アイテムの報酬計算に影響するか |
 | enable_proportional_settlement | 比例精算を有効化 | true/false | false | No | v1.104.0+；task_type が 1（カウントタスク）の場合のみ有効。既存カウントタスクでは、このパラメータのみ渡して比例精算のオン/オフを切り替え可能；設定や報酬構成の変更により、アプリ内ルールに従い精算済み進捗がリセット/ロールバックされる場合あり |
 | expected_focus_minutes | 予想集中時間（分） | number > 0 | 25 | No | task_type が 4（タイマータスク）の場合のみ有効；デフォルト 25（v1.102.0+） |
-| repeat_target_times | 繰り返し終了回数 | number > 0 | 3 | No | 繰り返しタスクのみ有効（frequency が 0 / -1 以外）；repeat_target_times と repeat_end_date を同時指定時は repeat_target_times が優先（v1.102.0+） |
+| repeat_end_mode | 繰り返し終了モード | 0 or 1 | 0 | No | 0 → `repeat_target_times`, 1 → `repeat_end_date`. `task.repeat_end_mode` |
+| repeat_target_times | 繰り返し終了回数 | number > 0 | 3 | No | `repeat_end_mode=0`, ≥ `current_cycle` (v1.102.0+) |
 | repeat_end_date | 繰り返し終了日 | timestamp (milliseconds) | 1640995200000 | No | 繰り返しタスクのみ有効（frequency が 0 / -1 以外）（v1.102.0+） |
 | repeat_end_behavior | 繰り返し終了後の動作 | 0 or 1 | 0 | No | 0 - 終了条件到達後にタスクを終了<br/>1 - 終了条件到達後にタスクを凍結（v1.102.0+） |
+| repeat_end_inclusive | 終了時刻を含める | `true` / `false` | true | No | `repeat_end_mode=1`<br/>`task.repeat_end_mode` |
+| clear_repeat_end | 繰り返しの終了条件を解除 | `true` / `false` | true | No | エビングハウス方式以外のローカルタスクのみ。終了条件の解除は未完了の場合のみです。 併用不可 `repeat_target_times`, `repeat_end_*`<br/>`edit_task.clear_repeat_end` |
 | coin_set_type     | コイン値の設定方法 | One of:<br/>absolute<br/>relative | absolute | No | absolute - コインを value に直接設定<br/>relative - 元のコイン値に加算/減算 |
 | exp_set_type      | 経験値の設定方法 | One of:<br/>absolute<br/>relative | absolute | No | absolute - 経験値を value に直接設定<br/>relative - 元の経験値に加算/減算 |
 
@@ -855,6 +912,16 @@ id の取得方法：「Labs」ページで「Developer Mode」をオンにし�
 | --------- | ------- | ---------------- | ------- | ---------------- |
 | task_id   | Number  | タスク ID          | 1000    |                  |
 | task_gid  | Number  | タスクグループ ID    | 1000    |                  |
+| current_cycle | Number | 現在の周期 | 2 |  |
+| repeat_end_enabled | `true` / `false` | 終了条件あり | true |  |
+| repeat_end_mode | Number | 繰り返し終了モード | 0 | `repeat_end_enabled=true` |
+| repeat_end_behavior | Number | 繰り返し終了後の動作 | 1 | `repeat_end_enabled=true` |
+| repeat_end_inclusive | `true` / `false` | 終了時刻を含める | true | `repeat_end_enabled=true` |
+| repeat_target_times | Number | 繰り返し終了回数 | 3 | `repeat_end_mode=0` |
+| repeat_end_date | Number | 繰り返し終了日 | 1924992000000 | `repeat_end_mode=1` |
+| auto_start | `true` / `false` | 自動開始 | true |  |
+| reminder_enabled | `true` / `false` | 通知設定あり | true |  |
+| background_enabled | `true` / `false` | カスタム背景あり | false |  |
 
 <br/>
 
@@ -864,7 +931,7 @@ id の取得方法：「Labs」ページで「Developer Mode」をオンにし�
 
 **Method name:** task_template
 
-**Description:** タスクテンプレートの CRUD。
+**Description:** テンプレートを管理し、タスクをプレビューまたは作成します。
 
 **Examples:**
 
@@ -875,13 +942,26 @@ id の取得方法：「Labs」ページで「Developer Mode」をオンにし�
 - テンプレート名更新：`lifeup://api/task_template?method=update&id=1&name=NewName`
 - タスクからテンプレート内容を更新：`lifeup://api/task_template?method=update&id=1&from_task_id=1`
 - テンプレート削除：`lifeup://api/task_template?method=delete&id=1`
+- 一部の項目を更新 (`task_template.patch`) → `lifeup://api/task_template?method=update&id=1&importance=3`
+- プレビュー (`task_template.preview`) → `lifeup://api/task_template?method=preview&id=1`
+- タスクを作成 (`task_template.apply`) → `lifeup://api/task_template?method=apply&id=1`
+
+`/info` → `capabilities` — 先に対応状況を確認してください。旧版では新しいパラメータだけが無視され、他の変更が適用されることがあります。
+
+`method=update` では名前変更、タスクからの内容の置換、または次の項目のみの部分更新が可能です → `todo`, `notes`, `words`, `category`, `category_id`, `importance`, `difficulty`, `exp`, `coin`, `coin_var`, `frequency`, `weekdays`。部分更新は `from_task_id` や `from_task_gid` と併用できません。`todo` は空白不可、報酬は 0 以上、`weekdays` は `edit_task` と同じです。
+
+プレビューは端末のタイムゾーンと既定値を使い、保存せずに該当する時刻のみを返します。 適用のたびにタスクが新規作成され、サブタスクは未完了になります。
+
+プレビューには自動報酬を含めて端末で計算した金額が表示されます。単発・無制限のテンプレート（`frequency=0`、`frequency=-1`）も無効な状態で繰り返し終了目標と動作を保持します。
+
+期限を削除しても通知の先行時間が残る場合があります。期限を再設定するまでプレビューにこの通知は表示されず、適用しても予約されません。タスクの直接作成・編集時に期限なしで `reminder_before_deadline_ms` を指定すると拒否されます。
 
 | Parameter | Meaning | Value | Example | Required | Notes |
 | --------- | ------- | ----- | ------- | -------- | ----- |
-| method | 操作 | list / get / create / update / delete | list | Yes | - |
-| id | テンプレート id | number > 0 | 1 | No* | get/update/delete で必須；別名：template_id |
+| method | 操作 | list / get / create / update / delete / preview / apply | list | Yes | - |
+| id | テンプレート id | number > 0 | 1 | No* | get/update/delete/preview/apply で必須 (`template_id`) |
 | template_id | テンプレート id | number > 0 | 1 | No* | id の別名 |
-| name | テンプレート名 | text | MyTemplate | No* | create で必須；update では from_task_id/from_task_gid を使わない場合必須 |
+| name | テンプレート名 | text | MyTemplate | No* | create で必須、update で任意 |
 | from_task_id | タスク id から構築 | number > 0 | 1 | No | create/update 用 |
 | from_task_gid | タスクグループ id から構築 | number > 0 | 1 | No | create/update 用 |
 | todo | タスク内容 | text | Write diary | No* | from_task_id/from_task_gid を使わない create 時は必須 |
@@ -921,6 +1001,17 @@ id の取得方法：「Labs」ページで「Developer Mode」をオンにし�
 | id | テンプレート id | number | get/create/update/delete 用 |
 | name | テンプレート名 | text | get/create/update 用 |
 | success | 成功したか | true / false | create/update/delete 用 |
+| todo | タスク内容 | text | `method=preview` |
+| notes | 備考 | text | `method=preview` |
+| time_zone | 端末のタイムゾーン | text | `method=preview` |
+| subtask_count | サブタスク数 | number | `method=preview` |
+| coin | 基本コイン報酬 | Long | `method=preview` |
+| coin_var | 追加の変動幅 | Long | `method=preview` |
+| start_time | 開始時刻 | number (ms) | `method=preview` |
+| deadline | 期限 | number (ms) | `method=preview` |
+| remind_time | リマインダー時刻 | number (ms) | `method=preview` |
+| task_id | タスク ID | number | `method=apply` |
+| task_gid | タスクグループ ID | number | `method=apply` |
 
 <br/>
 
@@ -1113,11 +1204,21 @@ id の取得方法：「Labs」ページで「Developer Mode」をオンにし�
 
 **Example:** [lifeup://api/add_item?name=Take a 10-minute break&desc=Go and take a short break!&price=10&action_text=rest&icon=☕](lifeup://api/add_item?name=Take a 10-minute break&desc=Go and take a short break!&price=10&action_text=rest&icon=☕)
 
+`/info` → `capabilities` → `item.upload_media`
+
+Cloud LifeUp でアップロードし、読み取りを許可した URI を指定します。画像はデコード可能で、音源には音声トラックが必要です。既存の音源にはパスを含まないファイル名を使います。
+
+- `icon` / `set_icon` → `content://net.lifeupapp.lifeup.http.fileprovider/temp_files/icon.png` (jpg, jpeg, png, webp, gif)
+- `effects` → `[{"type":16,"info":{"uri":"content://net.lifeupapp.lifeup.http.fileprovider/temp_files/bell.mp3"}}]` (mp3, ogg, m4a, flac, wav, aac)
+- `effects` → `[{"type":16,"info":{"file_name":"bell.mp3"}}]`
+
+`purchase_limit` → `[{"limitType":0,"limitNumber":5}]`. 無効なルールが 1 件でもあると変更全体が拒否されます。各ルールに種類を、回数制限には数量も指定してください。 → `invalid_parameter`
+
 | Parameter        | Meaning                | Values               | Example       | Required | Notes                           |
 | --------------- | --------------------- | -------------------- | ------------- | -------- | ------------------------------- |
 | name            | アイテム名             | any text             | 10 minute break | Yes    |                                 |
 | desc            | 説明           | any text             | Take a break  | No       |                                 |
-| icon            | アイコン                  | emoji, http(s) URL, or built-in sample name | ☕ | No | `emoji_*.webp`、`lifeup_sample_*`、または URL として保存。名前の emoji はアイコンを設定しない |
+| icon | アイコン | emoji, http(s) URL, or built-in sample name / `content://…` | ☕ | No | `emoji_*.webp`、`lifeup_sample_*`、または URL として保存。名前の emoji はアイコンを設定しない |
 | price           | 価格                 | [0, 999999]         | 10            | No       | デフォルトは 0                    |
 | stock_number    | 在庫数        | [-1, 99999]         | -1            | No       | -1 は無制限              |
 | action_text     | アクションボタンテキスト    | any text             | rest          | No       |                                 |
@@ -1138,7 +1239,8 @@ id の取得方法：「Labs」ページで「Developer Mode」をオンにし�
 | -------- | ------- | -------------- | ------- | ------------------------ |
 | item_id  | Number  | アイテム ID        | 1000    | 作成されたアイテムの ID   |
 
-!> effects パラメータは disable_use を上書きします。effects で使用不可アイテムを示した場合、disable_use は無視されます。
+> [!NOTE]
+> 同一の `item` リクエストで `disable_use` と `effects` を両方送る場合、**`disable_use=true` が優先**し使用不可になります。`add_item` では二重に無効化しないでください。
 
 <br/>
 
@@ -1156,13 +1258,31 @@ id の取得方法：「Labs」ページで「Developer Mode」をオンにし�
 - 効果を変更：[lifeup://api/item?effects=%5B%7B%22type%22%3A2%2C%22info%22%3A%7B%22min%22%3A100%2C%22max%22%3A200%7D%7D%5D&id=1](lifeup://api/item?effects=%5B%7B%22type%22%3A2%2C%22info%22%3A%7B%22min%22%3A100%2C%22max%22%3A200%7D%7D%5D&id=1)
   - effects パラメータのデコード内容：`[{"type":2,"info":{"min":100,"max":200}}]`
 
+`/info` → `capabilities` → `item.upload_media`
+
+Cloud LifeUp でアップロードし、読み取りを許可した URI を指定します。画像はデコード可能で、音源には音声トラックが必要です。既存の音源にはパスを含まないファイル名を使います。
+
+- `icon` / `set_icon` → `content://net.lifeupapp.lifeup.http.fileprovider/temp_files/icon.png` (jpg, jpeg, png, webp, gif)
+- `effects` → `[{"type":16,"info":{"uri":"content://net.lifeupapp.lifeup.http.fileprovider/temp_files/bell.mp3"}}]` (mp3, ogg, m4a, flac, wav, aac)
+- `effects` → `[{"type":16,"info":{"file_name":"bell.mp3"}}]`
+
+`purchase_limit` → `[{"limitType":0,"limitNumber":5}]`. 無効なルールが 1 件でもあると変更全体が拒否されます。各ルールに種類を、回数制限には数量も指定してください。 → `invalid_parameter`
+
+`/info` → `capabilities` → `item.clear_desc` → `lifeup://api/item?id=1&clear_desc=true`
+
+`/info` → `capabilities` → `item.inventory` / `item.relist`
+
+- `/items?inventory=true` → `ownNumber > 0`. 出品を取り下げたものを含め、所持品を一覧表示します。
+- `lifeup://api/item?id=1&relist=true` → `/items?id=1` → `unlist=0`
+
 | Parameter         | Meaning             | Values               | Example   | Required | Notes                           |
 | ---------------- | ------------------- | -------------------- | --------- | -------- | ------------------------------- |
 | id               | アイテム ID             | number greater than 0| 1         | No*      | id または name のいずれか必須      |
 | name             | アイテム名           | any text             | Treasure  | No*      | あいまい検索用、名前変更ではない  |
 | set_name         | 名前を設定            | any text             | Treasure  | No       | 空にできない                 |
 | set_desc         | 説明を設定     | any text             | Get gift  | No       |                                |
-| set_icon         | アイコンを設定            | emoji, http(s) URL, or built-in sample name | ☕ | No | `icon` と同じ。未対応の値は `unsupported_parameter` を返す |
+| clear_desc | 説明を消去 | true / false | true | No | 省略または空欄で元の説明を保持します。消去時に文字列を同時に指定しないでください。 (`set_desc`) |
+| set_icon | アイコンを設定 | emoji, http(s) URL, or built-in sample name / `content://…` | ☕ | No | `icon` と同じ。未対応の値は `unsupported_parameter` を返す |
 | set_price        | 価格を調整        | integer              | 1         | No       |                                |
 | set_price_type   | 価格調整方法 | absolute or relative | relative  | No       | absolute - 直接設定<br/>relative - 加算/減算 |
 | own_number       | 所持数を調整| integer             | 1         | No       | relative では負の値も可 |
@@ -1173,12 +1293,13 @@ id の取得方法：「Labs」ページで「Developer Mode」をオンにし�
 | disable_use      | 使用を無効化         | true or false        | false     | No       | デフォルトは false              |
 | action_text      | 使用ボタンテキスト     | any text             | Use       | No       |                                |
 | title_color_string| タイトル色        | color string         | #66CCFF   | No       | # は %23 にエスケープ<br/>空値でデフォルトに復元 |
-| effects          | 使用効果         | JSON text            | [Item Effects Structure](#4-item-effects-structure) を参照 | No | アイテム使用効果を設定 |
-| purchase_limit   | 制限ルール   | JSON text            | [Purchase Limit Structure](#3-purchase-limit-structure) を参照 | No | `null` で全制限をクリア |
+| effects          | 使用効果         | JSON text            | [Item Effects Structure](#4-item-effects-structure) を参照 | No | **省略**で維持；`[]`でクリア；非空は一覧全体を置換。無効/未知は `invalid_parameter`（部分置換なし） |
+| purchase_limit | 制限ルール | JSON text | [Purchase Limit Structure](#3-purchase-limit-structure) を参照 | No | `null` / `[]` → `[]` |
 | limit_scope      | 制限の適用範囲   | purchase / use / both | purchase | No | このフィールド指定時のみ更新；`purchase_limit` が空になると自動クリア |
 | category_id      | カテゴリ ID         | number >= 0          | 1         | No       | 0 はデフォルトカテゴリ         |
 | order            | 表示順       | integer              | 1         | No       | カテゴリ内の位置           |
 | unlist           | ショップから削除    | true or false        | false     | No       | デフォルトは false              |
+| relist | 再出品 | true / false | true | No | 所持中で出品を取り下げたアイテムのみ。ID だけを添えてください。 |
 
 !> 変更対象アイテムの特定には id または name パラメータのいずれかが必須です
 
@@ -1278,6 +1399,8 @@ id の取得方法：「Labs」ページで「Developer Mode」をオンにし�
 | name      | アイテム名   | Any text                | coin_box | No*      | id 不明時；アイテムのあいまい検索      |
 | use_times | 使用回数 | a number greater than 0 | 1        | No       | デフォルトは 1 回<br/>通常アイテムまたは箱を開く場合、アイテム数量に対応<br/>単純合成アイテムの場合、「合成数量」に対応し、消費アイテム数ではない |
 
+照合付きの `use_item`（プレビュー）には `item.profile_guard` が必要で、アクセス許可を得た ContentProvider 経由でのみ呼び出せます。`id` や `name` の代わりに `guarded_item_id` を使い、`expected_profile_id`、`expected_item_created_at` と合わせて 3 つをそれぞれ 1 回ずつ指定します。不一致の場合、アイテムを消費する前に `profile_mismatch` または `item_mismatch` が返ります。`api_result: true`、`result=0` に加え、返された `profile_id` と `item_created_at` が期待値と一致することを確認してください。通常の使い方に変更はありません。
+
 **Return:**
 
 !> この API は理由により失敗する場合があり、戻り値に具体的な失敗理由が含まれることがあります。
@@ -1376,6 +1499,11 @@ id の取得方法：「Labs」ページで「Developer Mode」をオンにし�
 | task_gid | タスクグループ ID | positive integer | no | `task_name` と併用してマッチを絞り込み可能 |
 | task_name | タスク名 | text | no | 完全一致を優先、あいまい検索にフォールバック |
 | clear_task | タイマータスクをクリア | `true` or `false` | no | `true` はタスク指定子と併用不可 |
+| expected_session_id | 対象セッション | 文字列 | いいえ | `action=status` → `countdown_session_id` / `count_up_session_id` |
+
+まず `/info` の `capabilities` で次の機能を確認してください `pomodoro.expected_session_id`。 `action=status` で対象モードのセッション ID を取得します。セッションがなければ `idle`、指定を省くと確認しません。ID が古い場合は操作せず、現在の状態と `applied=false` を返します。`skip` はカウントダウン、`select_task` は既定で現在のモードを確認します。
+
+`lifeup://api/pomodoro_timer?action=pause&mode=count_up&expected_session_id=up-1659322800000`
 
 `select_task` にはタスク指定子または `clear_task=true` が必要です。`start` には同じタスク選択パラメータを含められます。カスタム時間パラメータは非対応：カウントダウンは現在のデフォルト時間または選択タスクのポモドーロ時間を使用します。
 
@@ -1402,7 +1530,8 @@ id の取得方法：「Labs」ページで「Developer Mode」をオンにし�
 | countdown_state | 正規カウントダウン状態 | `running`, `paused`, or `stopped` |
 | countdown_phase | カウントダウンライフサイクルフェーズ | `idle`, `running`, `paused`, `completing`, `completed`, or `cancelled` |
 | countdown_stage | 正規カウントダウンステージ | `work`, `short_break`, or `long_break` |
-| countdown_session_id | 正規カウントダウンセッション ID | text or null |
+| countdown_session_id | 正規カウントダウンセッション ID | 文字列 / `null`<br/>`countdown_state=stopped` + (`null` / HTTP `"null"`) → `expected_session_id=idle` |
+| count_up_session_id | カウントアップのセッション ID | 文字列 / `idle` |
 | countdown_total_millis | カウントダウン合計時間 | milliseconds |
 | countdown_remaining_millis | カウントダウン残り時間 | milliseconds |
 | count_up_state | 正規カウントアップ状態 | `running`, `paused`, or `stopped` |
@@ -1456,17 +1585,20 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 | end_time         | タイミング終了時刻            | timestamp               | 1659326400000 | no*      |       |
 | reward_tomatoes  | トマトを報酬として付与するか | true or false           | true          | no       | デフォルトは false |
 | task_id          | タスク id                    | a number greater than 0 | 1             | no       |       |
-| task_gid         | タスクグループ id              | a number greater than 0 | 1             | no       |       |
-| task_name        | 名前                       | any text                | learning      | no       | あいまい検索、見つかったタスクのうち 1 件のみ |
+| task_gid         | タスクグループ id              | a number greater than 0 | 1             | no       | 併用不可 `client_record_id` |
+| task_name        | 名前                       | any text                | learning      | no       | あいまい検索、見つかったタスクのうち 1 件のみ<br/> 併用不可 `client_record_id` |
 | ui               | 報酬トマト UI を表示 | true or false         | true          | no       | v1.94.0 で導入、デフォルトは true |
+| client_record_id | クライアント側の記録 ID | 文字列 | desk-42 | いいえ | `pomodoro.client_record_id` |
 
-**Notice:**
+クライアント ID がない場合、`start_time` または `duration` だけを指定すると現在時刻が終了時刻になります。`end_time` だけでは登録できません。 `0 < start_time < end_time`, `30000 < duration ≤ end_time - start_time` (ms).
 
-1. start_time、duration、end_time のいずれか 1 つは必須です。
-2. duration のみの場合、デフォルト end_time は現在時刻です。
-3. end_time は start_time より大きい必要があります。
-4. duration は最低 30000 ミリ秒（30 秒）です。
-5. start_time、duration、end_time をすべて指定する場合、duration は (end_time - start_time) 以下である必要があります。
+まず `/info` の `capabilities` で次の機能を確認してください `pomodoro.client_record_id`。 空白でない ID と、時間の 3 項目のうち少なくとも 2 つを正の整数（ミリ秒）で指定します。タスクの指定には有効な `task_id` のみ使えます。開始、終了、長さ、タスク、`reward_tomatoes` が同じなら、再送時は元の記録と `duplicate=true` を返し、報酬は増えません。値が異なるか削除済みなら `record_conflict` を返します。 `reward_tomatoes=true` / `false`.
+
+同じ `client_record_id` と同じ内容で再送すると、関連タスクが後で削除されても元の記録の結果を返します。新規登録時にタスクが存在しないか削除済みなら `task_not_found` を返します。
+
+`lifeup://api/add_pomodoro?client_record_id=desk-42&start_time=1659322800000&duration=1500000&task_id=101&reward_tomatoes=true`
+
+**戻り値** `{"record_id":123,"task_id":101,"tomatoes":1,"duplicate":false}`. 関連付けがない場合は `task_id=0` です。`tomatoes` は記録のトマト数で、`ui` は通知のみを制御します。
 
 <br/>
 
@@ -1475,7 +1607,7 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 > v1.94.0 で導入
 > **Method name:** edit_pomodoro
 
-**Description:** 既存のポモドーロタイミング記録を編集するか、有効な `edit_item_id` が指定されている場合は新規記録を追加します。
+**Description:** 既存の記録のみ編集できます。見つからない場合は `entity_not_found` を返します。省略した時間とタスクは変わりません。
 
 **Example:**
 
@@ -1487,28 +1619,31 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 | Parameter       | Meaning                    | Type                  | Example       | Required | Notes                                            |
 | --------------- | -------------------------- | --------------------- | ------------- | -------- | ------------------------------------------------ |
 | task_id         | タスク ID                    | Number greater than 0 | 101           | No       | タスクの一意識別子                   |
-| task_gid        | タスクグループ ID              | Number greater than 0 | 5             | No       | 指定時は task_id を上書き                |
-| task_name       | タスク名                  | Any text              | Study         | No       | task_id または task_gid がない場合は必須   |
-| start_time      | タイミング開始時刻          | Timestamp             | 1659322800000 | No*      | Timestamp については検索を参照     |
-| end_time        | タイミング終了時刻            | Timestamp             | 1659326400000 | No*      | -                                                |
-| duration        | 集中時間             | Number (milliseconds) | 2700000       | No*      | 最低 30000 ミリ秒（30 秒） |
+| task_gid | タスクグループ ID | Number greater than 0 | 5 | いいえ |  |
+| task_name | タスク名 | Any text | Study | いいえ |  |
+| start_time | タイミング開始時刻 | Timestamp | 1659322800000 | いいえ | `0 < start_time < end_time` (ms) |
+| end_time | タイミング終了時刻 | Timestamp | 1659326400000 | いいえ |  |
+| duration | 集中時間 | Number (milliseconds) | 2700000 | いいえ | `30000 < duration ≤ end_time - start_time` (ms) |
 | reward_tomatoes | トマトを報酬として付与するか | true or false         | true          | No       | デフォルトは false                                 |
 | edit_item_id    | 編集対象アイテム ID     | Number greater than 0 | 123           | Yes      | 編集する記録 ID を指定                  |
 | ui              | 報酬トマト UI を表示 | true or false         | true          | No       |                                                  |
 | delete          | 記録を削除          | true or false         | true          | No       | v1.105.1+。ポモドーロ記録をソフト削除（`isDel`）、App と同じ |
+| link_only | タスクの関連付けのみ変更 | boolean | true | いいえ | 既定値 `false` |
+| clear_task | 関連付けを解除 | boolean | true | いいえ | 既定値 `false` |
 
-**Return values:**
+まず `/info` の `capabilities` で次の機能を確認してください `pomodoro.link_only`。 `link_only=true` で `task_id` を指定するとタスクを変更し、省略すると維持します。解除には `task_id` を付けず `clear_task=true` を使います。いずれも時間と報酬は変わりません。次の指定は併用できません。 `duration`, `start_time`, `end_time`, `reward_tomatoes`, `task_gid`, `task_name`, `delete=true`.
 
-| Parameter | Meaning                          | Type   | Example | Required | Notes                    |
-| --------- | -------------------------------- | ------ | ------- | -------- | ------------------------ |
-| tomatoes  | この操作で獲得したトマト | Number | 2       | No       | `ui` が true の場合に返却 |
+`reward_tomatoes=true` は半個分も含めて元の報酬を差し引き、トマト 1 個単位で再計算します。`link_only=true` では報酬は変わりません。
 
-**Notes:**
+`lifeup://api/edit_pomodoro?edit_item_id=123&link_only=true&task_id=101`
 
-1. `start_time`、`duration`、`end_time` のいずれか 1 つは必須です。
-2. `end_time` は `start_time` より大きい必要があります。
-3. `duration` は (`end_time` - `start_time`) 以下である必要があります。
-4. `edit_item_id` が指定され対応する記録が見つかった場合は編集；それ以外は他パラメータに基づき新規記録を作成します。
+`lifeup://api/edit_pomodoro?edit_item_id=123&clear_task=true`
+
+**戻り値** 関連付けがない場合は `task_id=0` です。`tomatoes` は記録のトマト数で、`ui` は通知のみを制御します。
+
+- `edit_pomodoro` → `record_id`, `task_id`, `tomatoes`
+- `link_only=true` / `clear_task=true` → `record_id`, `task_id`
+- `delete=true` → `id`
 
 <br/>
 
@@ -1540,9 +1675,17 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 
 - id 1 の実績を完了または報酬を受け取る：[lifeup://api/complete_achievement?id=1](lifeup://api/complete_achievement?id=1)
 
+`/info` → `capabilities` → `achievement.claim_only` → `lifeup://api/complete_achievement?id=1&claim_only=true`
+
+受け取りだけなら、端末が対応を明示している場合に限り `claim_only=true` を使います。非対応の旧版では実績が解除されることがあるため呼び出さないでください。
+
+> [!WARNING]
+> `error_code=claim_unconfirmed` — 受け取り状態を保存できませんでした。報酬は付与済みの可能性があります。先に確認し、自動再試行は避けてください。
+
 | Parameter | Meaning        | Type                  | Example | Required | Notes |
 | --------- | -------------- | --------------------- | ------- | -------- | ----- |
 | id        | 実績 id | number greater than 0 | 1       | yes      |       |
+| claim_only | 報酬の受け取りのみ | true / false | true | No | 解除は行いません。未解除または未受領の報酬がない場合は 0 を返します。省略時は下記の動作になります。 |
 
 **Return value:**
 
@@ -1550,6 +1693,7 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 | ------ | ------ | ----------- | ------- | ----- |
 | id     | number | 実績 ID | 1 | |
 | status | number | 呼び出し後のステータス | 2 | `0` ロック中 · `1` 解除済み、報酬未受け取り · `2` 解除済み、報酬受け取り済み |
+| claimedCount | number | 今回受け取った報酬の回数 | 0 | ≥ 0 |
 
 **Notes:**
 
@@ -1610,7 +1754,7 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 
 **Example:**
 
-- 新しい気分記録を作成：[lifeup://api/feeling?content=Happy&time=1633036800](lifeup://api/feeling?content=Happy&time=1633036800)
+- 新しい気分記録を作成：[lifeup://api/feeling?content=Happy&time=1633036800000](lifeup://api/feeling?content=Happy&time=1633036800000)
 - 既存の気分記録を更新してお気に入りに設定：[lifeup://api/feeling?id=1&is_favorite=true](lifeup://api/feeling?id=1&is_favorite=true)
 - 気分を削除：[lifeup://api/feeling?id=1&delete=true](lifeup://api/feeling?id=1&delete=true)
 
@@ -1618,19 +1762,32 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 | -------------------- | ----------------- | ---------------------------------- | ----------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | id                   | 気分記録 ID | Number greater than 0              | 1                 | No       | 指定時は特定の記録を更新しようとします。削除時は必須。                                                                                                                                                           |
 | content              | 内容           | Any text                           | Happy             | No       | 新規記録の作成または既存記録の内容更新に使用                                                                                                                                                                    |
-| time                 | タイムスタンプ         | Unix timestamp                     | 1633036800        | No       | 記録の時刻。デフォルトは現在時刻                                                                                                                                                                                             |
+| time | タイムスタンプ | Unix (ms) | 1633036800000 | いいえ | 記録の時刻。デフォルトは現在時刻 |
 | is_favorite          | お気に入りフラグ     | true or false                      | true              | No       | 記録をお気に入りにするかどうか                                                                                                                                                                                                        |
 | delete               | 削除            | true or false                      | true              | No       | v1.105.1+。App と同じ方法で気分をソフト削除（添付ファイルは削除されます）。                                                                                                                                                       |
 | relate_type          | 関連タイプ     | Number between 0 and 3             | 1                 | No       | 記録に関連付けるタイプを指定：<br/>0: タスク<br/>1: カスタム実績<br/>2: 関連なし<br/>3: アイテム使用                                                                                                        |
-| relate_id            | 関連 ID        | Number greater than 0              | 2                 | No       | 関連項目の ID を指定：<br/>relate_type が 0 のとき：タスク ID<br/>relate_type が 1 のとき：実績 ID<br/>relate_type が 3 のとき：アイテム ID<br/>relate_type が 2 のとき：ID 不要                |
-| usage_count          | 使用回数       | Integer greater than 1             | 1                 | No       | relate_type が 3（アイテム使用）のときのみ有効。アイテムの使用回数を記録します。                                                                                                                                                          |
+| relate_id | 関連 ID | ≥ 0 | 2 | いいえ | `relate_type=2` → `0` |
+| usage_count | 使用回数 | ≥ 1 | 1 | いいえ | relate_type が 3（アイテム使用）のときのみ有効。アイテムの使用回数を記録します。 |
 | image_uris           | 画像 URI        | List of URI strings                |                   | No       | ローカルファイル URI（file://）またはリモート Web 画像（http/https）に対応。配列対応（例：&image_uris=uri1&image_uris=uri2）。 |
-| image_uris_update_mode | 更新モード       | APPEND or REPLACE | REPLACE           | No       | 既存記録の更新かつ image_uris 指定時のみ有効。<br/>APPEND：既存画像に追加。<br/>REPLACE：既存画像を置換（デフォルト）。                                                               |
-    
-**Note:**
+| image_uris_update_mode | 更新モード       | append or REPLACE | REPLACE           | No       | 既存記録の更新かつ image_uris 指定時のみ有効。<br/>append：既存画像に追加。<br/>REPLACE：既存画像を置換（デフォルト）。                                                               |
+| expected_update_time | 更新日時 | Unix (ms) | 1633036800000 | いいえ | `/feelings` → `updateTime` |
+| expected_revision | 本文と関連付けの版 | 文字列 | r1 | いいえ | `/feelings` → `revision` |
+| expected_image_revision | 添付一覧の版 | 文字列 | r2 | いいえ | `/feelings` → `imageRevision` |
+| remove_image_uris | 画像を削除 | URI | content://… | いいえ | `/feelings` → `attachments` |
 
-1. `id` パラメータが指定されている場合、対応する気分記録を更新しようとします。一致する記録がない場合は例外がスローされます。
-2. `id` が未指定で `content` がある場合、新しい気分記録を作成します。
+まず `/info` の `capabilities` で次の機能を確認してください `feeling.edit_fields`。 作成、更新、削除は `id` を返します。`relate_type` の変更には `relate_id` が必要です。解除には `relate_type=2&relate_id=0` を使います。アイテム使用の場合は商品 ID を指定します。 `type` → `relate_type`, `relateId` → `relate_id`, `usageCount` → `usage_count`.
+
+更新や削除では `id` と `/feelings` の照合する値を渡します。更新日時が変わらない場合があります。本文と添付の版は独立しています。不一致なら再取得してください。 `error_code=invalid_parameter`, `error_message` → `feeling_revision_conflict`.
+
+まず `/info` の `capabilities` で次の機能を確認してください `feeling.image_patch`。 `attachments` の URI を URL エンコードし、削除する件数分だけパラメータを繰り返します。`append` との併用は可能ですが、置換とは併用できません。
+
+旧版との互換性のため、追加には小文字の `image_uris_update_mode=append` を使います。`image_uris` を渡して `REPLACE` を指定するかモードを省略すると画像を置換します。新版では未知のモードは無効です。版を確認して削除する際に保存に失敗した場合（`database_error`）、記録と画像は残ります。削除に成功しても他の記録が使う画像は残ります。
+
+`image_uris=…&image_uris_update_mode=unknown` → `invalid_parameter`
+
+`lifeup://api/feeling?id=1&relate_type=3&relate_id=42&usage_count=1&expected_revision=r1`
+
+`lifeup://api/feeling?id=1&expected_image_revision=r2&remove_image_uris=content%3A%2F%2Fexample.org%2Fimages%2F7`
 
 <br/>
 
@@ -1676,6 +1833,12 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 - アイテム ID 1 を 5 個購入：[lifeup://api/purchase_item?id=1&purchase_quantity=5](lifeup://api/purchase_item?id=1&purchase_quantity=5)
 
 アイテムに `purchase_limit` が設定され、`limit_scope` に `purchase` が含まれる場合、この API でもそれらの制限を適用します。
+
+`/info` → `capabilities` → `item.purchase_preview`
+
+`/items` → `maxPurchaseNumber`, `purchaseLimitType`. 購入可能数の目安には残高、与信枠、在庫、購入制限が反映されます。制限で上限がさらに下がる場合のみ種類を返します。実際の購入結果を確認してください。
+
+所持上限で購入可能数が決まる場合、プレビューは `purchaseLimitType=30` を返します。所持上限を超える購入は `result=6` を返します。
 
 | Parameter         | Meaning          | Values                | Example       | Required | Notes                      |
 | ----------------- | ---------------- | --------------------- | ------------- | -------- | -------------------------- |
@@ -1766,13 +1929,22 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
   - ここでの outputItems は `[{"item_id": 295, "amount": 1}]`
 - レシピを削除：[lifeup://api/synthesis_formula?id=1&delete=true](lifeup://api/synthesis_formula?id=1&delete=true)
 
+`/info` → `capabilities` → `synthesis_formula.metadata`
+
+アプリと同様にリスト、素材、生成物と数量を編集します。任意の API テキストは合成数に影響しません。対応版では省略した項目は保持され、空文字列でテキストを消去できます。旧版では両方の配列が必要で、既存のテキストが消える場合があります。
+
+- `lifeup://api/synthesis_formula?id=1&category=2`
+- `inputItems` / `input_items`, `outputItems` / `output_items` → `[{"itemId":1,"itemCount":2}]` = `[{"item_id":1,"amount":2}]`
+
 | Parameter   | Meaning        | Values                | Example                        | Required | Notes                          |
 | ----------- | -------------- | -------------------- | ------------------------------ | -------- | ------------------------------ |
 | id          | レシピ ID     | number greater than 0 | 1                             | No       | 変更または削除時に必須  |
 | delete      | 削除フラグ    | true or false        | true                          | No       | 削除時のみ使用         |
-| inputItems  | 入力アイテム    | Item array, see below | [{"item_id":1,"amount":2}]     | Yes      | 作成または変更時に必須  |
-| outputItems | 出力アイテム   | Item array, see below | [{"item_id":3,"amount":1}]     | Yes      | 作成または変更時に必須  |
+| inputItems | 入力アイテム | Item array, see below | [{"item_id":1,"amount":2}] | No* | 作成時のみ必須 |
+| outputItems | 出力アイテム | Item array, see below | [{"item_id":3,"amount":1}] | No* | 作成時のみ必須 |
 | category    | カテゴリ ID    | number greater than 0 | 1                             | No       | デフォルトは共通カテゴリ    |
+| name | レシピ名 | any text | Tea | No | `name=` |
+| desc | レシピの説明 | any text | 🍵 | No | `desc=` |
 
 !> inputItems と outputItems は JSON 配列で、各要素に item_id と amount フィールドを含みます。すべてのアイテム ID が存在し、amount は 0 より大きい必要があります
 
@@ -1877,20 +2049,26 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 
 **Method name:** export_backup
 
-**Description:** バックアップファイルを作成して URI を返します（Content Provider 呼び出し専用）
-
-!> この API は Content Provider 経由でのみ呼び出せます。URL Scheme からの直接呼び出しは非対応です
+**Description:** Content Provider 専用です。毎回別の ZIP を作成し、実際の呼び出し元だけに読み取りを許可します。`callingPackage` で宛先は指定できません。速やかにコピーしてください。
 
 | Parameter      | Meaning        | Values          | Example | Required | Notes                                         |
 | ------------- | -------------- | --------------- | ------- | -------- | --------------------------------------------- |
 | withMedia     | メディアファイルを含める | true or false | true    | No       | バックアップにメディアファイル（画像、効果音など）を含めるか<br/>デフォルトは true |
-| callingPackage| 呼び出し元パッケージ名 | any text      | com.example.app | No | Content Provider 呼び出し用のパッケージ識別子 |
+| includeAccountSensitiveInfo | アカウントの機密情報を含める | boolean | false | いいえ | 既定値 `true` |
+| includeEmojiImages | 絵文字画像を含める | boolean | true | いいえ | 既定値 `false`, `withMedia=true` |
+
+まず `/info` の `capabilities` で次の機能を確認してください `backup.options`。 既定でアカウントの機密情報を含みます。除外するには小文字の `false` を明示し、戻り値で適用結果を確認してください。旧版では新しい指定が無視されることがあります。メディアを除外すると絵文字画像も除外されます。
+
+`lifeup://api/export_backup?withMedia=true&includeAccountSensitiveInfo=false&includeEmojiImages=true`
 
 **Response:**
 
 | Field          | Type   | Description          | Example                                       |
 | -------------- | ------ | -------------------- | --------------------------------------------- |
-| backup_file_uri | Text   | バックアップファイル URI      | content://net.sarasarasa.lifeup.api/backup/file.zip |
+| backup_file_uri | Text | バックアップファイル URI | content://net.sarasarasa.lifeup.provider/cache/LifeUpExport-123.zip |
+| withMedia | boolean | メディアファイルを含める | true |
+| includeAccountSensitiveInfo | boolean | アカウントの機密情報を含める | false |
+| includeEmojiImages | boolean | 絵文字画像を含める | true |
 
 <br/>
 
@@ -1947,6 +2125,19 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 
 #### 1. 実績パラメータ
 
+`/info` → `capabilities` → `achievement.condition_ids` / `achievement.secret_masked`
+
+編集時は全条件を送信します。この実績の一意の ID と定義が一致すれば進捗を保持します。変更した条件や ID のない条件は 0 から始まります。リストの省略で保持、空配列で全削除します。
+
+- `/achievement_conditions/1` → `_ID` → `id`
+- `condition_ids=true` + `conditions_json` → `[{"id":12,"type":7,"target":1000000}]`
+- `id ≤ 0` / `id ∉ /achievement_conditions/1` → `invalid_parameter`
+
+`/achievements/{categoryId}` → `secret`, `secretMasked`, `color`, `skills`, `exp`, `coin`, `coinVariable`, `items`, `autoUseItem`, `writeFeeling`, `unclaimedCount`. 秘密の実績は解除まで内容と報酬が隠れ、条件も返されません。未解除の秘密の実績では、名前に `???` を保存する場合だけ `manage_secret=true` が必要です。元の内容は表示されません。
+
+- `secretMasked=1` → `name="???"`, `progress=0`, `items=[]`, `unclaimedCount=0`
+- `secretMasked=1` + `name=???` → `secret_achievement_masked`
+
 | Parameter      | Meaning           | Values               | Example   | Required | Notes                           |
 | ------------- | ----------------- | -------------------- | --------- | -------- | ------------------------------- |
 | edit_id       | 編集対象実績 ID | number greater than 0 | 1      | No       | 編集時に必須          |
@@ -1960,6 +2151,7 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 | unlock_time   | 解除時刻       | timestamp (milliseconds) | 1640995200000 | No | すでに解除済みの場合のみ有効 |
 | delete        | 削除フラグ       | true or false        | false     | No       |                                |
 | secret        | 非表示実績| true or false        | false     | No       |                                |
+| manage_secret | 非公開の内容を編集 | true / false | true | No | `secret_achievement_masked` |
 | write_feeling | 気分を記録   | true or false        | false     | No       |                                |
 | color         | タイトル色       | color string         | #66CCFF   | No       | # は %23 にエスケープ        |
 | auto_use_item | 自動使用アイテム     | true or false        | false     | No       |                                |
@@ -1970,6 +2162,7 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 | item_amount   | アイテム数量     | [1, 99]             | 1         | No       | デフォルトは 1                   |
 | items         | アイテム報酬 JSON | JSON text            | [{"item_id":1,"amount":2}] | No | 複数のアイテム報酬を設定。形式は下記参照 |
 | conditions_json| 解除条件 JSON | JSON text      | [{"type":7,"target":1000000}] | No | 解除条件を設定。形式は下記参照 |
+| condition_ids | 条件 ID で編集 | true / false | true | No | `conditions_json` |
 | coin         | コイン報酬       | [0, 999999]      | 10         | No       | 実績解除時に獲得するコイン数 |
 | coin_var     | コイン報酬変動幅 | integer              | 5          | No       | コイン報酬の変動範囲 |
 | coin_set_type| コイン値の設定方法 | One of:<br/>absolute<br/>relative | absolute | No | absolute - コイン値を直接設定<br/>relative - 元のコイン値に加算/減算 |
@@ -2033,25 +2226,27 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 
 ##### 解除条件（conditions_json）
 
+`10` は指定アイテムの購入回数です。`520` はその日に完了した異なるタスクの数を、`524` はその日の完了回数の合計を数えます。
+
 ```json
 [
     {
-        "type": 7,           // Condition type (refer to table above)
-        "related_id": null,  // Related ID (required for some types)
-        "target": 1000000    // Target value
+        "type": 7,
+        "related_id": null,
+        "target": 1000000
     },
     {
-        "type": 10,          // Example: Purchase specific item
-        "related_id": 1,     // Item ID
-        "target": 5          // Purchase 5 times
+        "type": 10,
+        "related_id": 1,
+        "target": 5
     },
     {
-        "type": 520,         // Complete N distinct tasks daily
+        "type": 520,
         "related_id": null,
         "target": 5
     },
     {
-        "type": 524,         // Complete N task completions daily
+        "type": 524,
         "related_id": null,
         "target": 10
     }
@@ -2063,8 +2258,8 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 ```json
 [
     {
-        "item_id": 1,    // Item ID
-        "amount": 2      // Quantity
+        "item_id": 1,
+        "amount": 2
     },
     {
         "item_id": 2,
@@ -2089,11 +2284,18 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 - スキルの経験値を編集：[lifeup://api/skill?id=1&exp=100](lifeup://api/skill?id=1&exp=100)
 - スキルを削除：[lifeup://api/skill?id=1&delete=true](lifeup://api/skill?id=1&delete=true)
 
+`/info` → `capabilities` → `skill.clear_desc` → `lifeup://api/skill?id=1&clear_desc=true`
+
+`/info` → `capabilities` → `skill.include_hidden` → `/skills?include_hidden=true`
+
+非表示の属性も取得します。削除済みは除外します。状態を 1 から 0 にすると再表示できます。 `lifeup://api/skill?id=1&status=0`
+
 | Parameter    | Meaning           | Values               | Example    | Required | Notes                           |
 | ----------- | ----------------- | -------------------- | ---------- | -------- | ------------------------------- |
 | id          | スキル ID          | number greater than 0 | 1         | No       | 編集時に必須           |
 | content     | スキル名        | any text             | Programming| No*      | 新規スキル作成時に必須         |
 | desc        | 説明       | any text             | Coding ability | No    |                                |
+| clear_desc | 説明を消去 | true / false | true | No | 省略または空欄で元の説明を保持します。消去時に文字列を同時に指定しないでください。 (`desc`) |
 | icon        | アイコン              | any text             | 💻         | No       | 絵文字を使用可能                   |
 | color       | 色             | color string         | #FF6B6B    | No       | # は %23 にエスケープ        |
 | type        | タイプ              | integer              | 0          | No       |                                |
@@ -2108,6 +2310,33 @@ On Android 12 以降、バックグラウンド ContentProvider 呼び出しで�
 | Field  | Type    | Description    | Example | Notes                    |
 | ------ | ------- | -------------- | ------- | ------------------------ |
 | id     | Number  | スキル ID       | 1000    | 新規または編集したスキルの ID |
+
+<br/>
+
+### レベル設定 :id=level_define
+
+**Method name:** level_define
+
+**Description:** レベル設定のプレビュー、切り替え、置き換え
+
+`/info` → `capabilities` → `level_define.source` → `lifeup://api/level_define?query=true&source=custom`
+
+| Parameter | Meaning | Example |
+| --- | --- | --- |
+| query | 読み取り専用。取得元の省略で現在の設定を取得します。 | true |
+| source | `query=true` → `custom` / `builtin` | custom |
+| custom | カスタム設定または標準設定に切り替えます。 | `true` / `false` |
+| levels | 切り替え指定より優先してカスタム設定を保存し、有効にします。区間は 1 から始め、重複を避けます。空白区間には直前の経験値を適用します。旧版に送る前に空白を埋めてください。各レベルの経験値は正の整数で、生成数は 1～10,000 です。 | `[{"levelStart":1,"levelEnd":10,"perLevelExp":100}]` |
+
+取得した設定がカスタムか、現在カスタム設定が有効か、区間の JSON を返します。
+
+- `level_define` → `custom`, `activeCustom`, `levels`
+- `GET /level_defines?source=builtin` → `custom`, `activeCustom`, `levels`
+- ContentProvider → `active_custom`
+- `levelStart` / `level_start`, `levelEnd` / `level_end`, `perLevelExp` / `per_level_exp`
+- `source` → `invalid_parameter`
+- `levels` → `invalid_levels` / `invalid_level_row`
+- `error_code=database_error` — カスタム設定またはレベル表の保存に失敗し、両方の変更が取り消されました。
 
 <br/>
 
@@ -2175,6 +2404,12 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 | is_enable_material_you| Material You を有効化| true or false  | true    | No       | Material You テーマを有効化       |
 | restart_activities    | インターフェースを再起動 | true or false   | true    | No       | インターフェース変更を即座に反映 |
 | broadcast_event | LifeUp Labs ブロードキャストイベント | true or false | true | No | デフォルトはオフ。設定 → Labs と同じスイッチ |
+| exp_punishment_factor | 経験値ペナルティ係数 | float [0, 10] | 0.2 | No | 初期値 0.2 |
+| coin_punishment_factor | コインペナルティ係数 | float [0, 10] | 0 | No | 初期値 0 |
+
+すべてのパラメータを検証してから保存します。係数には有限の数値を指定してください。0 未満は 0、10 を超える値は 10 として保存されます。
+
+`lifeup://api/query?key=punishment` → `exp_factor`, `coin_factor`
 
 **Response:**
 
@@ -2197,13 +2432,31 @@ lifeup://api/skill_group?sort_json=[{"type":"skill","id":2},{"type":"group","id"
 
 | Parameter   | Meaning              | Type                                                         | Example | Required                                    | Notes                                                        |
 | ----------- | -------------------- | ------------------------------------------------------------ | ------- | ------------------------------------------- | ------------------------------------------------------------ |
-| key         | クエリの種類        | 次のいずれか 1 つのみ：<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast | coin    | yes                                         | coin - 現在のコイン数<br/>atm - 現在の ATM 残高<br/>item - 指定 `itemId` のアイテム情報<br/>item_id_list - `categoryId` で指定したアイテム ID 一覧<br/>tomato - トマトデータ<br/>task - タスク情報（v1.101.0+）<br/>broadcast - Labs ブロードキャストイベントスイッチ（`{enabled}`） |
+| key         | クエリの種類        | 次のいずれか 1 つのみ：<br/>coin<br/>atm<br/>item<br/>item_id_list<br/>tomato<br/>task<br/>broadcast<br/>achievement<br/>credit_limit<br/>punishment<br/>capabilities<br/>profile | coin    | yes                                         | coin - 現在のコイン数<br/>atm - 現在の ATM 残高<br/>item - 指定 `itemId` のアイテム情報<br/>item_id_list - `categoryId` で指定したアイテム ID 一覧<br/>tomato - トマトデー...
+| achievement_id | 実績 ID | 整数 | 12 | 次の場合のみ `key=achievement` | > 0 |
 | item_id     | アイテム id   | 0 より大きい数値                                      | 1       | key が `item` の場合は必須 |                                                              |
 | category_id | ショップカテゴリ id | 0 以上の数値                            | 0       | no*                                         | key が `item_id_list` の場合のみ必須。クエリ対象リストの ID を表す。 |
 | task_id / taskId | タスク ID          | 0 より大きい数値                                        | 1       | key が `task` の場合、3 つのうち 1 つ*が必須 | クエリ対象タスク ID |
 | task_gid / taskGid / task_group_id / taskGroupId | タスクグループ ID | 0 より大きい数値 | 1 | key が `task` の場合、3 つのうち 1 つ*が必須 | クエリ対象タスクグループ ID |
 | task_name / taskName | タスク名      | 任意のテキスト                                                     | Study   | key が `task` の場合、3 つのうち 1 つ*が必須 | あいまい一致するタスク名 |
 | withSubTasks | サブタスクを含める   | true or false                                                | true    | No                                          | key が `task` の場合のみ利用可能。デフォルトは true |
+
+許可された ContentProvider の呼び出し元は `lifeup://api/query?key=capabilities` で端末の対応機能を取得できます。`capabilities` は JSON 配列を表す文字列です。Cloud 経由では `/info` を参照してください。
+
+アクセス許可を得た ContentProvider 経由で `lifeup://api/query?key=profile` を呼び出すと、現在のセーブデータの UUID（`profile_id`）が返ります。任意で正の整数 `item_id` を指定すると、取得できる場合は `item_name` と `item_created_at`（Unix エポックからの経過ミリ秒）も返ります。
+
+`lifeup://api/query?key=achievement&achievement_id=12`
+
+- `achievement_id`, `name`, `desc`, `progress`, `status`, `unlocked_time`, `color`, `secret`, `secretMasked`, `unclaimedCount`, `exp`, `coin`, `coinVariable`, `items` (JSON 配列の文字列). 未解除の秘密の実績では `secretMasked=true` になります。仮の表示内容を保存し直さないでください。
+- 内容が表示可能な場合のみ — `skills` (JSON 配列の文字列), `autoUseItem`, `writeFeeling`.
+- `key=credit_limit` → `value`. `key=punishment` → `exp_factor`, `coin_factor`.
+
+**`key=task` (ContentProvider)** — 許可されたタスクの照会では、次の編集用フィールドも取得できます。省略された任意の値は不明として扱います。
+
+- `taskType`, `currentCycle`, `isAutoStart`, `startAtDeadline`, `isTeamTask`, `isFrozen`, `importance`, `difficulty`, `autoUseItem`, `writeFeelings`.
+- `countProgressCurrent`, `countProgressTarget`, `isAffectShopReward`, `enableProportionalSettlement`, `expectedFocusMinutes`.
+- `reminderBeforeStartMillis`, `reminderBeforeDeadlineMillis`.
+- `repeatEndMode` (`COUNT`, `DATE`), `repeatEndBehavior` (`TERMINATE`, `FREEZE`), `repeatEndTargetCycleCount`, `repeatEndDateMillis`, `repeatEndInclusive`.
 
 **Return Value:**
 
@@ -2231,6 +2484,10 @@ coin / atm をクエリする場合：
 | disable_purchase | 購入を無効化するか     | true or false | true | yes |       |
 | purchase_limit   | 制限ルール               | JSON text | [{"limitType":0,"limitNumber":5}] | yes | 現在の制限一覧 |
 | limit_scope      | 制限範囲               | purchase / use / both | use | yes | API テキスト値として返却 |
+| title_color_string | タイトルの色 | string | #66CCFF | yes |  |
+| action_text | 使用ボタンの文字 | string | "" | yes |  |
+| unlist | 販売停止中 | boolean | false | yes |  |
+| disable_use | 使用不可 | boolean | false | yes |  |
 
 item_id_list をクエリする場合：
 
@@ -2288,6 +2545,24 @@ task をクエリする場合（v1.101.0+）：
 - `items`: アイテム報酬一覧
 - `order`: 並び順
 - `autoUseItem`: アイテムを自動使用するか
+> [!NOTE]
+> 上表は **URL Scheme Activity** の `query` と**ブロードキャスト extras** 用で、`effects` / `background` は**含みません**（ローカル画像 URL の漏えい防止）。許可された Content Provider、Cloud、`detail=true` の MCP は次節を参照。
+
+### 許可読み取り：`effects` とタスク背景 :id=authorized-read-effects-background
+
+App **v1.109.6+** と更新済み Cloud/SDK が必要です。
+
+**`effects`（アイテム）：** 許可 Content Provider（`query`、`key=item`）と Cloud `GET /items` は `[{type,info}]`（Provider では JSON 文字列、Cloud では配列）。欠落/`null` は **利用不可**（`[]` ではない）。`[]` は使用効果なし。書き込みで省略すると現状維持、明示配列で置換。`disable_use=true` が優先。
+
+**`background`（タスク）：** 許可 `query` `key=task` と `/tasks` のみ（`/history` ではない）。タスク単位のカスタム背景のみ。キー欠落は未エクスポート/不明で、App に背景がない証拠にはならない。
+
+**`schemeFrequency`：** 許可タスク読み取りと `/tasks` に含まれる（書き込み用の繰り返し。エビングハウス `-3`。互換で `frequency` が `1` のままの場合あり）。
+
+**画像と URL：** ローカル `content://` は Cloud `GET /files/{encodeURIComponent(uri)}` で表示。`Authorization` は Cloud のみ。`iconUrl`/`backgroundUrl`（MCP `detail=true`）や読み取った URI を `item`/`edit_task` に書き戻さない。
+
+**プライバシー：** 効果 `info` 等の URL に秘密のクエリが含まれることがある。共有や信頼できない環境での自動取得は避ける。
+
+**編集：** 報酬書き込みは `amount`（読み取り名 `itemCount` と同等）。存在しない商品 ID・不正な条件/スキル集合は拒否。明示的空配列で集合をクリア。カウント型は `target_times` を正の整数で指定。
 
 <br/>
 

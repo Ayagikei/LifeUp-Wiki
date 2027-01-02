@@ -1,32 +1,64 @@
 <h1 align="center" padding="100">區域網（API） 桌面端</h1>
 
-<p align="center">
- <img src="guide/_media/api/desktop.png" />
-</p>
-
-
-我們基於《人升》API 開發了一款簡易的區域網桌面端，支援 Windows、Linux、macOS。
+在 Windows、Linux 或 macOS 上管理手機裡的任務、感想和商店。桌面端透過區域網路連線至《雲人升》。
 
 **請注意：它不是獨立執行的完整客戶端，需要透過 API 讀取你手機中《人升》的離線資料。**
 
-<br/>
-
-## 特性
+## 桌面版 2.0 開發預覽 :id=desktop_preview
 
 > [!NOTE]
-> 當前版本主要用於 API 能力演示與預覽，僅覆蓋部分基礎資訊瀏覽功能，尚未覆蓋全部應用能力。<br/>
+> **2.0 仍在開發中，尚未推出。** 專注計時器可在電腦上離線計時，同步和讀取資料則需要連線到已配對的手機。如需在舊版移除任務的重複結束條件，請在手機上操作。
 
-- 完全開源，你可以自由修改 UI 並實現自己需要的功能
-- 基礎功能：
-  - 查詢任務列表、完成任務
-  - 查詢屬性列表、等級
-  - 查詢商品列表、購買商品
-  - 查詢感想列表，並可透過電腦圖片瀏覽器檢視大圖
-  - 匯出感想（Markdown）
-  - 新增任務（暫未覆蓋應用內全部選項）
-  - ...
+在「設定」中選擇語言，重新啟動桌面端後生效。可跟隨系統或手動選擇 14 種語言。
 
+左右滑動瀏覽範例，點選圖片即可放大。截圖採用簡體中文介面。
 
+<link rel="stylesheet" href="../_media/screenshots/desktop-2/gallery.css">
+
+<div class="desktop-gallery" tabindex="0" style="--previous:'上一張';--next:'下一張'">
+  <figure>
+    <img src="../_media/screenshots/desktop-2/zh/tasks.png" alt="在主畫面查看任務、清單、截止時間和獎勵。">
+    <figcaption>在主畫面查看任務、清單、截止時間和獎勵。</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/zh/steam-use.png" alt="使用 Steam 遊戲券前，先確認要執行的效果。">
+    <figcaption>使用 Steam 遊戲券前，先確認要執行的效果。</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/zh/steam-editor.png" alt="選取這台電腦上的 Steam，再加上 30 分鐘倒數計時。">
+    <figcaption>選取這台電腦上的 Steam，再加上 30 分鐘倒數計時。</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/zh/feeling.png" alt="開啟感想詳細資料，將感想複製或分享為卡片。">
+    <figcaption>開啟感想詳細資料，將感想複製或分享為卡片。</figcaption>
+  </figure>
+  <figure>
+    <img src="../_media/screenshots/desktop-2/zh/connection.png" alt="自動連線失敗時，手動輸入《雲人升》顯示的服務 IP 位址。">
+    <figcaption>自動連線失敗時，手動輸入《雲人升》顯示的服務 IP 位址。</figcaption>
+  </figure>
+</div>
+
+<small>Steam™ (Valve) — <a href="https://fontawesome.com/icons/steam?f=brands">Font Awesome Free 6.7.2</a> / Fonticons, Inc. / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> / SVG → PNG, #173e61</small>
+
+### 用一張遊戲券啟動 Steam :id=desktop_effects
+
+先在商店建立「Steam 遊戲券」，設定價格，買一張放進背包。若只想在電腦上啟動遊戲，手機端不必設定開啟網頁或 App 的效果。
+
+1. 在**背包**找到遊戲券，點選**使用**。此時只會開啟確認視窗，尚未消耗物品。
+2. 在**桌面端擴充效果**下點選**新增效果**，選擇在電腦上啟動應用程式，再選取已安裝的 Steam。
+3. 再新增倒數計時，輸入 `30` 分鐘。可用上下箭頭調整順序。**測試**會實際執行該效果，不會消耗遊戲券。
+4. 點選**儲存**，回到確認視窗。核對數量與效果，再點選**使用**。手機確認使用成功後，電腦會啟動 Steam 並開始倒數。時間到時，電腦會播放提示音並顯示提醒，不會強制結束遊戲。
+
+倒數計時與手機的番茄鐘相互獨立，計時期間請保持桌面端執行。也可在商店的購買視窗中預先設定。購買不會觸發效果，一次使用多張券也只執行一次。
+
+> [!NOTE]
+> 設定只保存在這台電腦，依存檔與商品區分。請將 LifeUp 和雲人升更新到支援存檔驗證的版本。舊版仍可使用基本功能。在手機或其他電腦上使用物品不會觸發本機動作。**手機原本的效果仍會執行**，請勿在兩端重複設定同一個網址。
+
+換成學習券，可以開啟本機應用程式、HTTP(S) 網頁、檔案或資料夾，也能透過支援的應用程式連結開啟 Obsidian 筆記。還可以顯示自訂訊息、執行 macOS 捷徑，或向本機回送位址上的 Webhook 傳送 HTTP POST 要求。
+
+### 完成任務後 :id=desktop_activity
+
+查看屬性等級，或到商店挑選、購買商品。在**感想**裡可以檢視原圖，也可以將紀錄匯出為 Markdown。讀不到資料時，先確認手機和電腦是否連上同一個 Wi-Fi，以及《雲人升》是否已啟動服務。
 
 <br/>
 
@@ -214,7 +246,7 @@
 
 ## 貢獻
 
-SDK、《雲人升》、《桌面端》皆為開源專案。
+桌面端原始碼可供查閱。修改與散布程式碼時，請遵守 [MITNC-1.0](https://github.com/Ayagikei/LifeUp-Desktop/blob/master/LICENSE)，這不是標準 MIT 授權條款。字型和圖示等資源另有使用條款。
 
 你可以在以下連結獲取到原始碼並使用 IDEA 執行：
 

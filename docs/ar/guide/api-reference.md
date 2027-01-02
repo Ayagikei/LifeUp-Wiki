@@ -1,6 +1,10 @@
 # مرجع HTTP API :id=http-query-reference
 
+**2026-12-29 / LifeUp 1.109.6 / Cloud 4.0.0** — فرع التطوير. تحقّق أولًا من `/info`. يحتفظ الإصدار `3.0.8` بسلوكه السابق.
+
 يوثّق هذا المرجع معاملات طلبات LifeUp Cloud ونماذج استجابة HTTP كاملة. ابدأ بدليل [LifeUp Cloud](/guide/api_cloud) للتثبيت والأذونات والاتصال. تتطلب مسارات السجلات الأحدث LifeUp **1.106.0+** وLifeUp Cloud **3.0.0+**؛ استخدم `/info` لمعرفة الإصدارات المثبتة. يصف المرجع عقود المصدر الحالية ولا يثبت إتاحة إصدار معين.
+
+`effects`, `background`, `schemeFrequency`: **LifeUp 1.109.6+ / Cloud 3.0.8+**. `iconUrl`, `backgroundUrl`: **@lifeup/mcp 0.1.8+** (`detail=true`).
 
 ## فهرس الواجهات :id=interface-index
 
@@ -26,6 +30,8 @@
 يستخدم MCP تمثيلًا منفصلًا للعميل/الأدوات؛ راجع [اختلافات MCP](#mcp-differences) و[دليله](/guide/api_mcp).
 
 ## النقل وتمثيل البيانات :id=representations
+
+يُعلن Cloud عن `_lifeup._tcp` عبر mDNS. يحدّد حقل TXT المسمّى `port` منفذ HTTP، ولا يظهر `ipv4` إلا عند توفر عنوان IPv4 محلي. ضع عنوان IPv6 بين معقوفين عند إضافة المنفذ، مثل `[fd00::31]:13276`. يستخدم الاكتشاف التلقائي على سطح المكتب IPv4 ضمن الشبكة المحلية. يمكنك أيضًا لصق العنوان والمنفذ معًا في حقل العنوان.
 
 | الواجهة | التمثيل | الفرق المهم |
 | --- | --- | --- |
@@ -69,12 +75,12 @@
 
 عند ضبط رمز Cloud أرسل قيمته الخام المطابقة في `Authorization` دون `Bearer`. يقبل الخادم أيضًا معامل `token`، بما فيه عملاء WebSocket الذين لا يضبطون ترويسة. الرمز الغائب أو الخاطئ يعيد HTTP `401` و`code=401` في الجسم. يشمل الفحص صفحة البداية والموارد والجسر والملفات والنسخ والأحداث.
 
-تضيف قراءات موارد JSON الناجحة `ETag` قويًا بـ SHA-256 و`Cache-Control: private, no-cache`. يشمل ذلك المهام/السجل والعناصر/الفئات والمهارات/المجموعات والإنجازات/الشروط والمشاعر والتصنيع/الفئات والسجلات والمستويات والإحصاءات والمعلومات والعملات؛ ولا يشمل جسر الاستدعاء أو نقل الملفات والنسخ أو بث/استطلاع الأحداث.
+تضيف قراءات موارد JSON الناجحة — واستجابات `GET /files/{url}` حتى 4 MiB — `ETag` قويًا بـ SHA-256 و`Cache-Control: private, no-cache`. يشمل ذلك المهام/السجل والعناصر/الفئات والمهارات/المجموعات والإنجازات/الشروط والمشاعر والتصنيع/الفئات والسجلات والمستويات والإحصاءات والمعلومات والعملات وتنزيلات الملفات المضمّنة (`<= 4 MiB`)؛ ولا يشمل جسر الاستدعاء أو التنزيل المتدفق للملفات الأكبر من 4 MiB أو رفع الملفات أو تصدير/استيراد النسخ أو بث/استطلاع الأحداث.
 
 | ترويسة الطلب | السلوك الحالي للاستجابة |
 | --- | --- |
 | `If-Match` | الإصدار غير المطابق يفشل بـ HTTP `412`؛ يُقيّم قبل `If-None-Match`. |
-| `If-None-Match` | الإصدار المطابق يعيد HTTP `304` دون جسم JSON؛ أعد استخدام التمثيل الناجح المخزّن. |
+| `If-None-Match` | الإصدار المطابق يعيد HTTP `304` دون جسم استجابة؛ أعد استخدام التمثيل الناجح المخزّن. |
 
 لا تحتوي أغلفة الأخطاء ترويسة إصدار المورد. القراءة الشرطية تخص طلب مورد واحد وليست لقطة أو معاملة عبر صفحات أو مسارات.
 
@@ -100,7 +106,7 @@
 | نقطة نهاية HTTP | ترقيم الصفحات | نطاق التاريخ | تصفية أخرى |
 | --- | --- | --- | --- |
 | `/tasks`, `/tasks/{categoryId}` | لا؛ مصفوفة كاملة | لا | فئة اختيارية في المسار |
-| `/history` | `offset` / `limit` على الخادم | لا | `gid` اختياري |
+| `/history` | `offset` / `limit`, `before_time` + `before_id` | `time_range_start` / `time_range_end` | `gid`, `q`, `include_rewards` [→](#get-history) |
 | `/feelings` | `offset` / `limit` على الخادم | لا | راجع [المشاعر](#get-feelings) |
 | `/pomodoro_records`, `/coin_records`, `/inventory_records`, `/exp_records`, `/step_records` | `offset` / `limit` على الخادم | `time_range_start` / `time_range_end` | راجع نقطة النهاية المحددة |
 | `/statistics` | لا؛ كائن واحد | `time_range_start` / `time_range_end` | استعلام تجميعي |
@@ -110,12 +116,16 @@
 
 باستثناء [قيد بومودورو المصفّى زمنيًا](#get-pomodoro-records)، زِد `offset` بعد كل صفحة ناجحة بعدد السجلات المعادة. توقف إذا قل العدد عن الحجم الفعلي (أي `limit` المطلوب عند استخدام `1..100`، باستثناء بومودورو المصفّى زمنيًا). لا تخلط صفحة قيدها المزوّد بآخر صفحة. الصفحة الفارغة بعد النهاية طبيعية. لا تنشئ الصفحات المتعددة لقطة وقد تتغير السجلات أثناء الاستعلام.
 
-في SDK HTTP الحالي، لا تُمرَّر حدود التاريخ إلا إذا أمكن تحليل **كليهما** كعدد صحيح وتحقق `start < end`. يؤدي إرسال حد واحد أو قيمة غير قابلة للتحليل أو حدود معكوسة إلى استعلام بلا تصفية؛ لا تعتمد على ظهور خطأ لاكتشاف ذلك. تحقّق من الحدين قبل الإرسال. يوضح مرجع السجلات أن نقاط نهايتها تشمل الحدين.
+- [`/history`](#get-history) — يمكن إرسال كل حد على حدة. كلاهما مشمول.
+- `/exp_records`, `/coin_records`, `/inventory_records`, `/step_records` — في SDK HTTP الحالي، لا تُمرَّر حدود التاريخ إلا إذا أمكن تحليل **كليهما** كعدد صحيح وتحقق `start < end`. يؤدي إرسال حد واحد أو قيمة غير قابلة للتحليل أو حدود معكوسة إلى استعلام بلا تصفية؛ لا تعتمد على ظهور خطأ لاكتشاف ذلك. تحقّق من الحدين قبل الإرسال. يوضح مرجع السجلات أن نقاط نهايتها تشمل الحدين.
+- [`/pomodoro_records`](#get-pomodoro-records), [`/statistics`](#get-statistics) — عند استخدام `include_start=true` يجب تقديم طابعين زمنيين صحيحين بأعداد صحيحة تحقق `time_range_start < time_range_end`. يمكن أن تكون البداية `0`. يفشل الطلب إذا كان النطاق ناقصًا أو غير صالح. عند حذف `include_start` أو ضبطه على `false` تنطبق القواعد الافتراضية التالية. `start < end` → `(start, end]`.
 
 ## اختلافات MCP :id=mcp-differences
 
-تستخدم أدوات القوائم في MCP القيمة الافتراضية `limit=20`، وتقيّدها إلى `1..100`، وتقيّد `offset` بحيث لا يقل عن `0`. ترسل معاملات الصفحات إلى الموارد التي يرقّمها الخادم مثل السجل/سجلات المعاملات، لكنها تجلب مصفوفات HTTP كاملة وتقتطعها محليًا لموارد مثل المهام. تنتمي `items` و`count` و`hasMore` و`total` الاختياري إلى غلاف MCP. كما يزيل `detail=false` حقولًا من كل سجل؛ استخدم `detail=true` عند الحاجة إلى نموذج HTTP الكامل. للمهام، يستدعي `smartListType` الاختياري (`daily`، `weekly`، `monthly`) `GET /smart_lists/{type}/tasks` ولا يجتمع مع `categoryId`.
+تستخدم أدوات القوائم في MCP القيمة الافتراضية `limit=20`، وتقيّدها إلى `1..100`، وتقيّد `offset` بحيث لا يقل عن `0`. عند طلب حد خارج `1..100` ما زالت تُعاد الصفحة بعد التقييد مع إضافة `limitCapped: true` و`requestedLimit` على غلاف MCP. ترسل معاملات الصفحات إلى الموارد التي يرقّمها الخادم مثل السجل/سجلات المعاملات، لكنها تجلب مصفوفات HTTP كاملة وتقتطعها محليًا لموارد مثل المهام. تنتمي `items` و`count` و`hasMore` و`total` الاختياري إلى غلاف MCP. كما يزيل `detail=false` حقولًا من كل سجل؛ استخدم `detail=true` عند الحاجة إلى نموذج HTTP الكامل. للمهام، يستدعي `smartListType` الاختياري (`daily`، `weekly`، `monthly`) `GET /smart_lists/{type}/tasks` ولا يجتمع مع `categoryId`. قراءات المهام المختصرة (`detail` ليس true) تضيف `withSubTasks=false` على `/tasks` و`/tasks/{id}` و`/smart_lists/{type}/tasks` كي يتخطى Cloud جلب المهام الفرعية؛ `detail=true` يحذف هذا المعامل. النص الكامل للمهمة الفرعية هو `todo` وليس `name`. يرسل MCP `X-LifeUp-Concurrency: limited` في طلبات HTTP إلى Cloud. HTTP 503 مع code 10003 في الجسم يعني أن الطلب لم يُبدأ؛ انتظر وأعد المحاولة بدلًا من التكرار المفرط.
 
+
+مع **LifeUp v1.109.6+** وMCP محدّث، قد يضيف `detail=true` **`iconUrl`** و**`backgroundUrl`** للعرض فقط؛ ليست حقول HTTP JSON ولا تُنسخ إلى `item`/`edit_task`. اعرض `content://` المحلي عبر Cloud `GET /files/{encodeURIComponent(uri)}`. انظر [القراءة المصرّح بها](/guide/api?id=authorized-read-effects-background).
 ## المصادر ونطاق الإصدارات :id=api-common-sources
 
 تصف هذه المراجع SDK العام الحالي وسلوك مزوّد LifeUp المقابل. تستخدم الأمثلة بيانات مختلقة. روابط المصدر مراجع للتنفيذ، وليست إثباتًا بأن إصدارًا مثبتًا بعينه يحتوي جميع الحقول: [مسارات HTTP](https://github.com/Ayagikei/LifeUp-SDK/blob/main/http/src/main/java/net/lifeupapp/lifeup/http/service/KtorService.kt)، [غلاف HTTP](https://github.com/Ayagikei/LifeUp-SDK/blob/main/http/src/main/java/net/lifeupapp/lifeup/http/vo/HttpResponse.kt)، [ربط استعلامات MCP](https://github.com/Ayagikei/LifeUp-SDK/blob/main/mcp/src/query.ts). استعلامات مهام القوائم الذكية (`GET /smart_lists/{type}/tasks`) تطابق عقد مزوّد LifeUp **1.107.4** في المصدر اعتبارًا من **2026-11-02**؛ إصدارات App أقدم بلا ذلك URI تفشل كمسارات ContentProvider غير معروفة أخرى — تحقق من `/info` قبل الاعتماد عليها.
@@ -128,7 +138,7 @@
 
 ### حقول Task / HistoryRecord :id=task-fields
 
-تظهر جميع الحقول أدناه في كائن HTTP الحالي. غالبًا ما تُحوّل قيم المزوّد الغائبة إلى القيم البديلة المذكورة؛ ولا تثبت القيمة البديلة أن بيانات المصدر احتوت تلك القيمة.
+`Task` / `HistoryRecord`
 
 | الحقل | نوع JSON | المعنى / القيمة البديلة |
 | --- | --- | --- |
@@ -142,6 +152,7 @@
 | `deadline` | integer | وقت الاستحقاق بالمللي ثانية؛ القيمة البديلة في SDK عند الغياب `0`. |
 | `remindTime` | integer | وقت التذكير بالمللي ثانية؛ القيمة البديلة في SDK عند الغياب `0`. |
 | `frequency` | integer | رمز التكرار؛ `0` لمرة واحدة، `1` يوميًا، `-1` بلا حد. تصف [إجراءات المهام](/guide/api) أوضاع التكرار الأخرى. القيمة البديلة في SDK هي `0`. |
+| `schemeFrequency` | عدد صحيح أو مُحذَف | **v1.109.6+**، **`/tasks` فقط** (لا `/history`). تكرار لكتابة URL Scheme، بما فيه `-3` (إبينغهاوس). يُحذَف عند غياب العمود. يُفضَّل على `frequency` عند تغيير التكرار. |
 | `weekdays` | string | اختيار أيام الأسبوع، مثل `1,3,5` (الاثنين `1`، الأحد `7`)؛ فارغ عند عدم توفيره، وقيمة نائبة فارغة ثابتة في السجل. |
 | `importance` | integer أو `null` | مستوى الأهمية `1`–`4` (تصاعدي)؛ يطابق درجة استعجال المهمة في App (`taskUrgencyDegree`). يظهر في `GET /tasks` و`GET /tasks/{categoryId}` عندما يعرض ContentProvider قائمة المهام العمود؛ عمود مفقود أو NULL يُفسَّر SDK كـ `null`. ContentProvider السجل لا يُرجع هذا العمود، لذا `/history` يستخدم `null` هنا دون أن يعني أن App لا تخزّن الاستعجال في السجل. |
 | `difficulty` | integer أو `null` | مستوى الصعوبة `1`–`4` (تصاعدي)؛ يطابق درجة صعوبة المهمة في App (`taskDifficultyDegree`). نفس سلوك ContentProvider لـ `/tasks` مقابل `/history` مثل `importance`. |
@@ -160,6 +171,24 @@
 | `subTasks` | `SubTask[]` | المهام الفرعية المتداخلة؛ مصفوفة فارغة إذا لم تتوفر. |
 | `countProgress` | `TaskCountProgress` أو `null` | لقطة لتقدم العدّ عند توفرها؛ قد تظهر في كلا العرضين. |
 | `repeatEndCondition` | `TaskRepeatEndCondition` أو `null` | قاعدة إنهاء التكرار في `/tasks`؛ دائمًا `null` في `/history`. |
+| `background` | `TaskBackground` أو مُحذَف | **v1.109.6+**، **`/tasks` فقط**. خلفية مخصّصة للمهمة (ليست عامة/تاريخ). يُحذَف عند عدم التصدير؛ الغياب لا يثبت عدم وجود خلفية في App. `/history` لا يتضمن المفتاح. |
+
+`/tasks`, `/tasks/{categoryId}`, `/smart_lists/{type}/tasks` — `task.edit_fields`, `task.relative_reminder`. حقول التعديل اختيارية. احتفظ بالقيم الحالية عند غيابها.
+
+| الحقل | نوع JSON | المعنى / القيمة البديلة |
+| --- | --- | --- |
+| `taskType` | integer | `0`–`4` → عادية، عدّ، عقوبة، API، مؤقتة |
+| `startAtDeadline` | boolean | `task.edit_fields` — البدء في يوم الاستحقاق. يُعاد حساب وقت البدء عند تغيير تاريخ الاستحقاق. |
+| `currentCycle`, `isAutoStart`, `isTeamTask` | integer, boolean, boolean | الدورة الحالية، البدء التلقائي، مهمة الفريق |
+| `isAffectShopReward`, `enableProportionalSettlement` | boolean | `taskType=1` — تأثير العدّ في مكافآت العناصر، التسوية النسبية |
+| `expectedFocusMinutes` | integer | `taskType=4` — دقائق التركيز المتوقعة |
+| `reminderBeforeStartMillis`, `reminderBeforeDeadlineMillis` | integer | مدة التذكير قبل البدء والموعد النهائي بالمللي ثانية |
+| `autoUseItem`, `writeFeelings` | boolean | استخدام العناصر تلقائيًا، كتابة انطباع |
+
+> [!NOTE]
+> **حقول اختيارية v1.109.6+:** في مسلسلات قديمة قد يكون `effects` JSON `null` (غير متاح) أو `[]` (بلا تأثيرات). يُحذَف `background` و`schemeFrequency` عند عدم التصدير؛ غياب `background` لا يثبت عدم وجود خلفية في App. `/history` دون تغيير.
+
+
 
 
 > [!NOTE]
@@ -195,13 +224,24 @@
 {"itemId":7,"itemCount":1}
 ```
 
+### TaskBackground :id=model-task-background
+
+على **`/tasks` فقط** (القائمة الحالية)، وليس `/history`.
+
+| الحقل | نوع JSON | المعنى |
+| --- | --- | --- |
+| `url` | string | عنوان URI عند التصدير؛ المحلي عبر Cloud `/files/`؛ ليس معامل كتابة — راجع [إجراءات API](/guide/api). |
+| `alpha` | number | الشفافية `[0, 1]`. |
+| `enableOutline` | boolean | حدود النص. |
+| `useLightRemarkTextColor` | boolean | نص ملاحظة فاتح. |
+
 ### SubTask :id=subtask
 
 | الحقل | نوع JSON | المعنى / الافتراضي |
 | --- | --- | --- |
 | `id` | integer | معرّف المهمة الفرعية. |
 | `gid` | integer | معرّف مجموعة المهام الفرعية. |
-| `todo` | string | نص المهمة الفرعية. |
+| `todo` | string | نص المهمة الفرعية. لا يوجد حقل `name` في المهمة الفرعية. |
 | `status` | integer | `0` غير مكتملة، `1` مكتملة. |
 | `remindTime` | integer أو `null` | طابع التذكير الزمني بالمللي ثانية؛ `null` إذا لم يتوفر. |
 | `endTime` | integer أو `null` | طابع إكمال المهمة الفرعية الزمني بالمللي ثانية؛ `null` إذا لم يتوفر. |
@@ -260,7 +300,7 @@
 
 ### GET /tasks و/tasks/{categoryId} :id=get-tasks
 
-استعلم عن قائمة المهام الحالية **غير المكتملة**، مع إمكانية تقييدها بفئة/قائمة. النتيجة مصفوفة كاملة، وليست استجابة يرقّم الخادم صفحاتها. تنتمي السجلات المكتملة والمتأخرة والمتروكة إلى `/history`.
+استعلم عن قائمة المهام الحالية **غير المكتملة**، مع إمكانية تقييدها بفئة/قائمة. النتيجة مصفوفة كاملة، وليست استجابة يرقّم الخادم صفحاتها. تنتمي السجلات المكتملة والمتأخرة والمتروكة إلى `/history`. [`task.edit_fields`](#task-fields)
 
 | المعامل | الموضع | النوع | مطلوب | الافتراضي / السلوك |
 | --- | --- | --- | --- | --- |
@@ -299,7 +339,7 @@ GET http://{host:port}/tasks/1
 
 ### GET /smart_lists/{type}/tasks :id=get-smart-list-tasks
 
-يستعلم عن المهام **غير المكتملة** للقائمة الذكية اليومية أو الأسبوعية أو الشهرية وفق قواعد التاريخ/الأسبوع/الشهر في التطبيق. لا يلزم تفعيل القوائم الذكية في التطبيق، ولا يحتاج المستدعي إلى معرّف فئة قائمة ذكية. الاستجابة هي نفس `Task[]` المسطح لـ [GET /tasks](#get-tasks)؛ يحتفظ كل سجل بـ`categoryId` قائمته العادية الأصلية. هذا المسار للقراءة فقط: لا ينشئ أو يفعّل أو يستعيد فئات القوائم الذكية ولا يغيّر تفضيلات القوائم؛ قواعد بداية الأسبوع والتاريخ والمهام المجمّدة في التطبيق تبقى كما هي.
+يستعلم عن المهام **غير المكتملة** للقائمة الذكية اليومية أو الأسبوعية أو الشهرية وفق قواعد التاريخ/الأسبوع/الشهر في التطبيق. لا يلزم تفعيل القوائم الذكية في التطبيق، ولا يحتاج المستدعي إلى معرّف فئة قائمة ذكية. الاستجابة هي نفس `Task[]` المسطح لـ [GET /tasks](#get-tasks)؛ يحتفظ كل سجل بـ`categoryId` قائمته العادية الأصلية. هذا المسار للقراءة فقط: لا ينشئ أو يفعّل أو يستعيد فئات القوائم الذكية ولا يغيّر تفضيلات القوائم؛ قواعد بداية الأسبوع والتاريخ والمهام المجمّدة في التطبيق تبقى كما هي. [`task.edit_fields`](#task-fields)
 
 | المعامل | الموضع | النوع | مطلوب | الافتراضي / السلوك |
 | --- | --- | --- | --- | --- |
@@ -326,19 +366,25 @@ SDK: `TasksApi.listSmartListTasks(SmartListType.DAILY)` (أيضًا `WEEKLY`، `
 
 ### GET /history :id=get-history
 
-استعلم عن سجلات المهام المنتهية المرئية، بما فيها المهام المكتملة والمتأخرة والمتروكة. يُستبعد السجل المحذوف.
+استعلم عن سجلات المهام المنتهية المرئية، بما فيها المهام المكتملة والمتأخرة والمتروكة. يُستبعد السجل المحذوف. `history.search` → `q`, `include_rewards`, `time_range_start`, `time_range_end`, `before_time`, `before_id`.
 
 | المعامل | الموضع | النوع | مطلوب | الافتراضي / السلوك |
 | --- | --- | --- | --- | --- |
 | `offset` | الاستعلام | integer | لا | `0`؛ عدد السجلات المطلوب تجاوزها، بدءًا من الصفر. |
 | `limit` | الاستعلام | integer | لا | `100`؛ اطلب حجم صفحة موجبًا، ويفضل `1..100`. |
 | `gid` | الاستعلام | integer | لا | بلا تصفية مجموعة؛ وعند توفيره يختار مجموعة المهمة تلك عبر الدورات. |
+| `q` | الاستعلام | string | لا | يبحث في أسماء المهام والملاحظات والمهام الفرعية. يتجاهل المسافات في البداية والنهاية. |
+| `include_rewards` | الاستعلام | boolean | لا | `false`. إذا لم تكن `q` فارغة، يشمل البحث أسماء مهارات المكافآت وعناصرها. |
+| `time_range_start`, `time_range_end` | الاستعلام | int64 | لا | `start <= end`. وقت الانتهاء بالمللي ثانية وفق توقيت Unix. كل حد اختياري ومشمول في النطاق. |
+| `before_time`, `before_id` | الاستعلام | int64 | لا | `endTime`, `id`. أرسل قيمتي الصف الأخير لجلب الصفحة التالية. يُستبعد هذا الصف ويُتجاهل `offset`. |
 
-يستخدم محلل HTTP القيم البديلة `0` / `100` عندما يتعذر تحليل `offset` / `limit`، ويسقط `gid` غير القابل للتحليل. لا يقيّد هذا المسار الأرقام التي تُحلّل بنجاح. تحقّق بنفسك من أن الإزاحات غير سالبة والحدود موجبة. `time_range_start` / `time_range_end` **غير مدعومين**؛ وإرسالهما لا يصفي السجل.
+`history.search` — تُرجع القيم غير الصحيحة عدديًا للوقت أو المؤشر وأزواج المؤشرات الناقصة HTTP 400. قد تتغير البيانات بين الصفحات. أزل التكرار حسب `id`. `offset` → `0`, `limit` → `100`, `gid` → `null`.
 
 ```text
 GET http://{host:port}/history?offset=0&limit=100
 GET http://{host:port}/history?offset=0&limit=100&gid=10
+GET http://{host:port}/history?q=Read&include_rewards=true&time_range_start=1792022400000&time_range_end=1792108799999&limit=20
+GET http://{host:port}/history?q=Read&include_rewards=true&time_range_start=1792022400000&time_range_end=1792108799999&limit=20&before_time=1792072800000&before_id=100
 ```
 
 **الاستجابة:** `HttpResponse<HistoryRecord[]>` باستخدام [حقول Task/History المنقولة](/guide/api-reference?id=task-fields). `HistoryRecord` اسم توثيقي لعرض السجل من نموذج `Task` في SDK. يكون `repeatEndCondition` مساويًا لـ`null` في هذا العرض؛ وقد يتوفر `countProgress`. يُفسّر `endTime` المحفوظ بالاقتران مع `status`.
@@ -360,7 +406,7 @@ GET http://{host:port}/history?offset=0&limit=100&gid=10
 }
 ```
 
-**الترتيب:** تاريخ الانتهاء المحفوظ تنازليًا، الأحدث أولًا. لا توجد قاعدة موثّقة لكسر التعادل عند تساوي تواريخ الانتهاء. ترقيم الصفحات ليس لقطة ثابتة؛ تجنّب تعديل البيانات أثناء جمع التقرير، وأزل السجلات المكررة بحسب `id` عند دمج الصفحات.
+`history.search` — `endTime DESC, id DESC`. `before_time` + `before_id` → `(endTime, id) < (before_time, before_id)`.
 
 **الصفحات والنتائج الفارغة:** استخدم [إجراء الصفحات المشترك](/guide/api-reference?id=pagination). تعني المصفوفة الفارغة الناجحة أنه لا توجد سجلات مرئية مطابقة لهذه الصفحة/المجموعة، بما في ذلك عندما يتجاوز `offset` النهاية. ولا تثبت أن أي نشاط لم يحدث قط: فالسجلات المحذوفة مستبعدة ولا توجد علامة اكتمال. إذا فشل أي طلب، أبلغ عن بيانات غير متاحة/غير مكتملة بدلًا من صفر مهام. تنطبق [الأخطاء المشتركة](/guide/api-reference?id=response-errors).
 
@@ -496,6 +542,10 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 يعيد `GET /items` مصفوفة `ShopItem[]`. يختار معامل `id` المتكرر العناصر، مثل `/items?id=1&id=2`. تُهمل القيم غير الصحيحة وتُتجاوز المعرّفات غير الموجودة، مع الاحتفاظ بترتيب المعرّفات الصالحة وتكراراتها. إذا لم يصح أي معرّف، لا يرسل SDK مرشحًا وتُعاد القائمة العادية. لا توجد صفحات.
 
+`item.inventory` — `GET /items?inventory=true`, `GET /items/{listId}?inventory=true`. `ownNumber > 0`. العناصر المملوكة فقط، بما فيها المسحوبة من البيع. ينطبق أيضًا على الاختيار حسب `id`.
+
+`item.profile_guard` (معاينة) — تأكّد من وجود هذه الميزة في `/info` → `capabilities` قبل استخدام `query?key=profile` والوضع المحمي لـ `use_item` عبر ContentProvider بإذن وصول.
+
 يعيد `GET /items/{listId}` عناصر `ShopItem[]` **داخل فئة**، وليس عنصرًا واحدًا. `listId` معرّف فئة صحيح موقّع من 64 بت؛ تعني `-1` الكل، وكذلك القيمة غير الصالحة. تستبعد القائمة العادية العناصر الملغاة/المحذوفة (`isDel=0`) وتتبع ترتيب المتجر/الفئة المضبوط. يمكن للاختيار بالمعرّف استرجاع عنصر دون مرشح القائمة العادية.
 
 ```json
@@ -509,14 +559,16 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `id` | integer or null | معرّف العنصر. |
 | `name` | string | اسم العنصر. |
 | `desc` | string | الوصف. |
-| `icon` | string | URI لصورة قابلة للقراءة، أو سلسلة فارغة. نزّلها عبر `/files/{url}`. |
+| `icon` | string | Readable image URI (`content://` or remote), or empty. Download local URIs through `/files/{encodeURIComponent(uri)}`. MCP `detail=true` may add `iconUrl` for display only. |
+| `effects` | array or `null` | **v1.109.6+**. Usage effects `[{type,info}]`. `null` or missing key: **unavailable**; `[]`: explicitly no effects. |
 | `categoryId` | integer | معرّف فئة المتجر. |
 | `stockNumber` | integer | المخزون المتاح؛ تُعامل القيمة السالبة كمخزون غير محدود عند حساب `maxPurchaseNumber`. |
 | `ownNumber` | integer | الكمية المملوكة في المخزون. |
 | `price` | integer | السعر بالعملات. |
 | `order` | integer | ترتيب العنصر المحفوظ داخل فئته. |
 | `disablePurchase` | boolean | علامة تعطيل الشراء. |
-| `maxPurchaseNumber` | integer or null | تُحسب من العملات المتاحة والائتمان والمخزون المحدود؛ تكون 0 عند تعطيل الشراء، وقد تبلغ 2147483647 للعنصر المجاني غير المحدود. لا يفحص هذا الحساب جميع قواعد حدود الشراء. |
+| `maxPurchaseNumber` | integer or null | `item.purchase_preview` — تقدير يستند إلى الرصيد والائتمان والمخزون وقيود الشراء. يُعاد التحقق عند الشراء. |
+| `purchaseLimitType` | integer / `null` | نوع القيد الذي خفّض التقدير أكثر. `purchaseLimitType=30` — تحدّ سعة المخزون المتبقية من الكمية الممكن شراؤها. عند الامتلاء تصبح الكمية صفرًا. |
 | `titleColorString` | string or null | لون العنوان المخصص. |
 | `actionText` | string or null | نص زر الاستخدام المخصص. |
 | `unlist` | boolean | علامة إلغاء الإدراج/الحذف؛ عادةً false في نتائج القائمة العادية. |
@@ -567,7 +619,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 ## المهارات ومجموعاتها :id=get-skills
 
-يعيد `GET /skills` مصفوفة `Skill[]` بلا معاملات أو صفحات. تُستبعد المهارات المخفية/المحذوفة ويُستخدم الترتيب المحفوظ. حقلا `group_id` و`status` في ContentProvider **ليسا** من حقول نموذج HTTP.
+`GET /skills` → `Skill[]`. `skill.include_hidden` — `GET /skills?include_hidden=true`. تظهر المهارات المرئية افتراضيًا بالترتيب المحفوظ دون تقسيم إلى صفحات. يمكن تضمين المهارات المدمجة التي أخفتها الإصدارات القديمة. تُستبعد المهارات المخصصة المحذوفة. `groupId`, `status` (1.109.6+).
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"name":"Strength","desc":"","icon":"","order":0,"color":-65536,"exp":150,"level":2,"untilNextLevelExp":50,"currentLevelExp":50,"type":1}]}
@@ -588,6 +640,9 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `untilNextLevelExp` | integer | EXP المتبقي للمستوى التالي. |
 | `currentLevelExp` | integer | EXP المكتسب منذ بداية المستوى الحالي. |
 | `type` | integer | 0 مخصصة؛ 1 القوة؛ 2 التعلم؛ 3 الجاذبية؛ 4 التحمل؛ 5 الحيوية؛ 6 الإبداع. |
+| `groupId` | integer or `null` | Skill group ID (`group_id`); `null` when the provider column is missing. |
+| `status` | integer or `null` | `0` normal, `1` hidden (`query` / `query_skill` semantics on the provider); `null` when unavailable on `/skills`. |
+
 
 ### GET /skill_groups :id=get-skill-groups
 
@@ -635,6 +690,10 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `unlockedTime` | integer or null | وقت الفتح بمللي ثانية Unix. |
 | `items` | RewardItem[] or null | قائمة عناصر المكافأة كاملة؛ يعيد المحلّل الحالي مصفوفة فارغة إذا غاب JSON للعناصر أو كان تالفًا. |
 | `color` | string or null | لون العنوان المخصص. |
+| `secret`, `secretMasked` | boolean / `null` | `achievement.secret_masked` — `secret=true` + `status=0` → `secretMasked=true`. تعرض الإنجازات السرية المقفلة `???` وقيمًا بديلة للتقدم والمكافآت وقائمة شروط فارغة. |
+| `skills` | integer[] / `null` | معرّفات مهارات المكافأة |
+| `autoUseItem`, `writeFeeling` | boolean / `null` | استخدام العناصر تلقائيًا، كتابة انطباع |
+| `unclaimedCount` | integer / `null` | عدد المكافآت غير المستلمة |
 
 تستخدم عناصر المكافأة نموذج [RewardItem](#reward-item) المشترك.
 
@@ -672,7 +731,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 | الحقل | نوع JSON | المعنى |
 | --- | --- | --- |
-| `id` | integer or null | معرّف الشرط. |
+| `id` | integer or null | معرّف الشرط. `achievement.condition_ids`. `secretMasked=true` → `[]`. |
 | `type` | integer | رمز الشرط؛ انظر أدناه. |
 | `relatedId` | integer | معرّف المهمة/العنصر/المهارة المرتبطة بحسب الشرط. |
 | `target` | integer | القيمة المستهدفة. |
@@ -734,6 +793,10 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 يعيد `GET /feelings` مصفوفة `Feelings[]`. الافتراضي `offset=0` و`limit=100`، وكذلك عند الغياب أو عدم صحة العدد. لا ضبط حدود صريحًا؛ استخدم إزاحة غير سالبة وحدًا موجبًا. تُستبعد المشاعر المحذوفة ويتبع الترتيب تفضيل التطبيق (`createTime` تصاعديًا/تنازليًا)، وليس معامل طلب. لا مرشح زمني.
 
+إذا ظل الإنجاز السري المرتبط مقفلًا، تعيد الهواتف التي تدعم `achievement.secret_masked` القيمة `???` في `title` وتُبقي نص المستخدم في `content` دون تغيير. قد يظهر العنوان في الاتصالات القديمة التي تفتقر إلى هذه الميزة.
+
+`feeling.edit_fields`, `feeling.image_patch` — `type=3` → `relateId` + `usageCount`.
+
 ```json
 {"code":200,"message":"success","data":[{"id":1,"content":"A good day","isFav":false,"title":"Read","time":1700000000000,"attachments":[],"type":0}]}
 ```
@@ -749,15 +812,28 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `time` | integer | وقت الإنشاء بمللي ثانية Unix. |
 | `attachments` | string[] | عناوين URI لمرفقات قابلة للقراءة؛ للملفات الموجودة غير الفارغة فقط. |
 | `type` | integer | 0 مهمة؛ 1 إنجاز؛ 2 إدخال مستقل. |
+| `relateId` | integer / `null` | المعرّف المرتبط. معرّف العنصر عند استخدامه و`null` للإدخالات المستقلة. |
+| `usageCount` | integer / `null` | `type=3` — الكمية المستخدمة |
+| `updateTime` | integer / `null` | Unix ms. وقت التحديث. استخدم رموز المراجعة للتحقق من التعديلات. |
+| `revision` | string / `null` | النص والروابط → `expected_revision` |
+| `imageRevision` | string / `null` | قائمة الصور → `expected_image_revision` `3` — استخدام عنصر |
 
 ## سجلات بومودورو :id=get-pomodoro-records
 
-يعيد `GET /pomodoro_records` مصفوفة `PomodoroRecord[]`. الافتراضي `offset=0` و`limit=100` بلا ضبط حدود صريح. الحدّان الاختياريان `time_range_start` و`time_range_end` بمللي ثانية Unix؛ يمررهما SDK فقط إذا كانا عددين صحيحين من 64 بت والبداية أصغر من النهاية، وإلا يُهمل النطاق بصمت.
+عند حذف `include_start` أو ضبطه على `false` تنطبق القواعد الافتراضية التالية. يعيد `GET /pomodoro_records` مصفوفة `PomodoroRecord[]`. الافتراضي `offset=0` و`limit=100` بلا ضبط حدود صريح. الحدّان الاختياريان `time_range_start` و`time_range_end` بمللي ثانية Unix؛ يمررهما SDK فقط إذا كانا عددين صحيحين من 64 بت والبداية أصغر من النهاية، وإلا يُهمل النطاق بصمت.
 
-دون نطاق، تُعاد السجلات المنتهية غير المحذوفة ذات `startTime != endTime` و`endTime` الموجب، بترتيب `endTime DESC, startTime DESC, id DESC`. يختار النطاق الصالح `start < endTime <= end` ويستبعد المحذوفة.
+دون نطاق، تُعاد السجلات المنتهية غير المحذوفة ذات `startTime != endTime` و`endTime` الموجب، بترتيب `endTime DESC, startTime DESC, id DESC`. يختار النطاق الصالح `start < endTime <= end` (`include_start=false`) ويستبعد المحذوفة.
+
+عند استخدام `include_start=true` يجب تقديم طابعين زمنيين صحيحين بأعداد صحيحة تحقق `time_range_start < time_range_end`. يمكن أن تكون البداية `0`. يفشل الطلب إذا كان النطاق ناقصًا أو غير صالح.
+
+`pomodoro.include_start` — يؤثر فقط في سجلات التركيز ضمن نطاق صالح. تُستبعد البداية افتراضيًا وتُضمّن عند تفعيل الخيار. `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
+
+```text
+GET /pomodoro_records?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
+```
 
 > [!WARNING]
-> كانت التطبيقات السابقة تمرّر `limit` و`offset` إلى DAO بترتيب معكوس في استعلامات النطاق الزمني دون تحديد ترتيب النتائج. صُحّح مصدر LifeUp المحلي باستخدام معاملات مسماة وترتيب الصفحات حسب `endTime DESC, startTime DESC, id DESC`؛ لم يُنشر هذا الإصلاح المحلي بعد. إلى أن تتأكد من احتواء إصدار LifeUp المثبّت عليه، احذف النطاق وصفِّ السجلات في العميل للحصول على صفحات موثوقة.
+> قد تفوت بعض السجلات في الإصدارات القديمة عند تقسيم النتائج إلى صفحات مع تصفية الوقت. عند الشك، اجلب الصفحات دون نطاق زمني ثم صفّها محليًا.
 
 ```json
 {"code":200,"message":"success","data":[{"id":1,"startTime":1700000000000,"endTime":1700001500000,"duration":1500000,"reward":1.0}]}
@@ -772,6 +848,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `endTime` | integer or null | وقت الانتهاء بمللي ثانية Unix. |
 | `duration` | integer | بالمللي ثانية: قيمة `lastTime` المحفوظة إن لم تكن صفرًا، وإلا وقت الانتهاء ناقص البدء. |
 | `reward` | number | الطماطم المكتسبة: 0 عند التخلي؛ نصف جلسة = 0.5 × المضاعف؛ وإلا المضاعف. |
+| `taskId` | integer / `null` | معرّف المهمة المرتبطة |
 
 ## سجلات المخزون :id=get-inventory-records
 
@@ -818,17 +895,18 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 ## تعريفات المستويات :id=get-level-defines
 
-يعيد `GET /level_defines` كائن `LevelDefines` واحدًا بلا معاملات. يستخدم التعريفات المخصصة عند تفعيل وضعها، وإلا التعريفات المدمجة.
+`GET /level_defines` → `LevelDefines`. `level_define.source` — `GET /level_defines?source=builtin`, `GET /level_defines?source=custom`. تُقرأ المستويات النشطة افتراضيًا. يمكن طلب المستويات المدمجة أو المخصصة دون تغيير الوضع.
 
 ```json
-{"code":200,"message":"success","data":{"custom":true,"levels":[{"id":1,"levelStart":1,"levelEnd":10,"perLevelExp":100}]}}
+{"code":200,"message":"success","data":{"custom":true,"activeCustom":false,"levels":[{"id":1,"levelStart":1,"levelEnd":10,"perLevelExp":100}]}}
 ```
 
 ### LevelDefines :id=model-level-defines
 
 | الحقل | نوع JSON | المعنى |
 | --- | --- | --- |
-| `custom` | boolean | وضع المستويات المخصصة. |
+| `custom` | boolean | المستويات المُعادة مخصصة. |
+| `activeCustom` | boolean | المستويات المخصصة نشطة حاليًا. |
 | `levels` | LevelDefine[] | نطاقات المستويات. |
 
 ### LevelDefine :id=model-level-define
@@ -844,10 +922,18 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 ## الإحصاءات :id=get-statistics
 
-يعيد `GET /statistics` كائن `Statistics` واحدًا. الحدّان الاختياريان بمللي ثانية Unix، ولا يمررهما SDK إلا إن صحّا وكان start < end. دونهما يُستخدم أول سجل حتى الآن، أو آخر 30 يومًا إن لم يوجد سجل. يبقى `usingDays` و`companionDays` إجماليين حتى مع نطاق. تُحسب المقاييس الأخرى بطرق التطبيق الخاصة بها؛ لا تفترض توحّد قواعد شمول الحدود.
+عند حذف `include_start` أو ضبطه على `false` تنطبق القواعد الافتراضية التالية. `time_range_start`, `time_range_end` — يعيد `GET /statistics` كائن `Statistics` واحدًا. الحدّان الاختياريان بمللي ثانية Unix، ولا يمررهما SDK إلا إن صحّا وكان start < end. دونهما يُستخدم أول سجل حتى الآن، أو آخر 30 يومًا إن لم يوجد سجل. يبقى `usingDays` و`companionDays` إجماليين حتى مع نطاق. تُحسب المقاييس الأخرى بطرق التطبيق الخاصة بها؛ لا تفترض توحّد قواعد شمول الحدود.
+
+عند استخدام `include_start=true` يجب تقديم طابعين زمنيين صحيحين بأعداد صحيحة تحقق `time_range_start < time_range_end`. يمكن أن تكون البداية `0`. يفشل الطلب إذا كان النطاق ناقصًا أو غير صالح.
+
+`pomodoro.include_start` — يؤثر فقط في سجلات التركيز ضمن نطاق صالح. تُستبعد البداية افتراضيًا وتُضمّن عند تفعيل الخيار. `include_start=false` → `(start, end]`, `include_start=true` → `[start, end]`.
+
+```text
+GET /statistics?time_range_start=1700000000000&time_range_end=1700086400000&include_start=true
+```
 
 ```json
-{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":4,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
+{"code":200,"message":"success","data":{"start":1700000000000,"end":1700086400000,"tomatoes":3,"tomatoesExact":3.5,"pomodoroMinutes":100,"focusCount":4,"tasksCompleted":3,"tasksTotal":4,"taskCompleteRate":0.75,"feelingsCount":1,"usingDays":30,"companionDays":32,"interestChanged":2,"coinPurchaseConsumed":10}}
 ```
 
 ### Statistics :id=model-statistics
@@ -857,6 +943,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `start` | integer or null | بداية النطاق الفعلية بمللي ثانية Unix. |
 | `end` | integer or null | نهاية النطاق الفعلية بمللي ثانية Unix. |
 | `tomatoes` | integer | إحصاء الطماطم المكتسبة. |
+| `tomatoesExact` | number / `null` | يشمل أنصاف الطماطم. يقرّب الحقل القديم إلى الأسفل. `tomatoesExact=3.5` → `tomatoes=3`. |
 | `pomodoroMinutes` | integer | مدة التركيز بالدقائق. |
 | `focusCount` | integer | عدد جلسات التركيز. |
 | `tasksCompleted` | integer | عدد المهام المكتملة المستخدم في إحصاء الاكتمال. |
@@ -873,7 +960,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 يعيد `GET /info` نموذج `Info`. يضيف LifeUp Cloud إصداره المثبّت إلى معلومات التطبيق/المزوّد. لا معاملات.
 
 ```json
-{"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example"}}
+{"code":200,"message":"success","data":{"appVersion":1,"appVersionName":"example","apiVersion":1,"cloudVersion":1,"cloudVersionName":"example","capabilities":["history.search","cloud.batch_results"]}}
 ```
 
 ### Info :id=model-info
@@ -885,6 +972,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `apiVersion` | integer | إصدار API لـ LifeUp. |
 | `cloudVersion` | integer | رمز إصدار LifeUp Cloud المثبّت. |
 | `cloudVersionName` | string | اسم إصدار LifeUp Cloud المثبّت. |
+| `capabilities` | string[] | الميزات المشتركة بين الهاتف وCloud، إضافة إلى `cloud.batch_results` من Cloud. لا تفترض الدعم عند غياب الحقل. |
 
 ### GET /coin :id=get-coin
 
@@ -904,6 +992,8 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | `POST /api` | JSON `RawQueryVo` | يعالج كل `urls` أولًا ثم `url` إن وُجد، ويعيد `success`. ينجح الكائن الفارغ أيضًا. |
 | `GET /api/contentprovider` | معامل الاستعلام `url` المكرر والمرمّز للرابط | يستدعي المزوّد بشكل متزامن ويعيد `CallUrlResult[]` بالترتيب. غياب الروابط يعيد غلاف خطأ (`No url found`). |
 | `POST /api/contentprovider` | JSON `RawQueryVo` | يستدعي كل `urls` أولًا ثم `url`، ويعيد `CallUrlResult[]`. الكائن الفارغ يعيد مصفوفة فارغة. |
+
+استخدم `POST` بصيغة JSON للملاحظات الطويلة وتأثيرات العناصر والعمليات المجمعة. تضع التطبيقات القديمة رابطًا مرمّزًا داخل `GET`. يقبل إصدار Cloud هذا سطر طلب بطول يصل إلى 64 KiB. قد تعيد الإصدارات الأقدم HTTP 400 قبل تمرير الأمر. إذا لم يصلك رد، فتحقق من النتيجة قبل إعادة الإرسال.
 
 اضبط `Content-Type: application/json` لطلبات POST JSON. رمّز الرابط كاملًا عند وضعه في استعلام GET للحفاظ على `&` و`?` و`+` والترميز المئوي داخله. نجاح جسر Activity يؤكد الإرسال فقط لا اكتمال فعل LifeUp. تتطلب طرق ContentProvider إذن Cloud داخل LifeUp، ويعتمد الدعم على الطريقة. التنفيذ تسلسلي؛ خطأ لاحق لا يتراجع عن آثار سابقة.
 
@@ -929,6 +1019,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | --- | --- | --- |
 | `url` | string or null | رابط منفرد اختياري. |
 | `urls` | string[] or null | قائمة روابط اختيارية؛ تُعالج قبل `url`. |
+| `detailed` | boolean | `POST /api/contentprovider`, `cloud.batch_results`, `false`. ترتيب الاستدعاءات يبدأ من الصفر. يُفعّل في متن الطلب فقط وهو معطل افتراضيًا. |
 
 ### CallUrlResult :id=model-call-url-result
 
@@ -936,6 +1027,21 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 | --- | --- | --- |
 | `url` | string | الرابط المرسل. |
 | `result` | object or null | حزمة Bundle المحوّلة من المزوّد؛ null وحده لا يفشل غلاف HTTP. |
+| `index` | integer | `detailed=true`. `urls[0]` → `0`, …, `url` → `urls.length` |
+| `state` | string | `detailed=true`. `returned`, `failed`, `unknown`, `skipped` |
+
+```json
+{"detailed":true,"urls":["lifeup://api/query?key=coin","lifeup://api/query?key=atm"]}
+```
+
+```json
+{"code":200,"message":"success","data":[{"index":0,"state":"returned","url":"lifeup://api/query?key=coin","result":{"value":50,"api_result":true}},{"index":1,"state":"unknown","url":"lifeup://api/query?key=atm","result":null}]}
+```
+
+- `returned` — وصل الرد. تحقّق من نتيجة الطريقة. `result.error_code`, `result.api_result`.
+- `failed` — `api_result=false`. فشلت الطريقة صراحةً. تستمر المعالجة.
+- `unknown` — `result=null`. النتيجة مجهولة. تتوقف المعالجة. تحقّق قبل إعادة المحاولة وتجنب إعادة إرسال الدفعة كاملة.
+- `skipped` — لم يُنفّذ.
 
 يحافظ تحويل Bundle على Int/Long/Double/String/Boolean والحزم المتداخلة. تتحول المصفوفات إلى مصفوفات سلاسل، وباقي الأنواع إلى ناتج `toString()` (حتى null تصبح السلسلة `"null"`). افحص فشل الطريقة داخل `result` حتى لو كان الرمز الخارجي 200.
 
@@ -945,7 +1051,7 @@ GET http://{host:port}/coin_records?offset=0&limit=100&time_range_start=17920224
 
 ### GET /files/{url} :id=files-get
 
-رمّز URI القابل للقراءة كاملًا كجزء مسار واحد. يقرأ بايتات عبر محلّل محتوى Android، مثل الأيقونات ومرفقات المشاعر والنسخ المصدّرة والملفات المرفوعة. النتيجة تدفق بايتات لا غلاف نجاح JSON، ولا يُحدد اسم ملف أو MIME. التدفق الفارغ/غير المقروء لا يتحول إلى نتيجة «غير موجود» منظمة؛ الاستثناءات تستخدم معالج HTTP 500 العام. المعامل المطابق الفارغ يعيد خطأ (`url is required`).
+رمّز URI القابل للقراءة كاملًا كجزء مسار واحد. يقرأ بايتات عبر محلّل محتوى Android، مثل الأيقونات ومرفقات المشاعر والنسخ المصدّرة والملفات المرفوعة. يفتح المسار التدفق ويفحصه قبل إرسال ترويسات HTTP 200. الاستجابات الناجحة تُعيد بايتات ملف خامًا لا غلاف JSON، دون اسم ملف (نوع المحتوى يتبع المحلّل عند التوفر). الملفات حتى 4 MiB تُخزَّن مؤقتًا inline مع `Content-Length` ثابت و`ETag` SHA-256 قوي و`Cache-Control: private, no-cache` (يدعم `If-None-Match` → `304` و`If-Match` → `412`)؛ الأكبر يُبثّ على دفعات دون `ETag`. تدفق محلّل مفقود أو null (`FileNotFoundException` أو null) يعيد HTTP `404` مع غلاف JSON خطأ (`code=404`، `File not found`)؛ رفض الإذن (`SecurityException`) يعيد HTTP `403` (`code=403`)؛ أخطاء الفتح/الفحص الأخرى قبل الترويسات تستخدم معالج JSON HTTP `500` العام. المعامل المطابق الفارغ يعيد غلاف JSON خطأ (`url is required`).
 
 ```bash
 curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin
@@ -953,14 +1059,14 @@ curl "$BASE/files/content%3A%2F%2Fexample.provider%2Fimages%2F1" -o image.bin
 
 ### POST /files/upload :id=files-upload
 
-أرسل `multipart/form-data`. تُقبل جميع أجزاء الملفات مهما كان اسم الحقل وتُهمل الأجزاء الأخرى. يُستخدم الاسم الأصلي للملف المؤقت، أو `uploaded_image_<time>.jpg` عند غيابه. تُعاد مصفوفة URI محتوى قابلة للقراءة. الرفع يوفّر URI لاستدعاءات لاحقة ولا يربطه تلقائيًا بعنصر أو مهمة. غياب الملفات يعيد `No files received`.
+`multipart/form-data` → `string[]`. يُنقل كل ملف تدريجيًا إلى ذاكرة التخزين المؤقت باسم فريد حتى عند تطابق الأسماء الأصلية. تُتجاهل الحقول الأخرى. أرفق معرّفات URI المُعادة بشكل منفصل. `upload-*.jpg` / `upload-*.png`. `0` → `No files received`.
 
 ```bash
 curl -X POST "$BASE/files/upload" -F 'file=@image.png'
 ```
 
 ```json
-{"code":200,"message":"success","data":["content://example.fileprovider/cache/image.png"]}
+{"code":200,"message":"success","data":["content://net.lifeupapp.lifeup.http.fileprovider/temp_files/upload-123.png"]}
 ```
 
 ## تصدير النسخ الاحتياطية واستيرادها :id=files-backup
@@ -969,13 +1075,21 @@ curl -X POST "$BASE/files/upload" -F 'file=@image.png'
 
 ينشئ نسخة احتياطية عبر المزوّد. الافتراضي `withMedia=true`؛ عند وجوده تعني `true` دون حساسية للحالة صحيحًا وكل قيمة أخرى خطأ. يعيد Bundle محوّلًا يحتوي حاليًا `backup_file_uri` للتنزيل عبر `/files/{url}`. ينشئ تصديرًا رغم أن الطريقة GET. افحص حقول حالة/خطأ API إن وُجدت؛ URI الفارغ يعني عدم إنتاج ملف صالح، ونتيجة null تصبح خطأ.
 
+`backup.options` — القيم الافتراضية → `withMedia=true`, `includeAccountSensitiveInfo=true`, `includeEmojiImages=false`. يتطلب الخياران الجديدان قيمًا منطقية بأحرف صغيرة وإلا يُعاد HTTP 400. احذف الخيارين في الإصدارات القديمة واحتفظ بالقيم الافتراضية السابقة. قد تبقى بيانات حساسة. إذا حددت أحدهما، يشترط Cloud دعم الهاتف ويتحقق من القيم الفعلية الثلاث. يؤدي غياب التأكيد أو عدم التطابق إلى خطأ. تعطيل الوسائط يستبعد صور الرموز التعبيرية.
+
+```text
+GET /data/export?withMedia=true&includeAccountSensitiveInfo=false&includeEmojiImages=true
+```
+
 ```json
-{"code":200,"message":"success","data":{"backup_file_uri":"content://example.provider/backup/LifeUpExportBackup.zip","api_result":true}}
+{"code":200,"message":"success","data":{"withMedia":true,"includeAccountSensitiveInfo":false,"includeEmojiImages":true,"backup_file_uri":"content://example.provider/cache/LifeUpExport-123.zip","api_result":true}}
 ```
 
 ### POST /data/import :id=files-import
 
-أرسل ملف النسخة بصيغة `multipart/form-data`. يُستخدم آخر جزء ملف عند التعدد دون فحص اسم الحقل. الاسم الافتراضي `backup.lfbak`. يُقرأ `description` الاختياري بلا تأثير. يخزّن Cloud الملف مؤقتًا ويفتح شاشة النسخ في LifeUp؛ تؤكد الاستجابة الرفع وفتح الشاشة **لا اكتمال الاستعادة**. غياب الملف يعيد `No file received`.
+أرسل الملف بصيغة `multipart/form-data`. يُحفظ كل رفع على حدة، ويُمرّر الملف الأخير فقط مع تجاهل بقية الحقول. تحتفظ قواعد البيانات بالامتداد `.db` (`import-*.db`) وتستخدم الأرشيفات الامتداد `.lfbak` (`import-*.lfbak`).
+
+استخدم `.lfbak` افتراضيًا. اعرض الصيغتين القديمتين `.db` و`.zip` فقط عند وجود `backup.import_legacy` في `/info`. اترك LifeUp Cloud في الواجهة. يعني HTTP 200 مع `code=200` أنه تم طلب فتح الملف من Android. أكّد الاستعادة على الهاتف وتحقق من النتيجة. يعني HTTP 422 تعذّر فتح الملف في LifeUp. إذا خلا النموذج من حقل ملف، تكون الاستجابة `No file received`.
 
 ```bash
 curl -X POST "$BASE/data/import" -F 'file=@backup.lfbak'

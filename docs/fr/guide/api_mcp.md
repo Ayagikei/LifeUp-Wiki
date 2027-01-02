@@ -10,7 +10,7 @@ Vous voulez que l'IA travaille avec LifeUp ? Il y a deux couches :
 L'agent sur votre ordinateur atteint LifeUp Cloud sur le téléphone via le LAN, puis communique avec LifeUp. Les détails HTTP sont dans l'[API LifeUp Cloud](guide/api_cloud.md). Code source MCP : [LifeUp-SDK/mcp](https://github.com/Ayagikei/LifeUp-SDK/tree/main/mcp).
 
 > [!NOTE]
-> Nécessite **LifeUp 1.106.0**+ et **LifeUp Cloud 3.0.0**+. Les versions antérieures peuvent encore se connecter, mais journaux, statistiques et courbe de Niveau sont incomplets. `status.update` peut inviter l'utilisateur à mettre à jour.
+> Nécessite **LifeUp 1.106.0**+ et **LifeUp Cloud 3.0.1**+. Les versions antérieures peuvent encore se connecter, mais journaux, statistiques et courbe de Niveau sont incomplets. `status.update` peut inviter l'utilisateur à mettre à jour.
 
 MCP donne à l'agent des **API lecture/écriture** ; la couche IA ajoute le **raisonnement** — prioriser le backlog du jour, résumer les statistiques hebdomadaires depuis les journaux, concevoir des Tâches selon vos Niveaux d'Attributs, ou **monter une gamification thématique complète en un seul prompt** (développement indie, académie de magie, etc.) — pas seulement récupérer des listes brutes.
 
@@ -149,11 +149,13 @@ Les apps GUI sur macOS n'ont souvent pas `npx` dans le `PATH` — utilisez un ch
 
 1. `discover` — mDNS `_lifeup._tcp` ; le `port` du TXT est le port HTTP. Connexion automatique si exactement une instance Cloud est trouvée.
 2. `connect` — passez `host` lorsque zéro ou plusieurs instances sont trouvées.
-3. `status` — vérifiez les versions ; si inférieures à 1.106.0 / 3.0.0, surveillez `update`.
+3. `status` — vérifiez les versions ; si inférieures à 1.106.0 / 3.0.1, surveillez `update`.
 4. Listes : `list_data` (champs compacts par défaut).
 5. Écritures : `complete_task` / `add_task` / `reward` / `purchase_item` ; tout le reste via `call_api`. Utilisez `via=launch` pour ouvrir l'interface de l'App.
 
 Les appels destructifs nécessitent `confirm: true`. Ne pré-encodez pas les valeurs de paramètres.
+
+Après un changement de téléphone ou une mise à jour, reconnectez-vous et consultez `status.info.capabilities`. N’envoyez `claim_only` que si `achievement.claim_only` figure dans la liste. Consultez `help query` pour récupérer des listes, `help method/query` pour les paramètres de la méthode query et `help query-index` pour les paramètres de requête HTTP et les champs de réponse. Si une écriture renvoie `unknown`, vérifiez le résultat sur le téléphone avant toute autre modification. Ne renvoyez jamais le lot entier.
 
 ## Événements
 
